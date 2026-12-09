@@ -90,9 +90,8 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 150 },
     { field: "supervisorName", headerName: "Supervisor", width: 145 },
     { field: "status", headerName: "Status", width: 220, valueFormatter: (value: keyof typeof statuses) => statuses[value] },
-    { field: "totalEmployees", headerName: "Employees", width: approval ? 100 : 220,
+    { field: "totalEmployees", headerName: "Employees", width: 220,
       renderCell: ({ row, hasFocus }) => {
-        if (approval) return row.totalEmployees;
         const firstEmployee = row.employees[0];
         if (!firstEmployee) return row.totalEmployees || "—";
         const remaining = row.totalEmployees - 1;
