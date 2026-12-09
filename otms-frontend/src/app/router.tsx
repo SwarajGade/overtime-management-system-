@@ -18,6 +18,7 @@ import AssignedEmployeesPage from "../features/overtime/AssignedEmployeesPage";
 import OvertimeEditorPage from "../features/overtime/OvertimeEditorPage";
 import OvertimeRequestsPage from "../features/overtime/OvertimeRequestsPage";
 import ReportsPage from "../features/reports/ReportsPage";
+import ChangePasswordPage from "../features/auth/pages/ChangePasswordPage";
 
 import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
@@ -82,6 +83,10 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
 
     children: [
+      {
+        element: <AuthLayout />,
+        children: [{ path: "/change-password", element: <ChangePasswordPage /> }],
+      },
       {
         path: "/",
         element: <DashboardLayout />,

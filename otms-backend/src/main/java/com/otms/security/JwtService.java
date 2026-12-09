@@ -6,7 +6,6 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -30,13 +29,14 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(OtmsPrincipal userDetails) {
 
         Instant now = Instant.now();
 
         return Jwts.builder()
                 .subject(userDetails.getUsername())
                 .issuer("otms")
+                .claim("credentialVersion", userDetails.getCredentialVersion().toString())
                 .issuedAt(Date.from(now))
                 .expiration(
                         Date.from(now.plusMillis(expirationMs))
@@ -62,11 +62,13 @@ public class JwtService {
 
     public boolean isTokenValid(
             Claims claims,
-            UserDetails userDetails) {
+            OtmsPrincipal userDetails) {
 
         return userDetails.isEnabled()
                 && userDetails.getUsername()
                 .equals(claims.getSubject())
+                && userDetails.getCredentialVersion().toString()
+                .equals(claims.get("credentialVersion", String.class))
                 && claims.getExpiration() != null
                 && claims.getExpiration()
                 .after(new Date());

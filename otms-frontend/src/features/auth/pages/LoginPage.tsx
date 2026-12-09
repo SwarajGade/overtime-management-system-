@@ -22,7 +22,7 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema } from "../schemas/loginSchema";
@@ -32,6 +32,7 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -105,6 +106,12 @@ export default function LoginPage() {
       >
         Sign in to your OTMS account
       </Typography>
+
+      {location.state?.passwordChanged && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Password changed. Sign in with your new password.
+        </Alert>
+      )}
 
       {serverError && (
         <Alert

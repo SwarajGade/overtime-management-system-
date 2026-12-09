@@ -24,6 +24,7 @@ export default function ProtectedRoute() {
     sessionError,
     restoreSession,
     logout,
+    user,
   } = useAuth();
 
   const location = useLocation();
@@ -67,5 +68,12 @@ export default function ProtectedRoute() {
     );
   }
 
+  const changePath = "/change-password";
+  if (user?.passwordChangeRequired && location.pathname !== changePath) {
+    return <Navigate to={changePath} replace />;
+  }
+  if (!user?.passwordChangeRequired && location.pathname === changePath) {
+    return <Navigate to="/dashboard" replace />;
+  }
   return <Outlet />;
 }

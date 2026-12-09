@@ -14,13 +14,14 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter
@@ -74,7 +75,7 @@ public class JwtAuthenticationFilter
                 );
             }
 
-            UserDetails userDetails =
+            OtmsPrincipal userDetails =
                     userDetailsService
                             .loadUserByUsername(username);
 
@@ -90,7 +91,9 @@ public class JwtAuthenticationFilter
                     new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
-                            userDetails.getAuthorities()
+                            userDetails.isPasswordChangeRequired()
+                                    ? List.of(new SimpleGrantedAuthority(OtmsPrincipal.CHANGE_PASSWORD))
+                                    : userDetails.getAuthorities()
                     );
 
             authentication.setDetails(

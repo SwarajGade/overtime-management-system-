@@ -26,6 +26,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
   createUserSchema,
+  passwordRequirements,
 } from "../schemas/userSchemas";
 
 import type {
@@ -205,7 +206,7 @@ export default function CreateUserDialog({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Password"
+                  label="Temporary Password"
                   type={
                     showPassword
                       ? "text"
@@ -214,7 +215,7 @@ export default function CreateUserDialog({
                   required
                   autoComplete="new-password"
                   error={!!errors.password}
-                  helperText={errors.password?.message}
+                  helperText={errors.password?.message ?? passwordRequirements}
                   slotProps={{
                     input: {
                       endAdornment: (

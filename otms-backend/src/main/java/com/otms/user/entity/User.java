@@ -4,6 +4,7 @@ import com.otms.common.entity.BaseEntity;
 import com.otms.common.enums.RoleType;
 
 import jakarta.persistence.*;
+import java.util.UUID;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -34,6 +35,12 @@ public class User extends BaseEntity {
             length = 255
     )
     private String passwordHash;
+
+    @Column(name = "password_change_required", nullable = false)
+    private boolean passwordChangeRequired;
+
+    @Column(name = "credential_version", nullable = false)
+    private UUID credentialVersion = UUID.randomUUID();
 
     @Column(
             name = "full_name",

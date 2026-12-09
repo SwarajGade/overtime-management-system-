@@ -12,6 +12,7 @@ public record UserResponse(
         String email,
         RoleType role,
         boolean active,
+        boolean passwordChangeRequired,
         Instant createdAt,
         Instant updatedAt
 

@@ -126,6 +126,9 @@ public class SecurityConfig {
                                 "/api/v1/auth/me"
                         ).authenticated()
 
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
+                        .hasAuthority(OtmsPrincipal.CHANGE_PASSWORD)
+
                         // User management
                         .requestMatchers(
                                 "/api/v1/users/**"

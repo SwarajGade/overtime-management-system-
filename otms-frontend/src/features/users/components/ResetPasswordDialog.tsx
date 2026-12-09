@@ -21,6 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
   resetPasswordSchema,
+  passwordRequirements,
 } from "../schemas/userSchemas";
 
 import type {
@@ -115,9 +116,8 @@ export default function ResetPasswordDialog({
             </Typography>
 
             <Alert severity="warning">
-              The user must use the new password
-              for future logins. Existing sessions
-              may remain active until token expiry.
+              Resetting the password ends existing sessions.
+              The user must change this temporary password at their next sign-in.
             </Alert>
 
             <Controller
@@ -126,12 +126,12 @@ export default function ResetPasswordDialog({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="New Password"
+                  label="Temporary Password"
                   type="password"
                   required
                   autoComplete="new-password"
                   error={!!errors.newPassword}
-                  helperText={errors.newPassword?.message}
+                  helperText={errors.newPassword?.message ?? passwordRequirements}
                 />
               )}
             />

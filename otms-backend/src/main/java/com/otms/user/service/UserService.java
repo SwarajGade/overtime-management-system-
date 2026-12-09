@@ -20,11 +20,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
+
+    private static final Pattern PASSWORD_SYMBOL = Pattern.compile("[\\p{P}\\p{S}]");
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -53,6 +57,7 @@ public class UserService {
         user.setEmail(normalizeEmail(request.email()));
         user.setRole(request.role());
         user.setActive(true);
+        user.setPasswordChangeRequired(true);
 
         User savedUser = userRepository.saveAndFlush(user);
 
@@ -136,7 +141,32 @@ public class UserService {
         user.setPasswordHash(
                 encodePassword(request.newPassword())
         );
+        user.setPasswordChangeRequired(true);
+        user.setCredentialVersion(UUID.randomUUID());
 
+        userRepository.saveAndFlush(user);
+    }
+
+    @Transactional
+    public void changeTemporaryPassword(
+            String username, UUID credentialVersion, String currentPassword, String newPassword) {
+        var user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new BusinessException("Account is unavailable"));
+        if (!user.isActive() || !user.isPasswordChangeRequired()
+                || !user.getCredentialVersion().equals(credentialVersion)) {
+            throw new BusinessException("This password change session is no longer valid");
+        }
+        if (currentPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessException("Temporary password is incorrect");
+        }
+        var newHash = encodePassword(newPassword);
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new BusinessException("Choose a password different from the temporary password");
+        }
+        user.setPasswordHash(newHash);
+        user.setPasswordChangeRequired(false);
+        user.setCredentialVersion(UUID.randomUUID());
         userRepository.saveAndFlush(user);
     }
 
@@ -165,6 +195,15 @@ public class UserService {
     }
 
     private String encodePassword(String password) {
+
+        if (password.length() < 8
+                || password.codePoints().noneMatch(Character::isLetter)
+                || password.codePoints().noneMatch(Character::isDigit)
+                || !PASSWORD_SYMBOL.matcher(password).find()) {
+            throw new BusinessException(
+                    "Use at least 8 characters with a letter, a number, and a special character"
+            );
+        }
 
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
 

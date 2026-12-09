@@ -12,6 +12,7 @@ export interface AuthUser {
   email: string | null;
   role: RoleType;
   active: boolean;
+  passwordChangeRequired: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -4,6 +4,7 @@ import com.otms.auth.dto.LoginRequest;
 import com.otms.auth.dto.LoginResponse;
 
 import com.otms.security.JwtService;
+import com.otms.security.OtmsPrincipal;
 
 import com.otms.user.dto.UserResponse;
 import com.otms.user.mapper.UserMapper;
@@ -15,7 +16,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
-import org.springframework.security.core.userdetails.UserDetails;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,8 +60,8 @@ public class AuthService {
                         )
                 );
 
-        UserDetails userDetails =
-                (UserDetails) authentication.getPrincipal();
+        OtmsPrincipal userDetails =
+                (OtmsPrincipal) authentication.getPrincipal();
 
         var user = userRepository
                 .findByUsername(userDetails.getUsername())
@@ -71,7 +71,7 @@ public class AuthService {
                         )
                 );
 
-        if (!user.isActive()) {
+        if (!user.isActive() || !user.getCredentialVersion().equals(userDetails.getCredentialVersion())) {
 
             throw new BadCredentialsException(
                     "Invalid credentials"

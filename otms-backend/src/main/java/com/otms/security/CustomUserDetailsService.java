@@ -4,8 +4,6 @@ import com.otms.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -21,7 +19,7 @@ public class CustomUserDetailsService
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String username)
+    public OtmsPrincipal loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
         String normalizedUsername = username
@@ -36,11 +34,6 @@ public class CustomUserDetailsService
                         )
                 );
 
-        return User.builder()
-                .username(user.getUsername())
-                .password(user.getPasswordHash())
-                .roles(user.getRole().name())
-                .disabled(!user.isActive())
-                .build();
+        return new OtmsPrincipal(user);
     }
 }

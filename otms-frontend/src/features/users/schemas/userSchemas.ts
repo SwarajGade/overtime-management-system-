@@ -33,10 +33,16 @@ const emailSchema = z
     "Enter a valid email address"
   );
 
-const passwordSchema = z
+export const passwordRequirements = "Use at least 8 characters with a letter, a number, and a special character.";
+
+export const passwordSchema = z
   .string()
   .min(8, "Password must contain at least 8 characters")
   .max(72, "Password is too long")
+  .refine(
+    (value) => /\p{L}/u.test(value) && /\p{Nd}/u.test(value) && /[\p{P}\p{S}]/u.test(value),
+    passwordRequirements
+  )
   .refine(
     (value) => new TextEncoder().encode(value).length <= 72,
     "Password cannot exceed 72 UTF-8 bytes"
