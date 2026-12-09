@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: otms-backend
+    runtime: docker
+    plan: free
+    rootDir: otms-backend
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: neon
+      - key: SERVER_ADDRESS
+        value: 0.0.0.0
+      - key: SERVER_PORT
+        value: "10000"
+      - key: OTMS_DB_URL
+        sync: false
+      - key: OTMS_DB_USER
+        sync: false
+      - key: OTMS_DB_PASSWORD
+        sync: false
+      - key: OTMS_JWT_SECRET
+        generateValue: true

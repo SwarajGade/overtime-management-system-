@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${OTMS_DB_URL}
+    username: ${OTMS_DB_USER}
+    password: ${OTMS_DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        sslfactory: org.postgresql.ssl.DefaultJavaSSLFactory
+      maximum-pool-size: 5
+      minimum-idle: 0
+
+app:
+  jwt:
+    secret: ${OTMS_JWT_SECRET}
