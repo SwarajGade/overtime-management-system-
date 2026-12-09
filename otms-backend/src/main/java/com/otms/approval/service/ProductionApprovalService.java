@@ -15,6 +15,7 @@ import com.otms.common.enums.OvertimeStatus;
 import com.otms.common.enums.RoleType;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
+import com.otms.department.repository.DepartmentRepository;
 
 import com.otms.overtime.dto.OvertimeResponse;
 import com.otms.overtime.entity.OvertimeRequest;
@@ -65,6 +66,7 @@ public class ProductionApprovalService {
             assignmentAccessService;
 
     private final UserRepository userRepository;
+    private final DepartmentRepository departmentRepository;
 
     private final MasterDataLock masterDataLock;
 
@@ -470,9 +472,8 @@ public class ProductionApprovalService {
                         )
                 );
 
-        if (!user.isActive()
-                || user.getRole()
-                != RoleType.PRODUCTION_MANAGER) {
+        if (!user.isActive() || (user.getRole() != RoleType.PRODUCTION_MANAGER
+                && user.getRole() != RoleType.ADMIN)) {
 
             throw new AccessDeniedException(
                     "Production manager access required"
@@ -488,7 +489,7 @@ public class ProductionApprovalService {
 
             Long departmentId) {
 
-        if (!assignmentRepository.hasDepartment(
+        if (manager.getRole() != RoleType.ADMIN && !assignmentRepository.hasDepartment(
 
                 manager.getId(),
 
@@ -517,6 +518,9 @@ public class ProductionApprovalService {
             return List.of(departmentId);
         }
 
+        if (manager.getRole() == RoleType.ADMIN) {
+            return departmentRepository.findAllIds();
+        }
         return assignmentRepository
                 .findAssignedDepartmentIds(
                         manager.getId()

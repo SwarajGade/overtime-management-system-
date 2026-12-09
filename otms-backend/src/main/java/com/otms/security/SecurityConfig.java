@@ -150,7 +150,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/employees/me"
-                        ).hasAnyRole("SUPERVISOR", "PRODUCTION_MANAGER")
+                        ).hasAnyRole("ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
 
                         // Employee read operations
                         .requestMatchers(
@@ -179,7 +179,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/overtime/my-requests"
-                        ).hasRole("SUPERVISOR")
+                        ).hasAnyRole("ADMIN", "SUPERVISOR")
 
 // Read overtime details
                                 .requestMatchers(
@@ -197,7 +197,7 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         "/api/v1/overtime",
                                         "/api/v1/overtime/**"
-                                ).hasRole("SUPERVISOR")
+                                ).hasAnyRole("ADMIN", "SUPERVISOR")
 
                                 // Approval history
                                 .requestMatchers(
@@ -213,12 +213,12 @@ public class SecurityConfig {
 // Production manager approval APIs
                                 .requestMatchers(
                                         "/api/v1/approvals/production/**"
-                                ).hasRole("PRODUCTION_MANAGER")
+                                ).hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
                                 // Management approval APIs
 
                                 .requestMatchers(
                                         "/api/v1/approvals/management/**"
-                                ).hasRole("MANAGEMENT")
+                                ).hasAnyRole("ADMIN", "MANAGEMENT")
                                 // Report export - restricted access
 
                                 .requestMatchers(

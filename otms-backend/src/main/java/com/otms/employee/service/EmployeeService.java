@@ -275,19 +275,20 @@ public class EmployeeService {
                 SecurityContextHolder.getContext()
                         .getAuthentication();
 
+        var specification = EmployeeSpecification.filter(search, departmentId, active);
+        if (authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
+            return employeeRepository.findAll(specification.and(
+                    (root, query, builder) -> builder.isTrue(root.get("department").get("active"))
+            ), pageable).map(employeeMapper::toResponse);
+        }
+
         List<Long> departmentIds =
                 assignmentRepository
                         .findDepartmentAssignments(userId)
                         .stream()
                         .map(DepartmentAssignmentResponse::departmentId)
                         .toList();
-
-        var specification =
-                EmployeeSpecification.filter(
-                        search,
-                        departmentId,
-                        active
-                );
 
         boolean supervisor =
                 authentication.getAuthorities()

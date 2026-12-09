@@ -37,13 +37,14 @@ public interface OvertimeRequestRepository
     @Query("""
             SELECT r
             FROM OvertimeRequest r
-            WHERE r.supervisor.id = :supervisorId
+            WHERE (:allSupervisors = TRUE OR r.supervisor.id = :supervisorId)
               AND (:status IS NULL OR r.status = :status)
               AND r.workDate BETWEEN :fromDate AND :toDate
             """)
-    Page<OvertimeRequest> findSupervisorRequests(
+    Page<OvertimeRequest> findRequestsByScope(
 
             @Param("supervisorId") Long supervisorId,
+            @Param("allSupervisors") boolean allSupervisors,
 
             @Param("status") OvertimeStatus status,
 

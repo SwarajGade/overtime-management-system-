@@ -85,7 +85,7 @@ public class OvertimeService {
 
         masterDataLock.acquire();
 
-        User supervisor = requireSupervisor();
+        User author = requireOvertimeAuthor();
 
         Department department =
                 findActiveDepartment(dto.departmentId());
@@ -93,12 +93,12 @@ public class OvertimeService {
         OvertimeRequest request =
                 new OvertimeRequest();
 
-        request.setSupervisor(supervisor);
+        request.setSupervisor(author);
         request.setDepartment(department);
         request.setWorkDate(dto.workDate());
         request.setStatus(OvertimeStatus.DRAFT);
 
-        populateItems(request, dto.employees());
+        populateItems(request, dto.employees(), author);
 
         return overtimeMapper.toResponse(
                 requestRepository.saveAndFlush(request)
@@ -116,12 +116,12 @@ public class OvertimeService {
 
         masterDataLock.acquire();
 
-        User supervisor = requireSupervisor();
+        User author = requireOvertimeAuthor();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
-        requireOwnership(request, supervisor);
+        requireOwnership(request, author);
 
         requireDraft(request);
 
@@ -138,7 +138,7 @@ public class OvertimeService {
         // replacement items with the same employee IDs.
         requestRepository.flush();
 
-        populateItems(request, dto.employees());
+        populateItems(request, dto.employees(), author);
 
         return overtimeMapper.toResponse(
                 requestRepository.saveAndFlush(request)
@@ -152,12 +152,12 @@ public class OvertimeService {
 
         masterDataLock.acquire();
 
-        User supervisor = requireSupervisor();
+        User author = requireOvertimeAuthor();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
-        requireOwnership(request, supervisor);
+        requireOwnership(request, author);
 
         requireDraft(request);
 
@@ -183,7 +183,8 @@ public class OvertimeService {
             validateEmployee(
                     employee,
                     request.getDepartment().getId(),
-                    request.getWorkDate()
+                    request.getWorkDate(),
+                    author
             );
 
             validateDuplicateOvertime(
@@ -220,12 +221,12 @@ public class OvertimeService {
 
         masterDataLock.acquire();
 
-        User supervisor = requireSupervisor();
+        User author = requireOvertimeAuthor();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
-        requireOwnership(request, supervisor);
+        requireOwnership(request, author);
 
         requireDraft(request);
 
@@ -268,7 +269,7 @@ public class OvertimeService {
 
             Pageable pageable) {
 
-        User supervisor = requireSupervisor();
+        User author = requireOvertimeAuthor();
 
         LocalDate today =
                 LocalDate.now(organizationClock);
@@ -288,9 +289,10 @@ public class OvertimeService {
             );
         }
 
-        return requestRepository.findSupervisorRequests(
+        return requestRepository.findRequestsByScope(
 
-                supervisor.getId(),
+                author.getId(),
+                author.getRole() == RoleType.ADMIN,
 
                 status,
 
@@ -309,7 +311,8 @@ public class OvertimeService {
 
             OvertimeRequest request,
 
-            List<OvertimeItemRequest> employees) {
+            List<OvertimeItemRequest> employees,
+            User author) {
 
         if (employees == null || employees.isEmpty()) {
 
@@ -344,7 +347,8 @@ public class OvertimeService {
 
                     request.getDepartment().getId(),
 
-                    request.getWorkDate()
+                    request.getWorkDate(),
+                    author
             );
 
             var period = OvertimeTimeUtils.calculate(
@@ -391,12 +395,12 @@ public class OvertimeService {
 
             Long departmentId,
 
-            LocalDate workDate) {
+            LocalDate workDate,
+            User author) {
 
-        assignmentAccessService
-                .requireSupervisorEmployeeAccess(
-                        employee.getId()
-                );
+        if (author.getRole() != RoleType.ADMIN) {
+            assignmentAccessService.requireSupervisorEmployeeAccess(employee.getId());
+        }
 
         if (!employee.isActive()) {
 
@@ -505,14 +509,14 @@ public class OvertimeService {
         return user;
     }
 
-    private User requireSupervisor() {
+    private User requireOvertimeAuthor() {
 
         User user = getCurrentUser();
 
-        if (user.getRole() != RoleType.SUPERVISOR) {
+        if (user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN) {
 
             throw new AccessDeniedException(
-                    "Supervisor access required"
+                    "Supervisor or admin access required"
             );
         }
 
@@ -523,10 +527,10 @@ public class OvertimeService {
 
             OvertimeRequest request,
 
-            User supervisor) {
+            User author) {
 
-        if (!request.getSupervisor()
-                .getId().equals(supervisor.getId())) {
+        if (author.getRole() != RoleType.ADMIN
+                && !request.getSupervisor().getId().equals(author.getId())) {
 
             throw new AccessDeniedException(
                     "Overtime request access denied"

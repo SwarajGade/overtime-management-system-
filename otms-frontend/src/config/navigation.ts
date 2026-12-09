@@ -90,7 +90,7 @@ export const navigationItems: NavigationItem[] = [
     label: "Create Overtime",
     path: "/overtime/create",
     icon: AddCircleOutlineIcon,
-    roles: ["SUPERVISOR"],
+    roles: ["ADMIN", "SUPERVISOR"],
   },
   {
     label: "My OT Requests",
@@ -99,16 +99,22 @@ export const navigationItems: NavigationItem[] = [
     roles: ["SUPERVISOR"],
   },
   {
+    label: "OT Requests",
+    path: "/overtime/requests",
+    icon: AssignmentOutlinedIcon,
+    roles: ["ADMIN"],
+  },
+  {
     label: "Production Approvals",
     path: "/approvals/production",
     icon: FactCheckOutlinedIcon,
-    roles: ["PRODUCTION_MANAGER"],
+    roles: ["ADMIN", "PRODUCTION_MANAGER"],
   },
   {
     label: "Final Approvals",
     path: "/approvals/management",
     icon: VerifiedOutlinedIcon,
-    roles: ["MANAGEMENT"],
+    roles: ["ADMIN", "MANAGEMENT"],
   },
   {
     label: "Reports",

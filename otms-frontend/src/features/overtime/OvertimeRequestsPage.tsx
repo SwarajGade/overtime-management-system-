@@ -11,6 +11,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import type { PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
+import { useAuth } from "../auth/hooks/useAuth";
 import { readApi, statuses, type OvertimeRequest } from "./overtimeApi";
 
 type Mode = "supervisor" | "production" | "management";
@@ -27,6 +28,7 @@ interface History {
 const titles = { supervisor: "My OT Requests", production: "Production Approvals", management: "Final Approvals" };
 
 export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
+  const { user } = useAuth();
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [filter, setFilter] = useState(mode === "supervisor" ? "" : "pending");
@@ -119,7 +121,7 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
 
   return (
     <>
-      <PageHeader title={titles[mode]} actions={!approval &&
+      <PageHeader title={!approval && user?.role === "ADMIN" ? "OT Requests" : titles[mode]} actions={!approval &&
         <Button component={Link} to="/overtime/create" variant="contained">Create Overtime</Button>} />
       <Stack spacing={2}>
         {notice && <Alert severity="success" onClose={() => setNotice("")}>{notice}</Alert>}

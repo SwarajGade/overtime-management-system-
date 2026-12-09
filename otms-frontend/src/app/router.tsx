@@ -149,7 +149,7 @@ export const router = createBrowserRouter([
           {
             element: (
               <RoleRoute
-                allowedRoles={["SUPERVISOR"]}
+                allowedRoles={["ADMIN", "SUPERVISOR"]}
               />
             ),
 
@@ -177,7 +177,7 @@ export const router = createBrowserRouter([
           {
             element: (
               <RoleRoute
-                allowedRoles={["PRODUCTION_MANAGER"]}
+                allowedRoles={["ADMIN", "PRODUCTION_MANAGER"]}
               />
             ),
 
@@ -193,7 +193,7 @@ export const router = createBrowserRouter([
           {
             element: (
               <RoleRoute
-                allowedRoles={["MANAGEMENT"]}
+                allowedRoles={["ADMIN", "MANAGEMENT"]}
               />
             ),
 

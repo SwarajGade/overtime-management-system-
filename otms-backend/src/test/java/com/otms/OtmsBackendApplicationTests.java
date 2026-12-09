@@ -1,7 +1,14 @@
 package com.otms;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import com.otms.auth.dto.LoginRequest;
 import com.otms.auth.service.AuthService;
 import com.otms.common.enums.RoleType;
@@ -14,6 +21,8 @@ import com.otms.security.JwtService;
 import com.otms.user.dto.CreateUserRequest;
 import com.otms.user.dto.ResetPasswordRequest;
 import com.otms.user.service.UserService;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -22,7 +31,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
 
 @SpringBootTest
 class OtmsBackendApplicationTests {
@@ -33,6 +44,81 @@ class OtmsBackendApplicationTests {
     @Autowired private JwtService jwtService;
     @Autowired private ReportRepository reportRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private WebApplicationContext webContext;
+    @Autowired private Clock organizationClock;
+
+    @Test
+    @Transactional
+    void adminCanCreateAndApproveOvertimeThroughBothStages() throws Exception {
+        var suffix = UUID.randomUUID().toString().substring(0, 8);
+        var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
+        var admin = userService.createUser(new CreateUserRequest(
+                "qa-admin-" + suffix, "Temporary-123", "Workflow Admin", null, RoleType.ADMIN));
+        var supervisor = userService.createUser(new CreateUserRequest(
+                "qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", null, RoleType.SUPERVISOR));
+        var manager = userService.createUser(new CreateUserRequest(
+                "qa-manager-" + suffix, "Temporary-123", "Workflow Manager", null, RoleType.PRODUCTION_MANAGER));
+        var departmentId = jdbc.queryForObject(
+                "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
+                Long.class, "OT-" + departmentSuffix, "Overtime Test");
+        var workDate = LocalDate.now(organizationClock);
+        var employeeId = jdbc.queryForObject("""
+                INSERT INTO employees (employee_code, full_name, department_id, designation, joining_date)
+                VALUES (?, ?, ?, ?, ?) RETURNING id
+                """, Long.class, "EMP-" + departmentSuffix, "Workflow Employee",
+                departmentId, "Technician", workDate.minusDays(1));
+        jdbc.update("INSERT INTO ot_requests (supervisor_id, department_id, work_date) VALUES (?, ?, ?)",
+                supervisor.id(), departmentId, workDate);
+
+        var mvc = MockMvcBuilders.webAppContextSetup(webContext).apply(springSecurity()).build();
+        var asAdmin = user(admin.username()).roles("ADMIN");
+        var asSupervisor = user(supervisor.username()).roles("SUPERVISOR");
+        var asManager = user(manager.username()).roles("PRODUCTION_MANAGER");
+        var draft = """
+                {"departmentId":%d,"workDate":"%s","employees":[
+                  {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00","reason":"Demo overtime"}
+                ]}
+                """.formatted(departmentId, workDate, employeeId);
+        var decision = """
+                {"decision":"APPROVED"}
+                """;
+
+        mvc.perform(get("/api/v1/employees/me").param("search", "EMP-" + departmentSuffix).with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(employeeId.intValue()));
+        mvc.perform(post("/api/v1/overtime").with(asSupervisor).contentType("application/json").content(draft))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/overtime").with(asManager).contentType("application/json").content(draft))
+                .andExpect(status().isForbidden());
+        var created = mvc.perform(post("/api/v1/overtime").with(asAdmin).contentType("application/json").content(draft))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        Number requestId = JsonPath.read(created, "$.data.id");
+        mvc.perform(get("/api/v1/overtime/my-requests").with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(2));
+        mvc.perform(get("/api/v1/overtime/my-requests").with(asSupervisor))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(1));
+        mvc.perform(post("/api/v1/overtime/{id}/submit", requestId).with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING_PRODUCTION_APPROVAL"));
+        mvc.perform(get("/api/v1/approvals/production/pending").with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
+        mvc.perform(post("/api/v1/approvals/production/{id}/decision", requestId)
+                        .with(asManager).contentType("application/json").content(decision))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
+                        .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/v1/approvals/production/{id}/decision", requestId)
+                        .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"))
+                .andExpect(jsonPath("$.data.approval.approverId").value(admin.id().intValue()));
+        mvc.perform(get("/api/v1/approvals/management/pending").with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
+        mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
+                        .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("APPROVED"))
+                .andExpect(jsonPath("$.data.approval.approverId").value(admin.id().intValue()));
+    }
 
     @Test
     @Transactional

@@ -149,7 +149,7 @@ public class EmployeeController {
 
     @GetMapping("/me")
     @PreAuthorize(
-            "hasAnyRole('SUPERVISOR', 'PRODUCTION_MANAGER')"
+            "hasAnyRole('ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')"
     )
     public ApiResponse<Page<EmployeeResponse>>
     getMyEmployees(

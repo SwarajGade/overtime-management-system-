@@ -37,7 +37,7 @@ public class ProductionApprovalController {
             productionApprovalService;
 
     @GetMapping("/production/pending")
-    @PreAuthorize("hasRole('PRODUCTION_MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCTION_MANAGER')")
     public ApiResponse<Page<OvertimeResponse>>
     getPendingRequests(
 
@@ -82,7 +82,7 @@ public class ProductionApprovalController {
     }
 
     @GetMapping("/production/requests")
-    @PreAuthorize("hasRole('PRODUCTION_MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCTION_MANAGER')")
     public ApiResponse<Page<OvertimeResponse>>
     getRequests(
 
@@ -131,7 +131,7 @@ public class ProductionApprovalController {
     }
 
     @PostMapping("/production/{requestId}/decision")
-    @PreAuthorize("hasRole('PRODUCTION_MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCTION_MANAGER')")
     public ApiResponse<ApprovalResponse> decide(
 
             @PathVariable Long requestId,
@@ -154,7 +154,7 @@ public class ProductionApprovalController {
     }
 
     @GetMapping("/production/dashboard")
-    @PreAuthorize("hasRole('PRODUCTION_MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PRODUCTION_MANAGER')")
     public ApiResponse<ProductionDashboardResponse>
     getDashboard(
 

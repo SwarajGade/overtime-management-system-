@@ -453,8 +453,8 @@ public class ManagementApprovalService {
                                 )
                         );
 
-        if (!user.isActive()
-                || user.getRole() != RoleType.MANAGEMENT) {
+        if (!user.isActive() || (user.getRole() != RoleType.MANAGEMENT
+                && user.getRole() != RoleType.ADMIN)) {
 
             throw new AccessDeniedException(
                     "Management access required"
