@@ -77,21 +77,39 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
     },
   });
 
+  function openRequest(id: number) {
+    mutation.reset();
+    setAction(null);
+    setRemarks("");
+    setSelected(id);
+  }
+
   const columns: GridColDef<OvertimeRequest>[] = [
     { field: "id", headerName: "ID", width: 85 },
     { field: "workDate", headerName: "Work Date", width: 125 },
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 150 },
     { field: "supervisorName", headerName: "Supervisor", width: 145 },
     { field: "status", headerName: "Status", width: 220, valueFormatter: (value: keyof typeof statuses) => statuses[value] },
-    { field: "totalEmployees", headerName: "Employees", width: 100 },
+    { field: "totalEmployees", headerName: "Employees", width: approval ? 100 : 220,
+      renderCell: ({ row, hasFocus }) => {
+        if (approval) return row.totalEmployees;
+        const firstEmployee = row.employees[0];
+        if (!firstEmployee) return row.totalEmployees || "—";
+        const remaining = row.totalEmployees - 1;
+        return <Button size="small" tabIndex={hasFocus ? 0 : -1}
+          title={firstEmployee.employeeName}
+          aria-label={`View ${row.totalEmployees} employees on request ${row.id}`}
+          onClick={() => openRequest(row.id)}
+          sx={{ maxWidth: "100%", textTransform: "none", gap: 1 }}>
+          <Typography component="span" variant="inherit" noWrap sx={{ minWidth: 0 }}>
+            {firstEmployee.employeeName}
+          </Typography>
+          {remaining > 0 && <span style={{ flexShrink: 0 }}>+{remaining}</span>}
+        </Button>;
+      } },
     { field: "totalOvertimeMinutes", headerName: "OT Hours", width: 100, valueFormatter: (value: number) => (value / 60).toFixed(2) },
     { field: "actions", headerName: "Actions", width: 100, renderCell: ({ row }) =>
-      <Button aria-label={`Review request ${row.id}`} onClick={() => {
-        mutation.reset();
-        setAction(null);
-        setRemarks("");
-        setSelected(row.id);
-      }}>Review</Button> },
+      <Button aria-label={`Review request ${row.id}`} onClick={() => openRequest(row.id)}>Review</Button> },
   ];
   const request = detail.data;
   const draft = !approval && request?.status === "DRAFT";
