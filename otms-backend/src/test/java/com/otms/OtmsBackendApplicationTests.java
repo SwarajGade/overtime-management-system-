@@ -6,14 +6,20 @@ import com.otms.auth.dto.LoginRequest;
 import com.otms.auth.service.AuthService;
 import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
+import com.otms.report.dto.ReportDepartmentOption;
+import com.otms.report.dto.ReportScope;
+import com.otms.report.repository.ReportRepository;
 import com.otms.security.CustomUserDetailsService;
 import com.otms.security.JwtService;
 import com.otms.user.dto.CreateUserRequest;
 import com.otms.user.dto.ResetPasswordRequest;
 import com.otms.user.service.UserService;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +31,35 @@ class OtmsBackendApplicationTests {
     @Autowired private UserService userService;
     @Autowired private CustomUserDetailsService userDetailsService;
     @Autowired private JwtService jwtService;
+    @Autowired private ReportRepository reportRepository;
+    @Autowired private JdbcTemplate jdbc;
+
+    @Test
+    @Transactional
+    void reportDepartmentOptionsRespectRoleScope() {
+        var suffix = UUID.randomUUID().toString().substring(0, 8);
+        var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
+        var manager = userService.createUser(new CreateUserRequest(
+                "qa-manager-" + suffix, "Temporary-123", "Report Manager", null, RoleType.PRODUCTION_MANAGER));
+        var supervisor = userService.createUser(new CreateUserRequest(
+                "qa-supervisor-" + suffix, "Temporary-123", "Report Supervisor", null, RoleType.SUPERVISOR));
+        var assigned = jdbc.queryForObject(
+                "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
+                Long.class, "FIN-" + departmentSuffix, "Finishing");
+        var historical = jdbc.queryForObject(
+                "INSERT INTO departments (code, name, active) VALUES (?, ?, FALSE) RETURNING id",
+                Long.class, "QC-" + departmentSuffix, "Quality Control");
+        jdbc.update("INSERT INTO user_departments (user_id, department_id) VALUES (?, ?)", manager.id(), assigned);
+        jdbc.update("INSERT INTO ot_requests (supervisor_id, department_id, work_date) VALUES (?, ?, CURRENT_DATE)",
+                supervisor.id(), historical);
+
+        assertEquals(List.of(assigned), reportRepository
+                .findDepartmentOptions(new ReportScope(manager.id(), RoleType.PRODUCTION_MANAGER))
+                .stream().map(ReportDepartmentOption::id).toList());
+        assertEquals(List.of(historical), reportRepository
+                .findDepartmentOptions(new ReportScope(supervisor.id(), RoleType.SUPERVISOR))
+                .stream().map(ReportDepartmentOption::id).toList());
+    }
 
     @Test
     @Transactional

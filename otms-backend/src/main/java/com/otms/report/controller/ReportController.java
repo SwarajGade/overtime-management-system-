@@ -40,6 +40,11 @@ public class ReportController {
 
     private final ExcelExportService excelExportService;
 
+    @GetMapping("/department-options")
+    public ApiResponse<List<ReportDepartmentOption>> getDepartmentOptions() {
+        return ApiResponse.success("Report departments retrieved", reportService.getDepartmentOptions());
+    }
+
     // DAILY REPORT
 
     @GetMapping("/daily")

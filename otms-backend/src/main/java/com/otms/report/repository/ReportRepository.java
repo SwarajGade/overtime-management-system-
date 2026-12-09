@@ -18,6 +18,37 @@ public class ReportRepository {
 
     private final NamedParameterJdbcTemplate jdbc;
 
+    public List<ReportDepartmentOption> findDepartmentOptions(ReportScope scope) {
+        return jdbc.query("""
+                SELECT d.id, d.code, d.name
+                FROM departments d
+                WHERE :role IN ('ADMIN', 'MANAGEMENT')
+                   OR (
+                       :role IN ('SUPERVISOR', 'PRODUCTION_MANAGER')
+                       AND d.active = TRUE
+                       AND EXISTS (
+                           SELECT 1 FROM user_departments ud
+                           WHERE ud.department_id = d.id AND ud.user_id = :userId
+                       )
+                   )
+                   OR (
+                       :role = 'SUPERVISOR'
+                       AND EXISTS (
+                           SELECT 1 FROM ot_requests r
+                           WHERE r.department_id = d.id AND r.supervisor_id = :userId
+                       )
+                   )
+                ORDER BY d.name, d.id
+                """,
+                new MapSqlParameterSource()
+                        .addValue("role", scope.role().name())
+                        .addValue("userId", scope.userId()),
+                (result, rowNumber) -> new ReportDepartmentOption(
+                        result.getLong("id"), result.getString("code"), result.getString("name")
+                )
+        );
+    }
+
     private static final String SCOPE_CONDITION = """
             AND (
                 :role IN ('ADMIN', 'MANAGEMENT')

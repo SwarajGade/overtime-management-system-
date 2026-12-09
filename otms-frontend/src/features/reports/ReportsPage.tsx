@@ -6,7 +6,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
-import { readApi, readPages, statuses } from "../overtime/overtimeApi";
+import { readApi, statuses } from "../overtime/overtimeApi";
 
 type ReportRow = Record<string, string | number | null>;
 type Report = "daily" | "monthly" | "employees" | "departments" | "approval-status";
@@ -45,8 +45,8 @@ export default function ReportsPage() {
   const [validation, setValidation] = useState("");
   const range = report !== "daily" && report !== "monthly";
   const departments = useQuery({
-    queryKey: ["departments", "report-options"], enabled: canExport,
-    queryFn: ({ signal }) => readPages<DepartmentOption>("/departments", signal, {}),
+    queryKey: ["departments", "report-options", user?.id], enabled: !!user && report !== "employees",
+    queryFn: ({ signal }) => readApi<DepartmentOption[]>("/reports/department-options", signal),
   });
   const result = useQuery({
     queryKey: ["reports", filters], enabled: !!filters,
@@ -125,13 +125,11 @@ export default function ReportsPage() {
             slotProps={{ inputLabel: { shrink: true } }} />}
           {range && <TextField type="date" name="fromDate" label="From" slotProps={{ inputLabel: { shrink: true } }} />}
           {range && <TextField type="date" name="toDate" label="To" slotProps={{ inputLabel: { shrink: true } }} />}
-          {report !== "employees" && canExport && <TextField select name="departmentId" label="Department" defaultValue=""
+          {report !== "employees" && <TextField select name="departmentId" label="Department" defaultValue=""
             sx={{ minWidth: 160 }}>
             <MenuItem value="">All departments</MenuItem>
             {(departments.data ?? []).map((item) => <MenuItem key={item.id} value={item.id}>{item.name} ({item.code})</MenuItem>)}
           </TextField>}
-          {report !== "employees" && !canExport && <TextField type="number" name="departmentId" label="Department ID"
-            slotProps={{ htmlInput: { min: 1 } }} />}
           {(report === "daily" || report === "monthly" || report === "employees") &&
             <TextField type="number" name="employeeId" label="Employee ID" required={report === "employees"}
               slotProps={{ htmlInput: { min: 1 } }} />}

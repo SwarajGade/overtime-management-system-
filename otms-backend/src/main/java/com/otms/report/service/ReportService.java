@@ -27,6 +27,10 @@ public class ReportService {
 
     private final Clock organizationClock;
 
+    public List<ReportDepartmentOption> getDepartmentOptions() {
+        return reportRepository.findDepartmentOptions(reportAccessService.getCurrentScope());
+    }
+
     public List<DailyOvertimeResponse> getDailyReport(
 
             LocalDate date,
