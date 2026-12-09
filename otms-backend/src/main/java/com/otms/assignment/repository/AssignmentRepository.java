@@ -5,8 +5,6 @@ import com.otms.assignment.dto.SupervisorAssignmentResponse;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -286,17 +284,16 @@ public class AssignmentRepository {
         );
     }
 
-    @Query(
-            value = """
-        SELECT department_id
-        FROM user_departments
-        WHERE user_id = :userId
-        """,
-            nativeQuery = true
-    )
-    public List<Long> findAssignedDepartmentIds(
-            @Param("userId") Long userId
-    ) {
-        return null;
+    public List<Long> findAssignedDepartmentIds(Long userId) {
+        return jdbc.queryForList("""
+                SELECT ud.department_id
+                FROM user_departments ud
+                JOIN departments d ON d.id = ud.department_id
+                WHERE ud.user_id = :userId
+                  AND d.active = TRUE
+                """,
+                Map.of("userId", userId),
+                Long.class
+        );
     }
 }
