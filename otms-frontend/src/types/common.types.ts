@@ -1,0 +1,13 @@
+export type RoleType =
+  | "ADMIN"
+  | "SUPERVISOR"
+  | "PRODUCTION_MANAGER"
+  | "MANAGEMENT";
+
+export type OvertimeStatus =
+  | "DRAFT"
+  | "PENDING_PRODUCTION_APPROVAL"
+  | "PRODUCTION_REJECTED"
+  | "PENDING_MANAGEMENT_APPROVAL"
+  | "MANAGEMENT_REJECTED"
+  | "APPROVED";

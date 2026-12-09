@@ -1,0 +1,91 @@
+import { z } from "zod";
+
+export const roleSchema = z.enum([
+  "ADMIN",
+  "SUPERVISOR",
+  "PRODUCTION_MANAGER",
+  "MANAGEMENT",
+]);
+
+const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, "Username must contain at least 3 characters")
+  .max(50, "Username cannot exceed 50 characters")
+  .regex(
+    /^[a-zA-Z0-9._-]+$/,
+    "Only letters, numbers, dots, underscores and hyphens are allowed"
+  );
+
+const fullNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Full name is required")
+  .max(150, "Full name cannot exceed 150 characters");
+
+const emailSchema = z
+  .string()
+  .trim()
+  .max(150, "Email cannot exceed 150 characters")
+  .refine(
+    (value) =>
+      value === "" || z.email().safeParse(value).success,
+    "Enter a valid email address"
+  );
+
+const passwordSchema = z
+  .string()
+  .min(8, "Password must contain at least 8 characters")
+  .max(72, "Password is too long")
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= 72,
+    "Password cannot exceed 72 UTF-8 bytes"
+  );
+
+export const createUserSchema = z
+  .object({
+    username: usernameSchema,
+    fullName: fullNameSchema,
+    email: emailSchema,
+    role: roleSchema,
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(
+    (data) => data.password === data.confirmPassword,
+    {
+      message: "Passwords do not match",
+      path: ["confirmPassword"],
+    }
+  );
+
+export const updateUserSchema = z.object({
+  fullName: fullNameSchema,
+  email: emailSchema,
+  role: roleSchema,
+});
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(
+    (data) => data.newPassword === data.confirmPassword,
+    {
+      message: "Passwords do not match",
+      path: ["confirmPassword"],
+    }
+  );
+
+export type CreateUserFormValues = z.infer<
+  typeof createUserSchema
+>;
+
+export type UpdateUserFormValues = z.infer<
+  typeof updateUserSchema
+>;
+
+export type ResetPasswordFormValues = z.infer<
+  typeof resetPasswordSchema
+>;

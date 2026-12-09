@@ -1,0 +1,55 @@
+import { useState } from "react";
+
+import { Box } from "@mui/material";
+
+import { Outlet } from "react-router-dom";
+
+import Sidebar from "./Sidebar";
+import Header from "./Header";
+
+export default function DashboardLayout() {
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100vh",
+      }}
+    >
+      <Sidebar
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
+
+      <Box
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Header
+          onMenuClick={() =>
+            setMobileOpen(true)
+          }
+        />
+
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            p: {
+              xs: 2,
+              md: 3,
+            },
+          }}
+        >
+          <Outlet />
+        </Box>
+      </Box>
+    </Box>
+  );
+}

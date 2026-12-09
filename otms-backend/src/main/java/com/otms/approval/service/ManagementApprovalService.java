@@ -1,0 +1,466 @@
+package com.otms.approval.service;
+
+import com.otms.approval.dto.*;
+import com.otms.approval.entity.OvertimeApprovalHistory;
+import com.otms.approval.enums.ApprovalDecision;
+import com.otms.approval.enums.ApprovalLevel;
+import com.otms.approval.mapper.ApprovalMapper;
+import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
+
+import com.otms.assignment.service.AssignmentAccessService;
+
+import com.otms.common.enums.OvertimeStatus;
+import com.otms.common.enums.RoleType;
+import com.otms.common.exception.*;
+import com.otms.common.service.MasterDataLock;
+
+import com.otms.department.repository.DepartmentRepository;
+
+import com.otms.overtime.dto.OvertimeResponse;
+import com.otms.overtime.entity.OvertimeRequest;
+import com.otms.overtime.mapper.OvertimeMapper;
+import com.otms.overtime.repository.OvertimeRequestRepository;
+import com.otms.overtime.repository.OvertimeRequestItemRepository;
+
+import com.otms.user.entity.User;
+import com.otms.user.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ManagementApprovalService {
+
+    private final OvertimeRequestRepository requestRepository;
+
+    private final OvertimeRequestItemRepository itemRepository;
+
+    private final OvertimeApprovalHistoryRepository approvalRepository;
+
+    private final DepartmentRepository departmentRepository;
+
+    private final AssignmentAccessService assignmentAccessService;
+
+    private final UserRepository userRepository;
+
+    private final MasterDataLock masterDataLock;
+
+    private final OvertimeMapper overtimeMapper;
+
+    private final ApprovalMapper approvalMapper;
+
+    private final Clock organizationClock;
+
+    private static final Set<OvertimeStatus> VISIBLE_STATUSES =
+            Set.of(
+                    OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
+                    OvertimeStatus.PRODUCTION_REJECTED,
+                    OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
+                    OvertimeStatus.MANAGEMENT_REJECTED,
+                    OvertimeStatus.APPROVED
+            );
+
+    // GET PENDING MANAGEMENT APPROVALS
+
+    public Page<OvertimeResponse> getPendingRequests(
+
+            Long departmentId,
+
+            LocalDate fromDate,
+
+            LocalDate toDate,
+
+            Pageable pageable) {
+
+        return getRequests(
+
+                OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
+
+                departmentId,
+
+                fromDate,
+
+                toDate,
+
+                pageable
+        );
+    }
+
+    // GET OVERTIME REQUESTS
+
+    public Page<OvertimeResponse> getRequests(
+
+            OvertimeStatus status,
+
+            Long departmentId,
+
+            LocalDate fromDate,
+
+            LocalDate toDate,
+
+            Pageable pageable) {
+
+        requireManagementUser();
+
+        if (status == OvertimeStatus.DRAFT) {
+
+            throw new BusinessException(
+                    "Draft requests are not visible"
+            );
+        }
+
+        LocalDate today =
+                LocalDate.now(organizationClock);
+
+        LocalDate from = fromDate == null
+                ? today.minusDays(30)
+                : fromDate;
+
+        LocalDate to = toDate == null
+                ? today.plusDays(30)
+                : toDate;
+
+        if (from.isAfter(to)) {
+
+            throw new BusinessException(
+                    "Invalid date range"
+            );
+        }
+
+        Collection<OvertimeStatus> statuses =
+                status == null
+                        ? VISIBLE_STATUSES
+                        : Set.of(status);
+
+        if (departmentId != null) {
+
+            if (!departmentRepository.existsById(departmentId)) {
+
+                throw new ResourceNotFoundException(
+                        "Department not found"
+                );
+            }
+
+            return requestRepository
+                    .findManagementRequestsByDepartment(
+
+                            departmentId,
+
+                            statuses,
+
+                            from,
+
+                            to,
+
+                            pageable
+
+                    ).map(overtimeMapper::toResponse);
+        }
+
+        return requestRepository
+                .findManagementRequests(
+
+                        statuses,
+
+                        from,
+
+                        to,
+
+                        pageable
+
+                ).map(overtimeMapper::toResponse);
+    }
+
+    // FINAL APPROVAL OR REJECTION
+
+    @Transactional
+    public ApprovalResponse decide(
+
+            Long requestId,
+
+            ApprovalDecisionRequest dto) {
+
+        masterDataLock.acquire();
+
+        User managementUser =
+                requireManagementUser();
+
+        OvertimeRequest request =
+                requestRepository
+                        .findByIdForUpdate(requestId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Overtime request not found"
+                                )
+                        );
+
+        // Validate current status
+
+        if (request.getStatus()
+                != OvertimeStatus.PENDING_MANAGEMENT_APPROVAL) {
+
+            throw new ConflictException(
+                    "Request is not pending management approval"
+            );
+        }
+
+        // Verify production approval history
+
+        boolean productionApproved =
+                approvalRepository
+                        .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
+
+                                requestId,
+
+                                ApprovalLevel.PRODUCTION,
+
+                                ApprovalDecision.APPROVED,
+
+                                OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
+                        );
+
+        if (!productionApproved) {
+
+            throw new ConflictException(
+                    "Valid production approval is required"
+            );
+        }
+
+        // Prevent duplicate management decisions
+
+        if (approvalRepository
+                .existsByOvertimeRequest_IdAndApprovalLevel(
+
+                        requestId,
+
+                        ApprovalLevel.MANAGEMENT
+                )) {
+
+            throw new ConflictException(
+                    "Management decision already recorded"
+            );
+        }
+
+        String remarks =
+                normalizeRemarks(dto.remarks());
+
+        validateDecision(
+                dto.decision(),
+                remarks
+        );
+
+        OvertimeStatus previousStatus =
+                request.getStatus();
+
+        OvertimeStatus newStatus =
+                resolveNewStatus(dto.decision());
+
+        // Create approval history
+
+        OvertimeApprovalHistory history =
+                new OvertimeApprovalHistory();
+
+        history.setOvertimeRequest(request);
+
+        history.setApprover(managementUser);
+
+        history.setApproverName(
+                managementUser.getFullName()
+        );
+
+        history.setApprovalLevel(
+                ApprovalLevel.MANAGEMENT
+        );
+
+        history.setDecision(
+                dto.decision()
+        );
+
+        history.setPreviousStatus(
+                previousStatus
+        );
+
+        history.setNewStatus(
+                newStatus
+        );
+
+        history.setRemarks(
+                remarks
+        );
+
+        history.setDecidedAt(
+                organizationClock.instant()
+        );
+
+        // Update overtime request status
+
+        request.setStatus(newStatus);
+
+        requestRepository.saveAndFlush(request);
+
+        OvertimeApprovalHistory savedHistory =
+                approvalRepository.saveAndFlush(history);
+
+        return new ApprovalResponse(
+
+                overtimeMapper.toResponse(request),
+
+                approvalMapper.toResponse(savedHistory)
+        );
+    }
+
+    // MANAGEMENT DASHBOARD
+
+    public ManagementDashboardResponse getDashboard() {
+
+        requireManagementUser();
+
+        long pendingRequests =
+                requestRepository.countByStatus(
+                        OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
+                );
+
+        long approvedRequests =
+                requestRepository.countByStatus(
+                        OvertimeStatus.APPROVED
+                );
+
+        long rejectedRequests =
+                requestRepository.countByStatus(
+                        OvertimeStatus.MANAGEMENT_REJECTED
+                );
+
+        long pendingEmployeeEntries =
+                itemRepository.countItemsByRequestStatus(
+                        OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
+                );
+
+        long pendingMinutes =
+                itemRepository.sumOvertimeMinutesByRequestStatus(
+                        OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
+                );
+
+        long approvedEmployeeEntries =
+                itemRepository.countItemsByRequestStatus(
+                        OvertimeStatus.APPROVED
+                );
+
+        long approvedMinutes =
+                itemRepository.sumOvertimeMinutesByRequestStatus(
+                        OvertimeStatus.APPROVED
+                );
+
+        return new ManagementDashboardResponse(
+
+                pendingRequests,
+
+                approvedRequests,
+
+                rejectedRequests,
+
+                pendingEmployeeEntries,
+
+                pendingMinutes,
+
+                approvedEmployeeEntries,
+
+                approvedMinutes
+        );
+    }
+
+    // DECISION VALIDATION
+
+    private void validateDecision(
+
+            ApprovalDecision decision,
+
+            String remarks) {
+
+        if (decision == null) {
+
+            throw new BusinessException(
+                    "Approval decision is required"
+            );
+        }
+
+        if (decision == ApprovalDecision.REJECTED
+                && remarks == null) {
+
+            throw new BusinessException(
+                    "Rejection remarks are mandatory"
+            );
+        }
+
+        if (remarks != null
+                && remarks.length() > 1000) {
+
+            throw new BusinessException(
+                    "Remarks cannot exceed 1000 characters"
+            );
+        }
+    }
+
+    // STATUS TRANSITION
+
+    private OvertimeStatus resolveNewStatus(
+
+            ApprovalDecision decision) {
+
+        return switch (decision) {
+
+            case APPROVED ->
+                    OvertimeStatus.APPROVED;
+
+            case REJECTED ->
+                    OvertimeStatus.MANAGEMENT_REJECTED;
+        };
+    }
+
+    private String normalizeRemarks(String remarks) {
+
+        if (remarks == null || remarks.isBlank()) {
+
+            return null;
+        }
+
+        return remarks.trim();
+    }
+
+    // MANAGEMENT AUTHORIZATION
+
+    private User requireManagementUser() {
+
+        Long userId =
+                assignmentAccessService.getCurrentUserId();
+
+        User user =
+                userRepository.findById(userId)
+                        .orElseThrow(() ->
+                                new AccessDeniedException(
+                                        "User access denied"
+                                )
+                        );
+
+        if (!user.isActive()
+                || user.getRole() != RoleType.MANAGEMENT) {
+
+            throw new AccessDeniedException(
+                    "Management access required"
+            );
+        }
+
+        return user;
+    }
+}

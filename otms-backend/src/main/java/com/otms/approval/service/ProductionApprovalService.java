@@ -1,0 +1,525 @@
+package com.otms.approval.service;
+
+import com.otms.approval.dto.*;
+import com.otms.approval.entity.OvertimeApprovalHistory;
+import com.otms.approval.enums.ApprovalDecision;
+import com.otms.approval.enums.ApprovalLevel;
+import com.otms.approval.mapper.ApprovalMapper;
+import com.otms.approval.repository
+        .OvertimeApprovalHistoryRepository;
+
+import com.otms.assignment.repository.AssignmentRepository;
+import com.otms.assignment.service.AssignmentAccessService;
+
+import com.otms.common.enums.OvertimeStatus;
+import com.otms.common.enums.RoleType;
+import com.otms.common.exception.*;
+import com.otms.common.service.MasterDataLock;
+
+import com.otms.overtime.dto.OvertimeResponse;
+import com.otms.overtime.entity.OvertimeRequest;
+import com.otms.overtime.mapper.OvertimeMapper;
+import com.otms.overtime.repository
+        .OvertimeRequestRepository;
+import com.otms.overtime.repository
+        .OvertimeRequestItemRepository;
+import com.otms.overtime.service.OvertimeService;
+
+import com.otms.user.entity.User;
+import com.otms.user.repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import org.springframework.security.access
+        .AccessDeniedException;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation
+        .Transactional;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductionApprovalService {
+
+    private final OvertimeRequestRepository
+            requestRepository;
+
+    private final OvertimeRequestItemRepository
+            itemRepository;
+
+    private final OvertimeApprovalHistoryRepository
+            approvalRepository;
+
+    private final AssignmentRepository
+            assignmentRepository;
+
+    private final AssignmentAccessService
+            assignmentAccessService;
+
+    private final UserRepository userRepository;
+
+    private final MasterDataLock masterDataLock;
+
+    private final OvertimeMapper overtimeMapper;
+
+    private final ApprovalMapper approvalMapper;
+
+    private final OvertimeService overtimeService;
+
+    private final Clock organizationClock;
+
+    private static final Set<OvertimeStatus>
+            VISIBLE_STATUSES = Set.of(
+
+            OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
+
+            OvertimeStatus.PRODUCTION_REJECTED,
+
+            OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
+
+            OvertimeStatus.MANAGEMENT_REJECTED,
+
+            OvertimeStatus.APPROVED
+    );
+
+    // GET PENDING REQUESTS
+
+    public Page<OvertimeResponse> getPendingRequests(
+
+            Long departmentId,
+
+            LocalDate fromDate,
+
+            LocalDate toDate,
+
+            Pageable pageable) {
+
+        return getRequests(
+
+                OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
+
+                departmentId,
+
+                fromDate,
+
+                toDate,
+
+                pageable
+        );
+    }
+
+    // GET DEPARTMENT REQUESTS
+
+    public Page<OvertimeResponse> getRequests(
+
+            OvertimeStatus status,
+
+            Long departmentId,
+
+            LocalDate fromDate,
+
+            LocalDate toDate,
+
+            Pageable pageable) {
+
+        User manager = requireProductionManager();
+
+        List<Long> departmentIds =
+                resolveDepartmentIds(
+                        manager,
+                        departmentId
+                );
+
+        if (status == OvertimeStatus.DRAFT) {
+
+            throw new BusinessException(
+                    "Draft requests are not visible"
+            );
+        }
+
+        LocalDate today =
+                LocalDate.now(organizationClock);
+
+        LocalDate from = fromDate == null
+                ? today.minusDays(30)
+                : fromDate;
+
+        LocalDate to = toDate == null
+                ? today.plusDays(30)
+                : toDate;
+
+        if (from.isAfter(to)) {
+
+            throw new BusinessException(
+                    "Invalid date range"
+            );
+        }
+
+        if (departmentIds.isEmpty()) {
+
+            return Page.empty(pageable);
+        }
+
+        Collection<OvertimeStatus> statuses =
+                status == null
+                        ? VISIBLE_STATUSES
+                        : Set.of(status);
+
+        return requestRepository
+                .findDepartmentRequests(
+
+                        departmentIds,
+
+                        statuses,
+
+                        from,
+
+                        to,
+
+                        pageable
+
+                ).map(overtimeMapper::toResponse);
+    }
+
+    // APPROVE OR REJECT REQUEST
+
+    @Transactional
+    public ApprovalResponse decide(
+
+            Long requestId,
+
+            ApprovalDecisionRequest dto) {
+
+        masterDataLock.acquire();
+
+        User manager = requireProductionManager();
+
+        OvertimeRequest request =
+                requestRepository
+                        .findByIdForUpdate(requestId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Overtime request not found"
+                                )
+                        );
+
+        requireDepartmentAccess(
+
+                manager,
+
+                request.getDepartment().getId()
+        );
+
+        if (request.getStatus()
+                != OvertimeStatus
+                .PENDING_PRODUCTION_APPROVAL) {
+
+            throw new ConflictException(
+                    "Request is not pending production approval"
+            );
+        }
+
+        if (approvalRepository
+                .existsByOvertimeRequest_IdAndApprovalLevel(
+
+                        requestId,
+
+                        ApprovalLevel.PRODUCTION
+                )) {
+
+            throw new ConflictException(
+                    "Production decision already recorded"
+            );
+        }
+
+        String remarks =
+                normalizeRemarks(dto.remarks());
+
+        validateDecision(
+                dto.decision(),
+                remarks
+        );
+
+        OvertimeStatus previousStatus =
+                request.getStatus();
+
+        OvertimeStatus newStatus =
+                resolveNewStatus(dto.decision());
+
+        OvertimeApprovalHistory history =
+                new OvertimeApprovalHistory();
+
+        history.setOvertimeRequest(request);
+
+        history.setApprover(manager);
+
+        history.setApproverName(
+                manager.getFullName()
+        );
+
+        history.setApprovalLevel(
+                ApprovalLevel.PRODUCTION
+        );
+
+        history.setDecision(dto.decision());
+
+        history.setPreviousStatus(previousStatus);
+
+        history.setNewStatus(newStatus);
+
+        history.setRemarks(remarks);
+
+        history.setDecidedAt(
+                organizationClock.instant()
+        );
+
+        request.setStatus(newStatus);
+
+        requestRepository.saveAndFlush(request);
+
+        OvertimeApprovalHistory savedHistory =
+                approvalRepository
+                        .saveAndFlush(history);
+
+        return new ApprovalResponse(
+
+                overtimeMapper.toResponse(request),
+
+                approvalMapper.toResponse(savedHistory)
+        );
+    }
+
+    // GET APPROVAL HISTORY
+
+    public List<ApprovalHistoryResponse>
+    getApprovalHistory(Long requestId) {
+
+        // Reuse Module 7 authorization checks.
+        // This validates ownership and department access.
+        overtimeService.getRequestById(requestId);
+
+        return approvalRepository
+                .findByOvertimeRequest_IdOrderByDecidedAtAscIdAsc(
+                        requestId
+                )
+                .stream()
+                .map(approvalMapper::toResponse)
+                .toList();
+    }
+
+    // DASHBOARD
+
+    public ProductionDashboardResponse
+    getDashboard(Long departmentId) {
+
+        User manager = requireProductionManager();
+
+        List<Long> departmentIds =
+                resolveDepartmentIds(
+                        manager,
+                        departmentId
+                );
+
+        if (departmentIds.isEmpty()) {
+
+            return new ProductionDashboardResponse(
+                    0, 0, 0, 0, 0
+            );
+        }
+
+        long pendingRequests =
+                requestRepository
+                        .countByDepartment_IdInAndStatus(
+
+                                departmentIds,
+
+                                OvertimeStatus
+                                        .PENDING_PRODUCTION_APPROVAL
+                        );
+
+        long approvedRequests =
+                approvalRepository.countDecisions(
+
+                        departmentIds,
+
+                        ApprovalLevel.PRODUCTION,
+
+                        ApprovalDecision.APPROVED
+                );
+
+        long rejectedRequests =
+                approvalRepository.countDecisions(
+
+                        departmentIds,
+
+                        ApprovalLevel.PRODUCTION,
+
+                        ApprovalDecision.REJECTED
+                );
+
+        long pendingEmployees =
+                itemRepository.countDepartmentItems(
+
+                        departmentIds,
+
+                        OvertimeStatus
+                                .PENDING_PRODUCTION_APPROVAL
+                );
+
+        long pendingMinutes =
+                itemRepository
+                        .sumDepartmentOvertimeMinutes(
+
+                                departmentIds,
+
+                                OvertimeStatus
+                                        .PENDING_PRODUCTION_APPROVAL
+                        );
+
+        return new ProductionDashboardResponse(
+
+                pendingRequests,
+
+                approvedRequests,
+
+                rejectedRequests,
+
+                pendingEmployees,
+
+                pendingMinutes
+        );
+    }
+
+    // VALIDATION
+
+    private void validateDecision(
+
+            ApprovalDecision decision,
+
+            String remarks) {
+
+        if (decision == null) {
+
+            throw new BusinessException(
+                    "Approval decision is required"
+            );
+        }
+
+        if (decision == ApprovalDecision.REJECTED
+                && remarks == null) {
+
+            throw new BusinessException(
+                    "Rejection remarks are mandatory"
+            );
+        }
+
+        if (remarks != null
+                && remarks.length() > 1000) {
+
+            throw new BusinessException(
+                    "Remarks cannot exceed 1000 characters"
+            );
+        }
+    }
+
+    private OvertimeStatus resolveNewStatus(
+            ApprovalDecision decision) {
+
+        return switch (decision) {
+
+            case APPROVED ->
+                    OvertimeStatus
+                            .PENDING_MANAGEMENT_APPROVAL;
+
+            case REJECTED ->
+                    OvertimeStatus.PRODUCTION_REJECTED;
+        };
+    }
+
+    private String normalizeRemarks(String remarks) {
+
+        if (remarks == null || remarks.isBlank()) {
+
+            return null;
+        }
+
+        return remarks.trim();
+    }
+
+    // AUTHORIZATION
+
+    private User requireProductionManager() {
+
+        Long userId =
+                assignmentAccessService
+                        .getCurrentUserId();
+
+        User user = userRepository
+                .findById(userId)
+                .orElseThrow(() ->
+                        new AccessDeniedException(
+                                "User access denied"
+                        )
+                );
+
+        if (!user.isActive()
+                || user.getRole()
+                != RoleType.PRODUCTION_MANAGER) {
+
+            throw new AccessDeniedException(
+                    "Production manager access required"
+            );
+        }
+
+        return user;
+    }
+
+    private void requireDepartmentAccess(
+
+            User manager,
+
+            Long departmentId) {
+
+        if (!assignmentRepository.hasDepartment(
+
+                manager.getId(),
+
+                departmentId
+        )) {
+
+            throw new AccessDeniedException(
+                    "Department access denied"
+            );
+        }
+    }
+
+    private List<Long> resolveDepartmentIds(
+
+            User manager,
+
+            Long departmentId) {
+
+        if (departmentId != null) {
+
+            requireDepartmentAccess(
+                    manager,
+                    departmentId
+            );
+
+            return List.of(departmentId);
+        }
+
+        return assignmentRepository
+                .findAssignedDepartmentIds(
+                        manager.getId()
+                );
+    }
+}

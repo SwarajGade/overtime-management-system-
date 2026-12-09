@@ -1,0 +1,243 @@
+
+import { useState } from "react";
+
+import {
+  Box,
+  Button,
+  Typography,
+  TextField,
+  InputAdornment,
+  IconButton,
+  CircularProgress,
+  Divider,
+  Alert,
+  Stack,
+} from "@mui/material";
+
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+
+import { useAuth } from "../hooks/useAuth";
+import { loginSchema } from "../schemas/loginSchema";
+import type { LoginFormValues } from "../schemas/loginSchema";
+
+import { getErrorMessage } from "../../../utils/errorUtils";
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [serverError, setServerError] =
+    useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const {
+    ref: usernameRef,
+    ...usernameField
+  } = register("username");
+
+  const {
+    ref: passwordRef,
+    ...passwordField
+  } = register("password");
+
+  const onSubmit = async (values: LoginFormValues) => {
+    setServerError(null);
+
+    try {
+      await login(values);
+
+      navigate("/dashboard", {
+        replace: true,
+      });
+    } catch (error) {
+      setServerError(getErrorMessage(error));
+    }
+  };
+
+  return (
+    <Box sx={{ width: "100%", maxWidth: 420 }}>
+      <Box
+        sx={{
+          width: 56,
+          height: 56,
+          borderRadius: 2,
+          backgroundColor: "#EFF6FF",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          mb: 3,
+        }}
+      >
+        <ShieldOutlinedIcon
+          color="primary"
+          sx={{ fontSize: 32 }}
+        />
+      </Box>
+
+      <Typography variant="h4">
+        Welcome back
+      </Typography>
+
+      <Typography
+        color="text.secondary"
+        sx={{ mt: 1, mb: 4 }}
+      >
+        Sign in to your OTMS account
+      </Typography>
+
+      {serverError && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          onClose={() => setServerError(null)}
+        >
+          {serverError}
+        </Alert>
+      )}
+
+      <Box
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <Stack spacing={3}>
+          <TextField
+            {...usernameField}
+            inputRef={usernameRef}
+            label="Username"
+            placeholder="Enter your username"
+            autoComplete="username"
+            autoFocus
+            fullWidth
+            disabled={isSubmitting}
+            error={Boolean(errors.username)}
+            helperText={errors.username?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PersonOutlinedIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+
+          <TextField
+            {...passwordField}
+            inputRef={passwordRef}
+            label="Password"
+            placeholder="Enter your password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            fullWidth
+            disabled={isSubmitting}
+            error={Boolean(errors.password)}
+            helperText={errors.password?.message}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LockOutlinedIcon />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      type="button"
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        setShowPassword(
+                          (previous) => !previous
+                        )
+                      }
+                      edge="end"
+                    >
+                      {showPassword ? (
+                        <VisibilityOffIcon />
+                      ) : (
+                        <VisibilityIcon />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            fullWidth
+            disabled={isSubmitting}
+            sx={{ py: 1.5 }}
+          >
+            {isSubmitting ? (
+              <>
+                <CircularProgress
+                  size={20}
+                  color="inherit"
+                  sx={{ mr: 1 }}
+                />
+                Signing in...
+              </>
+            ) : (
+              "Sign in"
+            )}
+          </Button>
+        </Stack>
+      </Box>
+
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{
+          textAlign: "center",
+          mt: 3,
+        }}
+      >
+        Contact your administrator for account assistance.
+      </Typography>
+
+      <Divider sx={{ my: 3 }} />
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{
+          display: "block",
+          textAlign: "center",
+        }}
+      >
+        OTMS · Authorized personnel only
+      </Typography>
+    </Box>
+  );
+}

@@ -1,0 +1,311 @@
+package com.otms.security;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import org.springframework.http.HttpMethod;
+
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+    private final JwtService jwtService;
+
+    private final CustomUserDetailsService
+            userDetailsService;
+
+    private final PasswordEncoder passwordEncoder;
+
+    private final CustomAuthenticationEntryPoint
+            authenticationEntryPoint;
+
+    private final CustomAccessDeniedHandler
+            accessDeniedHandler;
+
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(
+                        userDetailsService
+                );
+
+        provider.setPasswordEncoder(passwordEncoder);
+
+        return provider;
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            DaoAuthenticationProvider provider) {
+
+        return new ProviderManager(provider);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            DaoAuthenticationProvider provider)
+            throws Exception {
+
+        JwtAuthenticationFilter jwtFilter =
+                new JwtAuthenticationFilter(
+                        jwtService,
+                        userDetailsService,
+                        authenticationEntryPoint
+                );
+
+        return http
+
+                .csrf(csrf -> csrf.disable())
+
+                .cors(cors -> cors.configurationSource(
+                        corsConfigurationSource()
+                ))
+
+                .formLogin(form -> form.disable())
+
+                .httpBasic(basic -> basic.disable())
+
+                .logout(logout -> logout.disable())
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
+
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
+                                authenticationEntryPoint
+                        )
+                        .accessDeniedHandler(
+                                accessDeniedHandler
+                        )
+                )
+
+                .authorizeHttpRequests(auth -> auth
+
+                        // Public authentication API
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/auth/login"
+                        ).permitAll()
+
+                        // Application health
+                        .requestMatchers(
+                                "/actuator/health"
+                        ).permitAll()
+
+                        // Current user profile
+                        .requestMatchers(
+                                "/api/v1/auth/me"
+                        ).authenticated()
+
+                        // User management
+                        .requestMatchers(
+                                "/api/v1/users/**"
+                        ).hasRole("ADMIN")
+
+                        // Department read operations
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/departments",
+                                "/api/v1/departments/**"
+                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+
+                        // Department write operations
+                        .requestMatchers(
+                                "/api/v1/departments",
+                                "/api/v1/departments/**"
+                        ).hasRole("ADMIN")
+
+                                // Employee read operations
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/employees",
+                                "/api/v1/employees/**"
+                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+
+                        // Employee write operations
+                        .requestMatchers(
+                                "/api/v1/employees",
+                                "/api/v1/employees/**"
+                        ).hasRole("ADMIN")
+
+                        // Assignment read operations
+                        .requestMatchers(
+                                  HttpMethod.GET,
+                                "/api/v1/assignments/**"
+                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+
+                        // Assignment write operations
+                        .requestMatchers(
+                                "/api/v1/assignments/**"
+                        ).hasRole("ADMIN")
+                        // Supervisor-specific listing
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/overtime/my-requests"
+                        ).hasRole("SUPERVISOR")
+
+// Read overtime details
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/overtime",
+                                        "/api/v1/overtime/**"
+                                ).hasAnyRole(
+                                        "ADMIN",
+                                        "SUPERVISOR",
+                                        "PRODUCTION_MANAGER",
+                                        "MANAGEMENT"
+                                )
+
+// Create, update, delete and submit drafts
+                                .requestMatchers(
+                                        "/api/v1/overtime",
+                                        "/api/v1/overtime/**"
+                                ).hasRole("SUPERVISOR")
+
+                                // Approval history
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/approvals/history/**"
+                                ).hasAnyRole(
+                                        "ADMIN",
+                                        "SUPERVISOR",
+                                        "PRODUCTION_MANAGER",
+                                        "MANAGEMENT"
+                                )
+
+// Production manager approval APIs
+                                .requestMatchers(
+                                        "/api/v1/approvals/production/**"
+                                ).hasRole("PRODUCTION_MANAGER")
+                                // Management approval APIs
+
+                                .requestMatchers(
+                                        "/api/v1/approvals/management/**"
+                                ).hasRole("MANAGEMENT")
+                                // Report export - restricted access
+
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/reports/export/**"
+                                ).hasAnyRole(
+                                        "ADMIN",
+                                        "MANAGEMENT"
+                                )
+
+// Common dashboard
+
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/dashboard",
+                                        "/api/v1/dashboard/**"
+                                ).hasAnyRole(
+                                        "ADMIN",
+                                        "SUPERVISOR",
+                                        "PRODUCTION_MANAGER",
+                                        "MANAGEMENT"
+                                )
+
+// Reporting APIs
+
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/reports/**"
+                                ).hasAnyRole(
+                                        "ADMIN",
+                                        "SUPERVISOR",
+                                        "PRODUCTION_MANAGER",
+                                        "MANAGEMENT"
+                                )
+
+                        // Deny unconfigured endpoints
+                        .anyRequest().denyAll()
+                )
+
+                .authenticationProvider(provider)
+
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
+
+                .build();
+    }
+
+    @Bean
+    public CorsConfigurationSource
+    corsConfigurationSource() {
+
+        CorsConfiguration configuration =
+                new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:5173")
+        );
+
+        configuration.setAllowedMethods(
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"
+                )
+        );
+
+        configuration.setAllowedHeaders(
+                List.of(
+                        "Authorization",
+                        "Content-Type"
+                )
+        );
+
+        configuration.setAllowCredentials(false);
+
+        configuration.setMaxAge(3600L);
+        
+        configuration.setExposedHeaders(
+
+                List.of("Content-Disposition")
+        );
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration(
+                "/api/**",
+                configuration
+        );
+
+        return source;
+    }
+}

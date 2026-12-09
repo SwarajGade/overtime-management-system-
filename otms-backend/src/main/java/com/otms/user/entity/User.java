@@ -1,0 +1,58 @@
+package com.otms.user.entity;
+
+import com.otms.common.entity.BaseEntity;
+import com.otms.common.enums.RoleType;
+
+import jakarta.persistence.*;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "users")
+public class User extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(
+            name = "username",
+            nullable = false,
+            unique = true,
+            length = 50
+    )
+    private String username;
+
+    @Column(
+            name = "password_hash",
+            nullable = false,
+            length = 255
+    )
+    private String passwordHash;
+
+    @Column(
+            name = "full_name",
+            nullable = false,
+            length = 150
+    )
+    private String fullName;
+
+    @Column(name = "email", length = 150)
+    private String email;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 30)
+    private RoleType role;
+
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+}

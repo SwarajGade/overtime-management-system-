@@ -1,0 +1,119 @@
+import type { SvgIconComponent } from
+  "@mui/icons-material";
+
+import DashboardOutlinedIcon from
+  "@mui/icons-material/DashboardOutlined";
+
+import PeopleOutlineIcon from
+  "@mui/icons-material/PeopleOutlined";
+
+import BusinessOutlinedIcon from
+  "@mui/icons-material/BusinessOutlined";
+
+import BadgeOutlinedIcon from
+  "@mui/icons-material/BadgeOutlined";
+
+import AccountTreeOutlinedIcon from
+  "@mui/icons-material/AccountTreeOutlined";
+
+import AddCircleOutlineIcon from
+  "@mui/icons-material/AddCircleOutlined";
+
+import AssignmentOutlinedIcon from
+  "@mui/icons-material/AssignmentOutlined";
+
+import FactCheckOutlinedIcon from
+  "@mui/icons-material/FactCheckOutlined";
+
+import VerifiedOutlinedIcon from
+  "@mui/icons-material/VerifiedOutlined";
+
+import AssessmentOutlinedIcon from
+  "@mui/icons-material/AssessmentOutlined";
+
+import type {
+  RoleType,
+} from "../types/common.types";
+
+interface NavigationItem {
+  label: string;
+  path: string;
+  icon: SvgIconComponent;
+  roles: RoleType[];
+}
+
+const ALL_ROLES: RoleType[] = [
+  "ADMIN",
+  "SUPERVISOR",
+  "PRODUCTION_MANAGER",
+  "MANAGEMENT",
+];
+
+export const navigationItems: NavigationItem[] = [
+  {
+    label: "Dashboard",
+    path: "/dashboard",
+    icon: DashboardOutlinedIcon,
+    roles: ALL_ROLES,
+  },
+  {
+    label: "Users",
+    path: "/users",
+    icon: PeopleOutlineIcon,
+    roles: ["ADMIN"],
+  },
+  {
+    label: "Departments",
+    path: "/departments",
+    icon: BusinessOutlinedIcon,
+    roles: ["ADMIN"],
+  },
+  {
+    label: "Employees",
+    path: "/employees",
+    icon: BadgeOutlinedIcon,
+    roles: ["ADMIN"],
+  },
+  {
+    label: "Assignments",
+    path: "/assignments",
+    icon: AccountTreeOutlinedIcon,
+    roles: ["ADMIN"],
+  },
+  {
+    label: "My Employees",
+    path: "/my-employees",
+    icon: PeopleOutlineIcon,
+    roles: ["SUPERVISOR"],
+  },
+  {
+    label: "Create Overtime",
+    path: "/overtime/create",
+    icon: AddCircleOutlineIcon,
+    roles: ["SUPERVISOR"],
+  },
+  {
+    label: "My OT Requests",
+    path: "/overtime/requests",
+    icon: AssignmentOutlinedIcon,
+    roles: ["SUPERVISOR"],
+  },
+  {
+    label: "Production Approvals",
+    path: "/approvals/production",
+    icon: FactCheckOutlinedIcon,
+    roles: ["PRODUCTION_MANAGER"],
+  },
+  {
+    label: "Final Approvals",
+    path: "/approvals/management",
+    icon: VerifiedOutlinedIcon,
+    roles: ["MANAGEMENT"],
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: AssessmentOutlinedIcon,
+    roles: ALL_ROLES,
+  },
+];

@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: otms-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/overtime
+    username: postgres
+    password: root123
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: 8081
+  address: 127.0.0.1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt:
+    secret: mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==
+    expiration-ms: 3600000
+
+otms:
+  organization:
+    time-zone: Asia/Kolkata
+
+  overtime:
+    max-minutes: 480

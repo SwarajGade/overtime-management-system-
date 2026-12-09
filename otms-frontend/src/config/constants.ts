@@ -1,0 +1,48 @@
+import type {
+  RoleType,
+  OvertimeStatus,
+} from "../types/common.types";
+
+export const APP_NAME = "Overtime Management System";
+
+export const APP_SHORT_NAME = "OTMS";
+
+export const DEFAULT_PAGE_SIZE = 20;
+
+export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+
+export const ROLE_LABELS: Record<RoleType, string> = {
+  ADMIN: "Administrator",
+  SUPERVISOR: "Supervisor",
+  PRODUCTION_MANAGER: "Production Manager",
+  MANAGEMENT: "Management",
+};
+
+export const OVERTIME_STATUS_LABELS:
+  Record<OvertimeStatus, string> = {
+    DRAFT: "Draft",
+    PENDING_PRODUCTION_APPROVAL:
+      "Pending Production Approval",
+    PRODUCTION_REJECTED: "Production Rejected",
+    PENDING_MANAGEMENT_APPROVAL:
+      "Pending Management Approval",
+    MANAGEMENT_REJECTED: "Management Rejected",
+    APPROVED: "Approved",
+  };
+
+export const ROUTES = {
+  LOGIN: "/login",
+  DASHBOARD: "/dashboard",
+  USERS: "/users",
+  DEPARTMENTS: "/departments",
+  EMPLOYEES: "/employees",
+  ASSIGNMENTS: "/assignments",
+  MY_EMPLOYEES: "/my-employees",
+  OVERTIME_CREATE: "/overtime/create",
+  OVERTIME_REQUESTS: "/overtime/requests",
+  PRODUCTION_APPROVAL: "/approvals/production",
+  MANAGEMENT_APPROVAL: "/approvals/management",
+  REPORTS: "/reports",
+  PROFILE: "/profile",
+  FORBIDDEN: "/403",
+} as const;

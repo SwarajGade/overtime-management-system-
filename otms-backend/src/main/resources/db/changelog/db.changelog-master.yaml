@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-users.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-departments.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-create-employees.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/004-create-assignments.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/005-create-ot-requests.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/006-create-ot-request-items.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/007-create-ot-approval-history.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/008-create-report-indexes.sql
+      relativeToChangelogFile: true
