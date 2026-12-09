@@ -144,7 +144,12 @@ public class SecurityConfig {
                                 "/api/v1/departments/**"
                         ).hasRole("ADMIN")
 
-                                // Employee read operations
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/employees/me"
+                        ).hasAnyRole("SUPERVISOR", "PRODUCTION_MANAGER")
+
+                        // Employee read operations
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/employees",
