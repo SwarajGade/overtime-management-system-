@@ -32,315 +32,307 @@ import com.otms.assignment.dto.SupervisorAssignmentResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EmployeeService {
 
-    private final EmployeeRepository employeeRepository;
+        private final EmployeeRepository employeeRepository;
 
-    private final DepartmentRepository departmentRepository;
+        private final DepartmentRepository departmentRepository;
 
-    private final EmployeeMapper employeeMapper;
+        private final EmployeeMapper employeeMapper;
 
-    private final AssignmentRepository assignmentRepository;
+        private final AssignmentRepository assignmentRepository;
 
-    private final AssignmentAccessService assignmentAccessService;
+        private final AssignmentAccessService assignmentAccessService;
 
-    private final MasterDataLock masterDataLock;
+        private final MasterDataLock masterDataLock;
 
+        @Transactional
+        public List<EmployeeResponse> createEmployees(
+                        List<CreateEmployeeRequest> requests) {
 
-    @Transactional
-    public EmployeeResponse createEmployee(
-            CreateEmployeeRequest request) {
+                masterDataLock.acquire();
 
-        masterDataLock.acquire();
+                validateEmployeeCodes(requests);
 
-        String employeeCode = request.employeeCode()
-                .trim()
-                .toUpperCase(Locale.ROOT);
+                List<Employee> employees = requests.stream()
+                                .map(this::buildEmployee)
+                                .toList();
 
-        if (employeeRepository
-                .existsByEmployeeCode(employeeCode)) {
+                List<Employee> savedEmployees = employeeRepository.saveAllAndFlush(employees);
 
-            throw new ConflictException(
-                    "Employee code already exists"
-            );
+                return savedEmployees.stream()
+                                .map(employeeMapper::toResponse)
+                                .toList();
         }
 
-        Department department =
-                findActiveDepartment(request.departmentId());
+        private void validateEmployeeCodes(
+                        List<CreateEmployeeRequest> requests) {
 
-        Employee employee = new Employee();
+                Set<String> employeeCodes = new HashSet<>();
 
-        employee.setEmployeeCode(employeeCode);
+                for (CreateEmployeeRequest request : requests) {
 
-        employee.setFullName(
-                request.fullName().trim()
-        );
+                        String employeeCode = normalizeEmployeeCode(request.employeeCode());
 
-        employee.setDepartment(department);
+                        if (!employeeCodes.add(employeeCode)) {
 
-        employee.setDesignation(
-                request.designation().trim()
-        );
+                                throw new ConflictException(
+                                                "Duplicate employee code in request: "
+                                                                + employeeCode);
+                        }
 
-        employee.setJoiningDate(
-                request.joiningDate()
-        );
+                        if (employeeRepository.existsByEmployeeCode(employeeCode)) {
 
-        employee.setPhoneNumber(
-                normalizeOptionalValue(request.phoneNumber())
-        );
-
-        employee.setEmail(
-                normalizeOptionalValue(request.email())
-        );
-
-        employee.setActive(true);
-
-        Employee savedEmployee =
-                employeeRepository.saveAndFlush(employee);
-
-        return employeeMapper.toResponse(savedEmployee);
-    }
-
-    public Page<EmployeeResponse> getAllEmployees(
-            String search,
-            Long departmentId,
-            Boolean active,
-            Pageable pageable) {
-
-        var specification =
-                EmployeeSpecification.filter(
-                        search,
-                        departmentId,
-                        active
-                );
-
-        return employeeRepository
-                .findAll(specification, pageable)
-                .map(employeeMapper::toResponse);
-    }
-
-    public EmployeeResponse getEmployeeById(Long id) {
-
-        return employeeMapper.toResponse(
-                findEmployee(id)
-        );
-    }
-
-    @Transactional
-    public EmployeeResponse updateEmployee(
-            Long id,
-            UpdateEmployeeRequest request) {
-
-        Employee employee = findEmployee(id);
-
-        employee.setFullName(
-                request.fullName().trim()
-        );
-
-        employee.setDesignation(
-                request.designation().trim()
-        );
-
-        employee.setJoiningDate(
-                request.joiningDate()
-        );
-
-        employee.setPhoneNumber(
-                normalizeOptionalValue(request.phoneNumber())
-        );
-
-        employee.setEmail(
-                normalizeOptionalValue(request.email())
-        );
-
-        return employeeMapper.toResponse(
-                employeeRepository.saveAndFlush(employee)
-        );
-    }
-
-    @Transactional
-    public EmployeeResponse updateEmployeeStatus(
-            Long id,
-            UpdateEmployeeStatusRequest request) {
-
-        Employee employee = findEmployee(id);
-
-        if (request.active()
-                && !employee.getDepartment().isActive()) {
-
-            throw new BusinessException(
-                    "Employee cannot be activated because "
-                            + "the department is inactive"
-            );
+                                throw new ConflictException(
+                                                "Employee code already exists: "
+                                                                + employeeCode);
+                        }
+                }
         }
 
-        if (!request.active()) {
+        private Employee buildEmployee(
+                        CreateEmployeeRequest request) {
 
-            assignmentRepository.removeEmployeeAssignment(id);
+                Department department = findActiveDepartment(request.departmentId());
+
+                Employee employee = new Employee();
+
+                employee.setEmployeeCode(
+                                normalizeEmployeeCode(request.employeeCode()));
+
+                employee.setFullName(
+                                request.fullName().trim());
+
+                employee.setDepartment(department);
+
+                employee.setDesignation(
+                                request.designation().trim());
+
+                employee.setJoiningDate(
+                                request.joiningDate());
+
+                employee.setPhoneNumber(
+                                normalizeOptionalValue(request.phoneNumber()));
+
+                employee.setEmail(
+                                normalizeOptionalValue(request.email()));
+
+                employee.setActive(true);
+
+                return employee;
         }
 
-        employee.setActive(request.active());
+        private String normalizeEmployeeCode(String employeeCode) {
 
-        return employeeMapper.toResponse(
-                employeeRepository.saveAndFlush(employee)
-        );
-    }
-
-    @Transactional
-    public EmployeeResponse transferDepartment(
-            Long id,
-            TransferDepartmentRequest request) {
-
-        masterDataLock.acquire();
-
-        Employee employee = findEmployee(id);
-
-        if (employee.getDepartment()
-                .getId()
-                .equals(request.departmentId())) {
-
-            throw new BusinessException(
-                    "Employee already belongs to this department"
-            );
+                return employeeCode
+                                .trim()
+                                .toUpperCase(Locale.ROOT);
         }
 
-        Department department =
-                findActiveDepartment(request.departmentId());
+        public Page<EmployeeResponse> getAllEmployees(
+                        String search,
+                        Long departmentId,
+                        Boolean active,
+                        Pageable pageable) {
 
-        // Remove the existing supervisor assignment.
-        assignmentRepository.removeEmployeeAssignment(id);
+                var specification = EmployeeSpecification.filter(
+                                search,
+                                departmentId,
+                                active);
 
-        employee.setDepartment(department);
-
-        return employeeMapper.toResponse(
-                employeeRepository.saveAndFlush(employee)
-        );
-    }
-
-    private Employee findEmployee(Long id) {
-
-        return employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Employee not found with ID: " + id
-                        )
-                );
-    }
-
-    private Department findActiveDepartment(Long id) {
-
-        Department department =
-                departmentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new ResourceNotFoundException(
-                                        "Department not found with ID: " + id
-                                )
-                        );
-
-        if (!department.isActive()) {
-
-            throw new BusinessException(
-                    "Department is inactive"
-            );
+                return employeeRepository
+                                .findAll(specification, pageable)
+                                .map(employeeMapper::toResponse);
         }
 
-        return department;
-    }
+        public EmployeeResponse getEmployeeById(Long id) {
 
-    private String normalizeOptionalValue(String value) {
-
-        if (value == null || value.isBlank()) {
-            return null;
+                return employeeMapper.toResponse(
+                                findEmployee(id));
         }
 
-        return value.trim();
-    }
+        @Transactional
+        public EmployeeResponse updateEmployee(
+                        Long id,
+                        UpdateEmployeeRequest request) {
 
-    public Page<EmployeeResponse> getMyEmployees(
-            String search,
-            Long departmentId,
-            Boolean active,
-            Pageable pageable) {
+                Employee employee = findEmployee(id);
 
-        Long userId =
-                assignmentAccessService.getCurrentUserId();
+                employee.setFullName(
+                                request.fullName().trim());
 
-        var authentication =
-                SecurityContextHolder.getContext()
-                        .getAuthentication();
+                employee.setDesignation(
+                                request.designation().trim());
 
-        var specification = EmployeeSpecification.filter(search, departmentId, active);
-        if (authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
-            return employeeRepository.findAll(specification.and(
-                    (root, query, builder) -> builder.isTrue(root.get("department").get("active"))
-            ), pageable).map(employeeMapper::toResponse);
+                employee.setJoiningDate(
+                                request.joiningDate());
+
+                employee.setPhoneNumber(
+                                normalizeOptionalValue(request.phoneNumber()));
+
+                employee.setEmail(
+                                normalizeOptionalValue(request.email()));
+
+                return employeeMapper.toResponse(
+                                employeeRepository.saveAndFlush(employee));
         }
 
-        List<Long> departmentIds =
-                assignmentRepository
-                        .findDepartmentAssignments(userId)
-                        .stream()
-                        .map(DepartmentAssignmentResponse::departmentId)
-                        .toList();
+        @Transactional
+        public EmployeeResponse updateEmployeeStatus(
+                        Long id,
+                        UpdateEmployeeStatusRequest request) {
 
-        boolean supervisor =
-                authentication.getAuthorities()
-                        .stream()
-                        .anyMatch(authority ->
-                                authority.getAuthority()
-                                        .equals("ROLE_SUPERVISOR")
-                        );
+                Employee employee = findEmployee(id);
 
-        boolean productionManager =
-                authentication.getAuthorities()
-                        .stream()
-                        .anyMatch(authority ->
-                                authority.getAuthority()
-                                        .equals("ROLE_PRODUCTION_MANAGER")
-                        );
+                if (request.active()
+                                && !employee.getDepartment().isActive()) {
 
-        if (supervisor) {
+                        throw new BusinessException(
+                                        "Employee cannot be activated because "
+                                                        + "the department is inactive");
+                }
 
-            List<Long> employeeIds =
-                    assignmentRepository
-                            .findSupervisorAssignments(userId)
-                            .stream()
-                            .map(SupervisorAssignmentResponse::employeeId)
-                            .toList();
+                if (!request.active()) {
 
-            specification = specification.and(
-                    EmployeeSpecification.assignedToSupervisor(
-                            userId,
-                            employeeIds,
-                            departmentIds
-                    )
-            );
+                        assignmentRepository.removeEmployeeAssignment(id);
+                }
 
-        } else if (productionManager) {
+                employee.setActive(request.active());
 
-            specification = specification.and(
-                    EmployeeSpecification.assignedDepartments(
-                            departmentIds
-                    )
-            );
-
-        } else {
-
-            throw new AccessDeniedException(
-                    "This operation is restricted to "
-                            + "supervisors and production managers"
-            );
+                return employeeMapper.toResponse(
+                                employeeRepository.saveAndFlush(employee));
         }
 
-        return employeeRepository
-                .findAll(specification, pageable)
-                .map(employeeMapper::toResponse);
-    }
+        @Transactional
+        public EmployeeResponse transferDepartment(
+                        Long id,
+                        TransferDepartmentRequest request) {
+
+                masterDataLock.acquire();
+
+                Employee employee = findEmployee(id);
+
+                if (employee.getDepartment()
+                                .getId()
+                                .equals(request.departmentId())) {
+
+                        throw new BusinessException(
+                                        "Employee already belongs to this department");
+                }
+
+                Department department = findActiveDepartment(request.departmentId());
+
+                // Remove the existing supervisor assignment.
+                assignmentRepository.removeEmployeeAssignment(id);
+
+                employee.setDepartment(department);
+
+                return employeeMapper.toResponse(
+                                employeeRepository.saveAndFlush(employee));
+        }
+
+        private Employee findEmployee(Long id) {
+
+                return employeeRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Employee not found with ID: " + id));
+        }
+
+        private Department findActiveDepartment(Long id) {
+
+                Department department = departmentRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Department not found with ID: " + id));
+
+                if (!department.isActive()) {
+
+                        throw new BusinessException(
+                                        "Department is inactive");
+                }
+
+                return department;
+        }
+
+        private String normalizeOptionalValue(String value) {
+
+                if (value == null || value.isBlank()) {
+                        return null;
+                }
+
+                return value.trim();
+        }
+
+        public Page<EmployeeResponse> getMyEmployees(
+                        String search,
+                        Long departmentId,
+                        Boolean active,
+                        Pageable pageable) {
+
+                Long userId = assignmentAccessService.getCurrentUserId();
+
+                var authentication = SecurityContextHolder.getContext()
+                                .getAuthentication();
+
+                var specification = EmployeeSpecification.filter(search, departmentId, active);
+                if (authentication.getAuthorities().stream()
+                                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
+                        return employeeRepository.findAll(specification.and(
+                                        (root, query, builder) -> builder.isTrue(root.get("department").get("active"))),
+                                        pageable).map(employeeMapper::toResponse);
+                }
+
+                List<Long> departmentIds = assignmentRepository
+                                .findDepartmentAssignments(userId)
+                                .stream()
+                                .map(DepartmentAssignmentResponse::departmentId)
+                                .toList();
+
+                boolean supervisor = authentication.getAuthorities()
+                                .stream()
+                                .anyMatch(authority -> authority.getAuthority()
+                                                .equals("ROLE_SUPERVISOR"));
+
+                boolean productionManager = authentication.getAuthorities()
+                                .stream()
+                                .anyMatch(authority -> authority.getAuthority()
+                                                .equals("ROLE_PRODUCTION_MANAGER"));
+
+                if (supervisor) {
+
+                        List<Long> employeeIds = assignmentRepository
+                                        .findSupervisorAssignments(userId)
+                                        .stream()
+                                        .map(SupervisorAssignmentResponse::employeeId)
+                                        .toList();
+
+                        specification = specification.and(
+                                        EmployeeSpecification.assignedToSupervisor(
+                                                        userId,
+                                                        employeeIds,
+                                                        departmentIds));
+
+                } else if (productionManager) {
+
+                        specification = specification.and(
+                                        EmployeeSpecification.assignedDepartments(
+                                                        departmentIds));
+
+                } else {
+
+                        throw new AccessDeniedException(
+                                        "This operation is restricted to "
+                                                        + "supervisors and production managers");
+                }
+
+                return employeeRepository
+                                .findAll(specification, pageable)
+                                .map(employeeMapper::toResponse);
+        }
 }

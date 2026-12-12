@@ -6,7 +6,7 @@ import com.otms.employee.dto.*;
 import com.otms.employee.service.EmployeeService;
 
 import jakarta.validation.Valid;
-
+import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -19,163 +19,134 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import jakarta.validation.constraints.NotNull;;
 
 @RestController
 @RequestMapping("/api/v1/employees")
 @RequiredArgsConstructor
 public class EmployeeController {
 
-    private final EmployeeService employeeService;
+        private final EmployeeService employeeService;
 
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<EmployeeResponse>>
-    createEmployee(
-            @Valid @RequestBody
-            CreateEmployeeRequest request) {
+      @PostMapping
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
+        @RequestBody
+        @NotEmpty(message = "Employee list cannot be empty")
+        List<@NotNull @Valid CreateEmployeeRequest> requests) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
+    return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(ApiResponse.success(
+                    "Employees created successfully",
+                    employeeService.createEmployees(requests)
+            ));
+}
 
-                        "Employee created successfully",
+        @GetMapping
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<Page<EmployeeResponse>> getAllEmployees(
 
-                        employeeService.createEmployee(request)
-                ));
-    }
+                        @RequestParam(required = false) String search,
 
-    @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<Page<EmployeeResponse>>
-    getAllEmployees(
+                        @RequestParam(required = false) Long departmentId,
 
-            @RequestParam(required = false)
-            String search,
+                        @RequestParam(required = false) Boolean active,
 
-            @RequestParam(required = false)
-            Long departmentId,
+                        @PageableDefault(size = 20, sort = "id") Pageable pageable) {
 
-            @RequestParam(required = false)
-            Boolean active,
+                return ApiResponse.success(
 
-            @PageableDefault(size = 20, sort = "id")
-            Pageable pageable) {
+                                "Employees retrieved successfully",
 
-        return ApiResponse.success(
+                                employeeService.getAllEmployees(
+                                                search,
+                                                departmentId,
+                                                active,
+                                                pageable));
+        }
 
-                "Employees retrieved successfully",
+        @GetMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<EmployeeResponse> getEmployeeById(@PathVariable Long id) {
 
-                employeeService.getAllEmployees(
-                        search,
-                        departmentId,
-                        active,
-                        pageable
-                )
-        );
-    }
+                return ApiResponse.success(
 
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<EmployeeResponse>
-    getEmployeeById(@PathVariable Long id) {
+                                "Employee retrieved successfully",
 
-        return ApiResponse.success(
+                                employeeService.getEmployeeById(id));
+        }
 
-                "Employee retrieved successfully",
+        @PutMapping("/{id}")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<EmployeeResponse> updateEmployee(
 
-                employeeService.getEmployeeById(id)
-        );
-    }
+                        @PathVariable Long id,
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<EmployeeResponse>
-    updateEmployee(
+                        @Valid @RequestBody UpdateEmployeeRequest request) {
 
-            @PathVariable Long id,
+                return ApiResponse.success(
 
-            @Valid @RequestBody
-            UpdateEmployeeRequest request) {
+                                "Employee updated successfully",
 
-        return ApiResponse.success(
+                                employeeService.updateEmployee(id, request));
+        }
 
-                "Employee updated successfully",
+        @PatchMapping("/{id}/status")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<EmployeeResponse> updateEmployeeStatus(
 
-                employeeService.updateEmployee(id, request)
-        );
-    }
+                        @PathVariable Long id,
 
-    @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<EmployeeResponse>
-    updateEmployeeStatus(
+                        @Valid @RequestBody UpdateEmployeeStatusRequest request) {
 
-            @PathVariable Long id,
+                return ApiResponse.success(
 
-            @Valid @RequestBody
-            UpdateEmployeeStatusRequest request) {
+                                "Employee status updated successfully",
 
-        return ApiResponse.success(
+                                employeeService.updateEmployeeStatus(
+                                                id,
+                                                request));
+        }
 
-                "Employee status updated successfully",
+        @PatchMapping("/{id}/department")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<EmployeeResponse> transferDepartment(
 
-                employeeService.updateEmployeeStatus(
-                        id,
-                        request
-                )
-        );
-    }
+                        @PathVariable Long id,
 
-    @PatchMapping("/{id}/department")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<EmployeeResponse>
-    transferDepartment(
+                        @Valid @RequestBody TransferDepartmentRequest request) {
 
-            @PathVariable Long id,
+                return ApiResponse.success(
 
-            @Valid @RequestBody
-            TransferDepartmentRequest request) {
+                                "Employee department transferred successfully",
 
-        return ApiResponse.success(
+                                employeeService.transferDepartment(
+                                                id,
+                                                request));
+        }
 
-                "Employee department transferred successfully",
+        @GetMapping("/me")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')")
+        public ApiResponse<Page<EmployeeResponse>> getMyEmployees(
 
-                employeeService.transferDepartment(
-                        id,
-                        request
-                )
-        );
-    }
+                        @RequestParam(required = false) String search,
 
-    @GetMapping("/me")
-    @PreAuthorize(
-            "hasAnyRole('ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')"
-    )
-    public ApiResponse<Page<EmployeeResponse>>
-    getMyEmployees(
+                        @RequestParam(required = false) Long departmentId,
 
-            @RequestParam(required = false)
-            String search,
+                        @RequestParam(required = false) Boolean active,
 
-            @RequestParam(required = false)
-            Long departmentId,
+                        @PageableDefault(size = 20, sort = "id") Pageable pageable) {
 
-            @RequestParam(required = false)
-            Boolean active,
+                return ApiResponse.success(
 
-            @PageableDefault(size = 20, sort = "id")
-            Pageable pageable) {
+                                "Assigned employees retrieved successfully",
 
-        return ApiResponse.success(
-
-                "Assigned employees retrieved successfully",
-
-                employeeService.getMyEmployees(
-                        search,
-                        departmentId,
-                        active,
-                        pageable
-                )
-        );
-    }
+                                employeeService.getMyEmployees(
+                                                search,
+                                                departmentId,
+                                                active,
+                                                pageable));
+        }
 }
