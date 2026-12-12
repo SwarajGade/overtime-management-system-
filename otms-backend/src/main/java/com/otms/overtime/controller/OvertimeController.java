@@ -30,129 +30,103 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class OvertimeController {
 
-    private final OvertimeService overtimeService;
+        private final OvertimeService overtimeService;
 
-    @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    public ResponseEntity<ApiResponse<OvertimeResponse>>
-    createDraft(
+        @PostMapping
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        public ResponseEntity<ApiResponse<OvertimeResponse>> createDraft(
 
-            @Valid @RequestBody
-            CreateOvertimeRequest request) {
+                        @Valid @RequestBody CreateOvertimeRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
 
-                        "Overtime draft created successfully",
+                                                "Overtime draft created successfully",
 
-                        overtimeService.createDraft(request)
-                ));
-    }
+                                                overtimeService.createDraft(request)));
+        }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    public ApiResponse<OvertimeResponse> updateDraft(
+        @PutMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        public ApiResponse<OvertimeResponse> updateDraft(
 
-            @PathVariable Long id,
+                        @PathVariable Long id,
 
-            @Valid @RequestBody
-            CreateOvertimeRequest request) {
+                        @Valid @RequestBody CreateOvertimeRequest request) {
 
-        return ApiResponse.success(
+                return ApiResponse.success(
 
-                "Overtime draft updated successfully",
+                                "Overtime draft updated successfully",
 
-                overtimeService.updateDraft(id, request)
-        );
-    }
+                                overtimeService.updateDraft(id, request));
+        }
 
-    @PostMapping("/{id}/submit")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    public ApiResponse<OvertimeResponse> submitRequest(
+        @PostMapping("/{id}/submit")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        public ApiResponse<OvertimeResponse> submitRequest(
 
-            @PathVariable Long id) {
+                        @PathVariable Long id) {
 
-        return ApiResponse.success(
+                return ApiResponse.success(
 
-                "Overtime request submitted successfully",
+                                "Overtime request submitted successfully",
 
-                overtimeService.submitRequest(id)
-        );
-    }
+                                overtimeService.submitRequest(id));
+        }
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    public ApiResponse<Void> deleteDraft(
+        @DeleteMapping("/{id}")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        public ApiResponse<Void> deleteDraft(
 
-            @PathVariable Long id) {
+                        @PathVariable Long id) {
 
-        overtimeService.deleteDraft(id);
+                overtimeService.deleteDraft(id);
 
-        return ApiResponse.success(
-                "Overtime draft deleted successfully"
-        );
-    }
+                return ApiResponse.success(
+                                "Overtime draft deleted successfully");
+        }
 
-    @GetMapping("/{id}")
-    @PreAuthorize("""
-            hasAnyRole(
-                'ADMIN',
-                'SUPERVISOR',
-                'PRODUCTION_MANAGER',
-                'MANAGEMENT'
-            )
-            """)
-    public ApiResponse<OvertimeResponse> getRequestById(
+        @GetMapping("/{id}")
+        @PreAuthorize("""
+                        hasAnyRole(
+                            'ADMIN',
+                            'SUPERVISOR',
+                            'PRODUCTION_MANAGER',
+                            'MANAGEMENT'
+                        )
+                        """)
+        public ApiResponse<OvertimeResponse> getRequestById(
 
-            @PathVariable Long id) {
+                        @PathVariable Long id) {
 
-        return ApiResponse.success(
+                return ApiResponse.success(
 
-                "Overtime request retrieved successfully",
+                                "Overtime request retrieved successfully",
 
-                overtimeService.getRequestById(id)
-        );
-    }
+                                overtimeService.getRequestById(id));
+        }
 
-    @GetMapping("/my-requests")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    public ApiResponse<Page<OvertimeResponse>> getMyRequests(
+        @GetMapping("/my-requests")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        public ApiResponse<Page<OvertimeResponse>> getMyRequests(
 
-            @RequestParam(required = false)
-            OvertimeStatus status,
+                        @RequestParam(required = false) OvertimeStatus status,
 
-            @RequestParam(required = false)
-            @DateTimeFormat(
-                    iso = DateTimeFormat.ISO.DATE
-            )
-            LocalDate fromDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-            @RequestParam(required = false)
-            @DateTimeFormat(
-                    iso = DateTimeFormat.ISO.DATE
-            )
-            LocalDate toDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 
-            @PageableDefault(
-                    size = 20,
-                    sort = "createdAt",
-                    direction =
-                            org.springframework.data.domain
-                                    .Sort.Direction.DESC
-            )
-            Pageable pageable) {
+                        @PageableDefault(size = 20, sort = "createdAt", direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable) {
 
-        return ApiResponse.success(
+                return ApiResponse.success(
 
-                "Overtime requests retrieved successfully",
+                                "Overtime requests retrieved successfully",
 
-                overtimeService.getMyRequests(
-                        status,
-                        fromDate,
-                        toDate,
-                        pageable
-                )
-        );
-    }
+                                overtimeService.getMyRequests(
+                                                status,
+                                                fromDate,
+                                                toDate,
+                                                pageable));
+        }
 }

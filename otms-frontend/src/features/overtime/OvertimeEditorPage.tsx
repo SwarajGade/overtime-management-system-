@@ -6,6 +6,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { readApi, readPages, type AssignedEmployee, type OvertimeRequest } from "./overtimeApi";
+import { getTodayDate } from "../../utils/dateUtils";
 
 export default function OvertimeEditorPage() {
   const { id } = useParams();
@@ -65,8 +66,8 @@ function Editor({ draft }: { draft?: OvertimeRequest }) {
           {employees.isError && <Alert severity="error">{getErrorMessage(employees.error)}</Alert>}
           {save.isError && <Alert severity="error">{getErrorMessage(save.error)}</Alert>}
           {employees.isSuccess && invalidEntries && <Alert severity="warning">Remove employees who are no longer eligible for this department.</Alert>}
-          <TextField type="date" name="workDate" label="Work date" required defaultValue={draft?.workDate ?? ""}
-            slotProps={{ inputLabel: { shrink: true } }} />
+          <TextField type="date" name="workDate" label="Work date" required defaultValue={draft?.workDate ?? getTodayDate()}
+            slotProps={{ inputLabel: { shrink: true }, }}/>
           <TextField select label="Department" value={departmentId} onChange={(event) => {
             setDepartmentId(Number(event.target.value));
             setEntries([]);
