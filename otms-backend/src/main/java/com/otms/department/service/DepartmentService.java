@@ -3,7 +3,6 @@ package com.otms.department.service;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
 
-import com.otms.common.service.MasterDataLock;
 import com.otms.department.dto.*;
 import com.otms.department.entity.Department;
 import com.otms.department.mapper.DepartmentMapper;
@@ -29,7 +28,6 @@ public class DepartmentService {
 
     private final DepartmentMapper departmentMapper;
 
-    private final MasterDataLock masterDataLock;
 
     @Transactional
     public DepartmentResponse createDepartment(

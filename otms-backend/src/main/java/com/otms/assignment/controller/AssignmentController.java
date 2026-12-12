@@ -8,6 +8,7 @@ import com.otms.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,116 +19,97 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/assignments")
 @RequiredArgsConstructor
 public class AssignmentController {
 
-    private final AssignmentService assignmentService;
+        private final AssignmentService assignmentService;
 
-    @PostMapping("/departments")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Void>>
-    assignDepartment(
+        @PostMapping("/departments")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ResponseEntity<ApiResponse<Void>> assignDepartment(@Valid @RequestBody AssignDepartmentRequest request) {
+                log.info("assignDepartment CONTROLLER");
+                assignmentService.assignDepartment(request);
 
-            @Valid @RequestBody
-            AssignDepartmentRequest request) {
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
+                                                "Department assigned successfully"));
+        }
 
-        assignmentService.assignDepartment(request);
+        @PostMapping("/employees")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ResponseEntity<ApiResponse<Void>> assignEmployees(
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
-                        "Department assigned successfully"
-                ));
-    }
+                        @Valid @RequestBody AssignEmployeesRequest request) {
 
-    @PostMapping("/employees")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Void>>
-    assignEmployees(
+                assignmentService.assignEmployees(request);
 
-            @Valid @RequestBody
-            AssignEmployeesRequest request) {
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
+                                                "Employees assigned successfully"));
+        }
 
-        assignmentService.assignEmployees(request);
+        @GetMapping("/users/{userId}/departments")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<List<DepartmentAssignmentResponse>> getDepartmentAssignments(
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
-                        "Employees assigned successfully"
-                ));
-    }
+                        @PathVariable Long userId) {
 
-    @GetMapping("/users/{userId}/departments")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<List<DepartmentAssignmentResponse>>
-    getDepartmentAssignments(
+                return ApiResponse.success(
 
-            @PathVariable Long userId) {
+                                "Department assignments retrieved",
 
-        return ApiResponse.success(
+                                assignmentService
+                                                .getDepartmentAssignments(userId));
+        }
 
-                "Department assignments retrieved",
+        @GetMapping("/supervisors/{supervisorId}/employees")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<List<SupervisorAssignmentResponse>> getSupervisorAssignments(
 
-                assignmentService
-                        .getDepartmentAssignments(userId)
-        );
-    }
+                        @PathVariable Long supervisorId) {
 
-    @GetMapping("/supervisors/{supervisorId}/employees")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<List<SupervisorAssignmentResponse>>
-    getSupervisorAssignments(
+                return ApiResponse.success(
 
-            @PathVariable Long supervisorId) {
+                                "Employee assignments retrieved",
 
-        return ApiResponse.success(
+                                assignmentService
+                                                .getSupervisorAssignments(supervisorId));
+        }
 
-                "Employee assignments retrieved",
+        @DeleteMapping("/users/{userId}/departments/{departmentId}")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<Void> removeDepartment(
 
-                assignmentService
-                        .getSupervisorAssignments(supervisorId)
-        );
-    }
+                        @PathVariable Long userId,
 
-    @DeleteMapping(
-            "/users/{userId}/departments/{departmentId}"
-    )
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Void> removeDepartment(
+                        @PathVariable Long departmentId) {
 
-            @PathVariable Long userId,
+                assignmentService.removeDepartment(
+                                userId,
+                                departmentId);
 
-            @PathVariable Long departmentId) {
+                return ApiResponse.success(
+                                "Department assignment removed successfully");
+        }
 
-        assignmentService.removeDepartment(
-                userId,
-                departmentId
-        );
+        @DeleteMapping("/supervisors/{supervisorId}/employees/{employeeId}")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<Void> removeEmployee(
 
-        return ApiResponse.success(
-                "Department assignment removed successfully"
-        );
-    }
+                        @PathVariable Long supervisorId,
 
-    @DeleteMapping(
-            "/supervisors/{supervisorId}/employees/{employeeId}"
-    )
-    @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<Void> removeEmployee(
+                        @PathVariable Long employeeId) {
 
-            @PathVariable Long supervisorId,
+                assignmentService.removeEmployee(
+                                supervisorId,
+                                employeeId);
 
-            @PathVariable Long employeeId) {
-
-        assignmentService.removeEmployee(
-                supervisorId,
-                employeeId
-        );
-
-        return ApiResponse.success(
-                "Employee assignment removed successfully"
-        );
-    }
+                return ApiResponse.success(
+                                "Employee assignment removed successfully");
+        }
 }

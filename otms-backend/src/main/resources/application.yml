@@ -37,3 +37,9 @@ otms:
 
   overtime:
     max-minutes: 480
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.security: DEBUG
+
+
