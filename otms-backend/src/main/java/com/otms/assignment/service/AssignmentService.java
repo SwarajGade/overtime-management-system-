@@ -13,6 +13,7 @@ import com.otms.employee.entity.Employee;
 import com.otms.employee.repository.EmployeeRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -25,248 +26,235 @@ import java.util.List;
 
 import com.otms.common.service.MasterDataLock;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AssignmentService {
 
-    private final AssignmentRepository assignmentRepository;
+        private final AssignmentRepository assignmentRepository;
 
-    private final DepartmentRepository departmentRepository;
+        private final DepartmentRepository departmentRepository;
 
-    private final EmployeeRepository employeeRepository;
+        private final EmployeeRepository employeeRepository;
 
-    private final UserDetailsService userDetailsService;
+        private final UserDetailsService userDetailsService;
 
-    private final MasterDataLock masterDataLock;
+        private final MasterDataLock masterDataLock;
 
-    @Transactional
-    public void assignDepartment(
-            AssignDepartmentRequest request) {
+        @Transactional
+        public void assignDepartment(AssignDepartmentRequest request) {
 
-        masterDataLock.acquire();
-        UserDetails user = findActiveUser(request.userId());
+                log.info(
+                                "Processing department assignments for user: {}",
+                                request.userId());
 
-        if (!hasRole(user, "SUPERVISOR")
-                && !hasRole(user, "PRODUCTION_MANAGER")) {
+                masterDataLock.acquire();
 
-            throw new BusinessException(
-                    "Only supervisors and production managers "
-                            + "can receive department assignments"
-            );
+                UserDetails user = findActiveUser(request.userId());
+
+                // Validate user role
+                if (!hasRole(user, "SUPERVISOR")
+                                && !hasRole(user, "PRODUCTION_MANAGER")) {
+
+                        throw new BusinessException(
+                                        "Only supervisors and production managers "
+                                                        + "can receive department assignments");
+                }
+
+                // Validate all departments before inserting
+                for (Long departmentId : request.departmentIds()) {
+
+                        var department = departmentRepository
+                                        .findById(departmentId)
+                                        .orElseThrow(() -> new ResourceNotFoundException(
+                                                        "Department not found: " + departmentId));
+
+                        if (!department.isActive()) {
+
+                                throw new BusinessException(
+                                                "Department is inactive: " + departmentId);
+                        }
+                }
+
+                // Assign all departments to the user
+                for (Long departmentId : request.departmentIds()) {
+
+                        int inserted = assignmentRepository.assignDepartment(
+                                        request.userId(),
+                                        departmentId);
+
+                        if (inserted == 0) {
+
+                                throw new ConflictException(
+                                                "Department " + departmentId
+                                                                + " is already assigned to user "
+                                                                + request.userId());
+                        }
+                }
+
+                log.info(
+                                "Successfully assigned {} departments to user: {}",
+                                request.departmentIds().size(),
+                                request.userId());
         }
 
-        var department = departmentRepository
-                .findById(request.departmentId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Department not found"
-                        )
-                );
+        @Transactional
+        public void assignEmployees(
+                        AssignEmployeesRequest request) {
 
-        if (!department.isActive()) {
+                masterDataLock.acquire();
 
-            throw new BusinessException(
-                    "Department is inactive"
-            );
+                UserDetails supervisor = findActiveUser(request.supervisorId());
+
+                if (!hasRole(supervisor, "SUPERVISOR")) {
+
+                        throw new BusinessException(
+                                        "Selected user is not a supervisor");
+                }
+
+                List<Long> employeeIds = request.employeeIds();
+
+                if (new HashSet<>(employeeIds).size() != employeeIds.size()) {
+
+                        throw new BusinessException(
+                                        "Duplicate employee IDs in request");
+                }
+
+                List<Employee> employees = employeeRepository.findAllById(employeeIds);
+
+                if (employees.size() != employeeIds.size()) {
+
+                        throw new ResourceNotFoundException(
+                                        "One or more employees were not found");
+                }
+
+                for (Employee employee : employees) {
+
+                        if (!employee.isActive()) {
+
+                                throw new BusinessException(
+                                                "Employee is inactive: "
+                                                                + employee.getEmployeeCode());
+                        }
+
+                        if (!employee.getDepartment().isActive()) {
+
+                                throw new BusinessException(
+                                                "Employee department is inactive: "
+                                                                + employee.getEmployeeCode());
+                        }
+
+                        boolean departmentAssigned = assignmentRepository.hasDepartment(
+                                        request.supervisorId(),
+                                        employee.getDepartment().getId());
+
+                        if (!departmentAssigned) {
+
+                                throw new BusinessException(
+                                                "Supervisor does not have access to "
+                                                                + "the department of employee: "
+                                                                + employee.getEmployeeCode());
+                        }
+                }
+
+                int inserted = assignmentRepository.assignEmployees(
+                                request.supervisorId(),
+                                employeeIds);
+
+                if (inserted != employeeIds.size()) {
+
+                        throw new ConflictException(
+                                        "One or more employees are already "
+                                                        + "assigned to a supervisor");
+                }
         }
 
-        int inserted = assignmentRepository.assignDepartment(
-                request.userId(),
-                request.departmentId()
-        );
+        @Transactional
+        public void removeDepartment(
+                        Long userId,
+                        Long departmentId) {
 
-        if (inserted == 0) {
+                masterDataLock.acquire();
 
-            throw new ConflictException(
-                    "Department is already assigned to this user"
-            );
-        }
-    }
+                if (assignmentRepository.hasEmployeesInDepartment(
+                                userId,
+                                departmentId)) {
 
-    @Transactional
-    public void assignEmployees(
-            AssignEmployeesRequest request) {
+                        throw new BusinessException(
+                                        "Unassign the supervisor's employees "
+                                                        + "before removing the department");
+                }
 
-        masterDataLock.acquire();
+                int deleted = assignmentRepository.removeDepartment(
+                                userId,
+                                departmentId);
 
-        UserDetails supervisor =
-                findActiveUser(request.supervisorId());
+                if (deleted == 0) {
 
-        if (!hasRole(supervisor, "SUPERVISOR")) {
-
-            throw new BusinessException(
-                    "Selected user is not a supervisor"
-            );
+                        throw new ResourceNotFoundException(
+                                        "Department assignment not found");
+                }
         }
 
-        List<Long> employeeIds = request.employeeIds();
+        @Transactional
+        public void removeEmployee(
+                        Long supervisorId,
+                        Long employeeId) {
 
-        if (new HashSet<>(employeeIds).size()
-                != employeeIds.size()) {
+                masterDataLock.acquire();
 
-            throw new BusinessException(
-                    "Duplicate employee IDs in request"
-            );
+                int deleted = assignmentRepository.removeEmployee(
+                                supervisorId,
+                                employeeId);
+
+                if (deleted == 0) {
+
+                        throw new ResourceNotFoundException(
+                                        "Supervisor employee assignment not found");
+                }
         }
 
-        List<Employee> employees =
-                employeeRepository.findAllById(employeeIds);
+        public List<DepartmentAssignmentResponse> getDepartmentAssignments(Long userId) {
 
-        if (employees.size() != employeeIds.size()) {
-
-            throw new ResourceNotFoundException(
-                    "One or more employees were not found"
-            );
+                return assignmentRepository
+                                .findDepartmentAssignments(userId);
         }
 
-        for (Employee employee : employees) {
+        public List<SupervisorAssignmentResponse> getSupervisorAssignments(Long supervisorId) {
 
-            if (!employee.isActive()) {
-
-                throw new BusinessException(
-                        "Employee is inactive: "
-                                + employee.getEmployeeCode()
-                );
-            }
-
-            if (!employee.getDepartment().isActive()) {
-
-                throw new BusinessException(
-                        "Employee department is inactive: "
-                                + employee.getEmployeeCode()
-                );
-            }
-
-            boolean departmentAssigned =
-                    assignmentRepository.hasDepartment(
-                            request.supervisorId(),
-                            employee.getDepartment().getId()
-                    );
-
-            if (!departmentAssigned) {
-
-                throw new BusinessException(
-                        "Supervisor does not have access to "
-                                + "the department of employee: "
-                                + employee.getEmployeeCode()
-                );
-            }
+                return assignmentRepository
+                                .findSupervisorAssignments(supervisorId);
         }
 
-        int inserted = assignmentRepository.assignEmployees(
-                request.supervisorId(),
-                employeeIds
-        );
+        private UserDetails findActiveUser(Long userId) {
 
-        if (inserted != employeeIds.size()) {
+                String username = assignmentRepository
+                                .findUsername(userId)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "User not found with ID: " + userId));
 
-            throw new ConflictException(
-                    "One or more employees are already "
-                            + "assigned to a supervisor"
-            );
-        }
-    }
+                UserDetails user = userDetailsService.loadUserByUsername(username);
 
-    @Transactional
-    public void removeDepartment(
-            Long userId,
-            Long departmentId) {
+                if (!user.isEnabled()
+                                || !user.isAccountNonLocked()
+                                || !user.isAccountNonExpired()
+                                || !user.isCredentialsNonExpired()) {
 
-        masterDataLock.acquire();
+                        throw new BusinessException(
+                                        "User account is not active");
+                }
 
-        if (assignmentRepository.hasEmployeesInDepartment(
-                userId,
-                departmentId)) {
-
-            throw new BusinessException(
-                    "Unassign the supervisor's employees "
-                            + "before removing the department"
-            );
+                return user;
         }
 
-        int deleted = assignmentRepository.removeDepartment(
-                userId,
-                departmentId
-        );
+        private boolean hasRole(
+                        UserDetails user,
+                        String role) {
 
-        if (deleted == 0) {
-
-            throw new ResourceNotFoundException(
-                    "Department assignment not found"
-            );
+                return user.getAuthorities()
+                                .stream()
+                                .anyMatch(authority -> authority.getAuthority()
+                                                .equals("ROLE_" + role));
         }
-    }
-
-    @Transactional
-    public void removeEmployee(
-            Long supervisorId,
-            Long employeeId) {
-
-        masterDataLock.acquire();
-
-        int deleted = assignmentRepository.removeEmployee(
-                supervisorId,
-                employeeId
-        );
-
-        if (deleted == 0) {
-
-            throw new ResourceNotFoundException(
-                    "Supervisor employee assignment not found"
-            );
-        }
-    }
-
-    public List<DepartmentAssignmentResponse>
-    getDepartmentAssignments(Long userId) {
-
-        return assignmentRepository
-                .findDepartmentAssignments(userId);
-    }
-
-    public List<SupervisorAssignmentResponse>
-    getSupervisorAssignments(Long supervisorId) {
-
-        return assignmentRepository
-                .findSupervisorAssignments(supervisorId);
-    }
-
-    private UserDetails findActiveUser(Long userId) {
-
-        String username = assignmentRepository
-                .findUsername(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "User not found with ID: " + userId
-                        )
-                );
-
-        UserDetails user =
-                userDetailsService.loadUserByUsername(username);
-
-        if (!user.isEnabled()
-                || !user.isAccountNonLocked()
-                || !user.isAccountNonExpired()
-                || !user.isCredentialsNonExpired()) {
-
-            throw new BusinessException(
-                    "User account is not active"
-            );
-        }
-
-        return user;
-    }
-
-    private boolean hasRole(
-            UserDetails user,
-            String role) {
-
-        return user.getAuthorities()
-                .stream()
-                .anyMatch(authority ->
-                        authority.getAuthority()
-                                .equals("ROLE_" + role)
-                );
-    }
 }

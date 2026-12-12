@@ -22,7 +22,7 @@ public record CreateEmployeeRequest(
         @Positive(message = "Department ID must be positive")
         Long departmentId,
 
-        @NotBlank(message = "Designation is required")
+        // @NotBlank(message = "Designation is required")
         @Size(max = 100)
         String designation,
 
