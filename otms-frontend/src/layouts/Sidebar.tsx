@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Box,
   Drawer,
@@ -8,6 +9,7 @@ import {
   ListItemIcon,
   ListItemText,
   Divider,
+  Collapse,
 } from "@mui/material";
 
 import AccessTimeIcon from
@@ -15,8 +17,12 @@ import AccessTimeIcon from
 
 import LogoutIcon from
   "@mui/icons-material/Logout";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 
 import { useAuth } from
   "../features/auth/hooks/useAuth";
@@ -39,11 +45,70 @@ export default function Sidebar({
   onClose,
 }: SidebarProps) {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState({
+    master: false,
+    overtime: false,
+  });
 
   const items = navigationItems.filter(
     (item) =>
       user && item.roles.includes(user.role)
   );
+  const directItems = items.filter((item) => !item.section);
+  const masterItems = items.filter((item) => item.section === "master");
+  const overtimeItems = items.filter((item) => item.section === "overtime");
+
+  useEffect(() => {
+    const current = navigationItems.find((item) => item.path === pathname &&
+      user && item.roles.includes(user.role));
+    const section = current?.section ||
+      (pathname.startsWith("/overtime/") || pathname.startsWith("/approvals/")
+        ? "overtime" : undefined);
+    if (section) {
+      setExpanded((previous) => ({ ...previous, [section]: true }));
+    }
+  }, [pathname, user]);
+
+  const itemStyles = {
+    borderRadius: 1,
+    mb: 0.5,
+    color: "#CBD5E1",
+    "&.active": { backgroundColor: "#2563EB", color: "#FFFFFF" },
+    "&:hover": { backgroundColor: "#1E293B" },
+    "&.active:hover": { backgroundColor: "#1D4ED8" },
+  };
+
+  function renderItem(item: (typeof navigationItems)[number], nested = false) {
+    const Icon = item.icon;
+    return <ListItemButton key={`${item.path}-${item.label}`} component={NavLink}
+      to={item.path} end={item.path === "/"} onClick={onClose}
+      sx={{ ...itemStyles, pl: nested ? 4 : 2 }}>
+      <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}><Icon /></ListItemIcon>
+      <ListItemText primary={item.label} />
+    </ListItemButton>;
+  }
+
+  function renderSection(key: "master" | "overtime", label: string,
+    Icon: typeof BusinessOutlinedIcon, sectionItems: typeof items) {
+    if (!sectionItems.length) return null;
+    const isOpen = expanded[key];
+    const isActive = sectionItems.some((item) => item.path === pathname);
+    return <Box key={key}>
+      <ListItemButton onClick={() => setExpanded((previous) => ({ ...previous, [key]: !previous[key] }))}
+        aria-expanded={isOpen}
+        sx={{ ...itemStyles, color: isActive ? "#FFFFFF" : "#CBD5E1", fontWeight: isActive ? 600 : 400 }}>
+        <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}><Icon /></ListItemIcon>
+        <ListItemText primary={label} />
+        {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+      </ListItemButton>
+      <Collapse in={isOpen} timeout="auto" unmountOnExit>
+        <List component="div" disablePadding>
+          {sectionItems.map((item) => renderItem(item, true))}
+        </List>
+      </Collapse>
+    </Box>;
+  }
 
   const drawerContent = (
     <Box
@@ -72,50 +137,10 @@ export default function Sidebar({
         </Typography>
       </Box>
 
-      <List sx={{ px: 1.5, flexGrow: 1 }}>
-        {items.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <ListItemButton
-              key={item.path}
-              component={NavLink}
-              to={item.path}
-              onClick={onClose}
-              sx={{
-                borderRadius: 1,
-                mb: 0.5,
-                color: "#CBD5E1",
-
-                "&.active": {
-                  backgroundColor: "#2563EB",
-                  color: "#FFFFFF",
-                },
-
-                "&:hover": {
-                  backgroundColor: "#1E293B",
-                },
-
-                "&.active:hover": {
-                  backgroundColor: "#1D4ED8",
-                },
-              }}
-            >
-              <ListItemIcon
-                sx={{
-                  color: "inherit",
-                  minWidth: 40,
-                }}
-              >
-                <Icon />
-              </ListItemIcon>
-
-              <ListItemText
-                primary={item.label}
-              />
-            </ListItemButton>
-          );
-        })}
+      <List sx={{ px: 1.5, flexGrow: 1, overflowY: "auto" }}>
+        {directItems.map((item) => renderItem(item))}
+        {renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
+        {renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
       </List>
 
       <Divider sx={{ borderColor: "#334155" }} />

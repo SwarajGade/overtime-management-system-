@@ -41,6 +41,7 @@ interface NavigationItem {
   path: string;
   icon: SvgIconComponent;
   roles: RoleType[];
+  section?: "master" | "overtime";
 }
 
 const ALL_ROLES: RoleType[] = [
@@ -69,66 +70,77 @@ export const navigationItems: NavigationItem[] = [
     path: "/users",
     icon: PeopleOutlineIcon,
     roles: ["ADMIN"],
+    section: "master",
   },
   {
     label: "Departments",
     path: "/departments",
     icon: BusinessOutlinedIcon,
     roles: ["ADMIN"],
+    section: "master",
   },
   {
     label: "Employees",
     path: "/employees",
     icon: BadgeOutlinedIcon,
     roles: ["ADMIN"],
+    section: "master",
   },
   {
     label: "Assignments",
     path: "/assignments",
     icon: AccountTreeOutlinedIcon,
     roles: ["ADMIN"],
+    section: "master",
   },
   {
     label: "My Employees",
     path: "/my-employees",
     icon: PeopleOutlineIcon,
     roles: ["SUPERVISOR"],
+    section: "master",
   },
   {
     label: "Create Overtime",
     path: "/overtime/create",
     icon: AddCircleOutlineIcon,
     roles: ["ADMIN", "SUPERVISOR"],
+    section: "overtime",
   },
   {
-    label: "My OT Requests",
+    label: "OT Requests",
     path: "/overtime/requests",
     icon: AssignmentOutlinedIcon,
     roles: ["SUPERVISOR"],
+    section: "overtime",
   },
   {
     label: "OT Requests",
     path: "/overtime/requests",
     icon: AssignmentOutlinedIcon,
     roles: ["ADMIN"],
+    section: "overtime",
   },
   {
     label: "Production Approvals",
     path: "/approvals/production",
     icon: FactCheckOutlinedIcon,
     roles: ["ADMIN", "PRODUCTION_MANAGER"],
+    section: "overtime",
   },
   {
     label: "General Manager Approvals",
     path: "/approvals/general-manager",
     icon: VerifiedOutlinedIcon,
     roles: ["ADMIN", "GENERAL_MANAGER"],
+    section: "overtime",
   },
   {
     label: "Final Approvals",
     path: "/approvals/management",
     icon: VerifiedOutlinedIcon,
     roles: ["ADMIN", "MANAGEMENT"],
+    section: "overtime",
   },
   {
     label: "Reports",
