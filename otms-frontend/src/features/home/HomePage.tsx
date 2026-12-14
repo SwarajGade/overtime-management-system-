@@ -18,8 +18,7 @@ const allRoles: RoleType[] = ["ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER", "GENE
 
 const apps: { name: string; icon: SvgIconComponent; path?: string; externalUrl?: string; roles: RoleType[] }[] = [
   { name: "OTMS", icon: AccessTimeOutlinedIcon, path: "/dashboard", roles: allRoles },
-  { name: "OsTicket - Agent",icon: ConfirmationNumberIcon, externalUrl: "http://192.168.4.211:8080/osticket/scp/login.php",roles: allRoles},
-  { name: "OsTicket - create ticket",icon: ConfirmationNumberIcon,externalUrl: "http://192.168.4.211:8080/osticket/login.php",roles: allRoles},
+  { name: "OsTicket", icon: ConfirmationNumberIcon, path: "/osticket", roles: allRoles },
   { name: "Out Pass", icon: ExitToAppOutlinedIcon, roles: allRoles },
   { name: "Performance Reports", icon: AssessmentOutlinedIcon, roles: allRoles },
   { name: "Order", icon: ShoppingCartOutlinedIcon, roles: allRoles },

@@ -1,36 +1,17 @@
 import type { SvgIconComponent } from
   "@mui/icons-material";
 
-import DashboardOutlinedIcon from
-  "@mui/icons-material/DashboardOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-
-import PeopleOutlineIcon from
-  "@mui/icons-material/PeopleOutlined";
-
-import BusinessOutlinedIcon from
-  "@mui/icons-material/BusinessOutlined";
-
-import BadgeOutlinedIcon from
-  "@mui/icons-material/BadgeOutlined";
-
-import AccountTreeOutlinedIcon from
-  "@mui/icons-material/AccountTreeOutlined";
-
-import AddCircleOutlineIcon from
-  "@mui/icons-material/AddCircleOutlined";
-
-import AssignmentOutlinedIcon from
-  "@mui/icons-material/AssignmentOutlined";
-
-import FactCheckOutlinedIcon from
-  "@mui/icons-material/FactCheckOutlined";
-
-import VerifiedOutlinedIcon from
-  "@mui/icons-material/VerifiedOutlined";
-
-import AssessmentOutlinedIcon from
-  "@mui/icons-material/AssessmentOutlined";
+import PeopleOutlineIcon from "@mui/icons-material/PeopleOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 
 import type {
   RoleType,

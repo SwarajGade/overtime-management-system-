@@ -8,9 +8,19 @@ import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
+// Application pages that do not require the OTMS sidebar
+const LAUNCHER_ROUTES = [
+  "/",
+  "/osticket",
+];
+
 export default function DashboardLayout() {
   const { pathname } = useLocation();
-  const isLauncher = pathname === "/";
+
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+
+  const isLauncher = LAUNCHER_ROUTES.includes(normalizedPath);
+
   const [mobileOpen, setMobileOpen] =
     useState(false);
 
@@ -21,10 +31,12 @@ export default function DashboardLayout() {
         minHeight: "100vh",
       }}
     >
-      {!isLauncher && <Sidebar
-        mobileOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-      />}
+      {!isLauncher && (
+        <Sidebar
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+        />
+      )}
 
       <Box
         sx={{
@@ -47,7 +59,7 @@ export default function DashboardLayout() {
               xs: 2,
               md: 3,
             },
-            ...(isLauncher ? { maxWidth: 1400, mx: "auto", width: "100%" } : {}),
+            ...(isLauncher ? { maxWidth: 1400, mx: "auto", width: "100%", } : {}),
           }}
         >
           <Suspense fallback={<LoadingSpinner />}>

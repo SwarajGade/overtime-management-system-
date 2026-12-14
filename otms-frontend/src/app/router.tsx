@@ -16,11 +16,10 @@ import ProtectedRoute from "../routes/ProtectedRoute";
 import PublicRoute from "../routes/PublicRoute";
 import RoleRoute from "../routes/RoleRoute";
 
-import ForbiddenPage from
-  "../features/auth/pages/ForbiddenPage";
+import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
+import ProfilePage from "../features/auth/pages/ProfilePage";
 
-import ProfilePage from
-  "../features/auth/pages/ProfilePage";
+// import OsTicketPage from "../features/osticket/pages/OsTicketPage";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
@@ -35,6 +34,7 @@ const AssignedEmployeesPage = lazy(() => import("../features/overtime/AssignedEm
 const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEditorPage"));
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
+const OsTicketPage = lazy(() => import("../features/osticket/pages/OsTicketPage"));
 
 function NotFoundPage() {
   return (
@@ -89,6 +89,11 @@ export const router = createBrowserRouter([
         element: <DashboardLayout />,
 
         children: [
+
+          {
+            path: "osticket",
+            element: <OsTicketPage />,
+          },
           {
             index: true,
             element: (
@@ -116,27 +121,27 @@ export const router = createBrowserRouter([
             element: <ReportsPage />,
           },
 
-// ADMIN ROUTES
-{
-  element: (
-    <RoleRoute allowedRoles={["ADMIN"]} />
-  ),
+          // ADMIN ROUTES
+          {
+            element: (
+              <RoleRoute allowedRoles={["ADMIN"]} />
+            ),
 
-  children: [
-    {
-      path: "users",
-      element: <UsersPage />,
-    },
-    {
-      path: "departments",
-      element: <DepartmentsPage />,
-    },
-    {
-      path: "assignments",
-      element: <AssignmentsPage />,
-    },
-  ],
-},
+            children: [
+              {
+                path: "users",
+                element: <UsersPage />,
+              },
+              {
+                path: "departments",
+                element: <DepartmentsPage />,
+              },
+              {
+                path: "assignments",
+                element: <AssignmentsPage />,
+              },
+            ],
+          },
 
           {
             element: <RoleRoute allowedRoles={["ADMIN", "MANAGEMENT"]} />,
