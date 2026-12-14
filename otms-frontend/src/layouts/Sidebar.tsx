@@ -12,25 +12,20 @@ import {
   Collapse,
 } from "@mui/material";
 
-import AccessTimeIcon from
-  "@mui/icons-material/AccessTime";
-
-import LogoutIcon from
-  "@mui/icons-material/Logout";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import LogoutIcon from "@mui/icons-material/Logout";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-
 import { NavLink, useLocation } from "react-router-dom";
-
 import { useAuth } from "../features/auth/hooks/useAuth";
-
 import { navigationItems } from "../config/navigation";
-
 import { ROLE_LABELS } from "../config/constants";
-
 import { Chip } from "@mui/material";
+import ExitToAppOutlinedIcon from "@mui/icons-material/ExitToAppOutlined";
+import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
+
 
 export const DRAWER_WIDTH = 250;
 
@@ -49,10 +44,17 @@ export default function Sidebar({
     master: false,
     overtime: false,
   });
+  const isOutpass =
+    pathname === "/outpass" ||
+    pathname.startsWith("/outpass/");
 
   const items = navigationItems.filter(
     (item) =>
       user && item.roles.includes(user.role)
+  );
+
+  const outpassItems = outpassNavigationItems.filter(
+    (item) => user && item.roles.includes(user.role)
   );
   const directItems = items.filter((item) => !item.section);
   const masterItems = items.filter((item) => item.section === "master");
@@ -94,7 +96,7 @@ export default function Sidebar({
             primary={item.label}
             secondary={
               <Chip label="Coming soon" size="small" variant="outlined"
-                sx={{ mt: 0.5, height: 18, fontSize: "10px", fontWeight: 500, color: "#FBBF24", borderColor: "#FBBF24", }}/>
+                sx={{ mt: 0.5, height: 18, fontSize: "10px", fontWeight: 500, color: "#FBBF24", borderColor: "#FBBF24", }} />
             }
             slotProps={{
               secondary: {
@@ -144,25 +146,37 @@ export default function Sidebar({
     </Box>;
   }
 
+
   const drawerContent = (
     <Box
       sx={{
         height: "100%",
         display: "flex",
         flexDirection: "column",
+        overflow: "hidden",
       }}
     >
-      <Toolbar sx={{ gap: 1.5 }}>
-        <AccessTimeIcon sx={{ color: "#93C5FD" }} />
+      {/* Application branding */}
+      <Toolbar sx={{ gap: 1.5, flexShrink: 0 }}>
+        {isOutpass ? (
+          <ExitToAppOutlinedIcon
+            sx={{ color: "#86EFAC" }}
+          />
+        ) : (
+          <AccessTimeIcon
+            sx={{ color: "#93C5FD" }}
+          />
+        )}
 
         <Typography variant="h6">
-          OTMS
+          {isOutpass ? "Outpass Management" : "OTMS"}
         </Typography>
       </Toolbar>
 
       <Divider sx={{ borderColor: "#334155" }} />
 
-      <Box sx={{ px: 3, py: 2 }}>
+      {/* Logged-in user role */}
+      <Box sx={{ px: 3, py: 2, flexShrink: 0 }}>
         <Typography
           variant="caption"
           sx={{ color: "#94A3B8" }}
@@ -171,15 +185,49 @@ export default function Sidebar({
         </Typography>
       </Box>
 
-      <List sx={{ px: 1.5, flexGrow: 1, overflowY: "auto" }}>
-        {directItems.map((item) => renderItem(item))}
-        {renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
-        {renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
+      {/* Application-specific navigation */}
+      <List
+        sx={{
+          px: 1.5,
+          flexGrow: 1,
+          overflowY: "auto",
+          overflowX: "hidden",
+          minHeight: 0,
+        }}
+      >
+        {isOutpass ? (
+          <>
+            {outpassItems.map((item) =>
+              renderItem(item)
+            )}
+          </>
+        ) : (
+          <>
+            {directItems.map((item) =>
+              renderItem(item)
+            )}
+
+            {renderSection(
+              "master",
+              "Master",
+              BusinessOutlinedIcon,
+              masterItems
+            )}
+
+            {renderSection(
+              "overtime",
+              "Overtime",
+              AccessTimeOutlinedIcon,
+              overtimeItems
+            )}
+          </>
+        )}
       </List>
 
       <Divider sx={{ borderColor: "#334155" }} />
 
-      <List sx={{ p: 1.5 }}>
+      {/* Logout */}
+      <List sx={{ p: 1.5, flexShrink: 0 }}>
         <ListItemButton
           onClick={logout}
           sx={{
@@ -193,10 +241,10 @@ export default function Sidebar({
 
           <ListItemText primary="Logout" />
         </ListItemButton>
-
       </List>
     </Box>
   );
+
 
   const paperStyles = {
     width: DRAWER_WIDTH,

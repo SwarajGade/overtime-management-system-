@@ -21,8 +21,17 @@ export default function DashboardLayout() {
 
   const isLauncher = LAUNCHER_ROUTES.includes(normalizedPath);
 
-  const [mobileOpen, setMobileOpen] =
-    useState(false);
+  const isOutpass =
+    normalizedPath === "/outpass" ||
+    normalizedPath.startsWith("/outpass/");
+
+  const pageTitle = isLauncher
+    ? "Applications"
+    : isOutpass
+      ? "Outpass Management System"
+      : "Overtime Management System";
+
+  const [mobileOpen, setMobileOpen] =  useState(false);
 
   return (
     <Box
@@ -47,7 +56,7 @@ export default function DashboardLayout() {
         }}
       >
         <Header
-          title={isLauncher ? "Applications" : "Overtime Management System"}
+          title={pageTitle}
           onMenuClick={isLauncher ? undefined : () => setMobileOpen(true)}
         />
 

@@ -19,7 +19,7 @@ const allRoles: RoleType[] = ["ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER", "GENE
 const apps: { name: string; icon: SvgIconComponent; path?: string; externalUrl?: string; roles: RoleType[] }[] = [
   { name: "OTMS", icon: AccessTimeOutlinedIcon, path: "/dashboard", roles: allRoles },
   { name: "OsTicket", icon: ConfirmationNumberIcon, path: "/osticket", roles: allRoles },
-  { name: "Out Pass", icon: ExitToAppOutlinedIcon, roles: allRoles },
+  { name: "Out Pass", icon: ExitToAppOutlinedIcon,path: "/outpass/dashboard", roles: allRoles },
   { name: "Performance Reports", icon: AssessmentOutlinedIcon, roles: allRoles },
   { name: "Order", icon: ShoppingCartOutlinedIcon, roles: allRoles },
   { name: "CAD/CAM", icon: ArchitectureOutlinedIcon, roles: allRoles },

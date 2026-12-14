@@ -35,6 +35,7 @@ const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEdito
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const OsTicketPage = lazy(() => import("../features/osticket/pages/OsTicketPage"));
+const OutpassDashboardPage = lazy( () => import( "../features/outpass/pages/OutpassDashboardPage"));
 
 function NotFoundPage() {
   return (
@@ -105,7 +106,10 @@ export const router = createBrowserRouter([
             path: "dashboard",
             element: <DashboardPage />,
           },
-
+          {
+            path: "outpass/dashboard",
+            element: <OutpassDashboardPage />,
+          },
           {
             path: "profile",
             element: <ProfilePage />,
