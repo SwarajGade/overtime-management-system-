@@ -381,7 +381,8 @@ public class OvertimeService {
 
             item.setOtMinutes(period.minutes());
 
-            item.setReason(dto.reason().trim());
+            item.setReason(dto.reason() == null || dto.reason().isBlank()
+                    ? null : dto.reason().trim());
 
             request.addItem(item);
         }

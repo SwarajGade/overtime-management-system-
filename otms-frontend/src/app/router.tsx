@@ -1,6 +1,6 @@
+import { lazy } from "react";
 import {
   createBrowserRouter,
-  Navigate,
   Link,
 } from "react-router-dom";
 
@@ -10,25 +10,11 @@ import {
   Typography,
 } from "@mui/material";
 
-import UsersPage from "../features/users/pages/UsersPage";
-import DepartmentsPage from "../features/departments/DepartmentsPage";
-import EmployeesPage from "../features/employees/EmployeesPage";
-import AssignmentsPage from "../features/assignments/AssignmentsPage";
-import AssignedEmployeesPage from "../features/overtime/AssignedEmployeesPage";
-import OvertimeEditorPage from "../features/overtime/OvertimeEditorPage";
-import OvertimeRequestsPage from "../features/overtime/OvertimeRequestsPage";
-import ReportsPage from "../features/reports/ReportsPage";
-import ChangePasswordPage from "../features/auth/pages/ChangePasswordPage";
-
 import AuthLayout from "../layouts/AuthLayout";
-import DashboardLayout from "../layouts/DashboardLayout";
 
 import ProtectedRoute from "../routes/ProtectedRoute";
 import PublicRoute from "../routes/PublicRoute";
 import RoleRoute from "../routes/RoleRoute";
-
-import LoginPage from
-  "../features/auth/pages/LoginPage";
 
 import ForbiddenPage from
   "../features/auth/pages/ForbiddenPage";
@@ -36,8 +22,19 @@ import ForbiddenPage from
 import ProfilePage from
   "../features/auth/pages/ProfilePage";
 
-import DashboardPage from
-  "../features/dashboard/pages/DashboardPage";
+const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
+const DashboardLayout = lazy(() => import("../layouts/DashboardLayout"));
+const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardPage"));
+const HomePage = lazy(() => import("../features/home/HomePage"));
+const UsersPage = lazy(() => import("../features/users/pages/UsersPage"));
+const DepartmentsPage = lazy(() => import("../features/departments/DepartmentsPage"));
+const EmployeesPage = lazy(() => import("../features/employees/EmployeesPage"));
+const AssignmentsPage = lazy(() => import("../features/assignments/AssignmentsPage"));
+const AssignedEmployeesPage = lazy(() => import("../features/overtime/AssignedEmployeesPage"));
+const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEditorPage"));
+const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
+const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 
 function NotFoundPage() {
   return (
@@ -52,10 +49,10 @@ function NotFoundPage() {
 
       <Button
         component={Link}
-        to="/dashboard"
+        to="/"
         variant="contained"
       >
-        Back to Dashboard
+        Back to Home
       </Button>
     </Box>
   );
@@ -95,7 +92,7 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: (
-              <Navigate to="/dashboard" replace />
+              <HomePage />
             ),
           },
 

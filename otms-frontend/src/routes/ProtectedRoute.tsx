@@ -73,7 +73,7 @@ export default function ProtectedRoute() {
     return <Navigate to={changePath} replace />;
   }
   if (!user?.passwordChangeRequired && location.pathname === changePath) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
   return <Outlet />;
 }

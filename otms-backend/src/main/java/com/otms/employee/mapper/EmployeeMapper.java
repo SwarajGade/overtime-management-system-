@@ -30,6 +30,14 @@ public class EmployeeMapper {
 
                 employee.getJoiningDate(),
 
+                employee.getShift().getId(),
+                employee.getShift().getName(),
+                employee.getShift().getStartTime(),
+                employee.getShift().getEndTime(),
+                employee.isMainKariger(),
+                employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getId(),
+                employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getFullName(),
+
                 employee.getPhoneNumber(),
 
                 employee.getEmail(),

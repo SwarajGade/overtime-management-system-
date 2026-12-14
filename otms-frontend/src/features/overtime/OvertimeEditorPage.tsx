@@ -76,7 +76,7 @@ interface OvertimeEmployeePayload {
   employeeId: number;
   otStartTime: string;
   otEndTime: string;
-  reason: string;
+  reason: string | null;
 }
 
 interface OvertimePayload {
@@ -324,7 +324,7 @@ function buildOvertimePayload(
 
       otEndTime: endTime,
 
-      reason: details.reason.trim(),
+      reason: details.reason.trim() || null,
     })),
   };
 }
@@ -481,7 +481,7 @@ function CommonOvertimeDetails({
         </Stack>
 
         <TextField
-          label="Common Overtime Reason"
+          label="Common Overtime Reason (optional)"
           fullWidth
           multiline
           minRows={2}

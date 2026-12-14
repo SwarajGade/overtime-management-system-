@@ -3,6 +3,7 @@ import type { SvgIconComponent } from
 
 import DashboardOutlinedIcon from
   "@mui/icons-material/DashboardOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 
 import PeopleOutlineIcon from
   "@mui/icons-material/PeopleOutlined";
@@ -50,6 +51,12 @@ const ALL_ROLES: RoleType[] = [
 ];
 
 export const navigationItems: NavigationItem[] = [
+  {
+    label: "Home",
+    path: "/",
+    icon: HomeOutlinedIcon,
+    roles: ALL_ROLES,
+  },
   {
     label: "Dashboard",
     path: "/dashboard",

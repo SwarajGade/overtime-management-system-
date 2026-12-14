@@ -43,6 +43,8 @@ public class EmployeeService {
 
         private final EmployeeRepository employeeRepository;
 
+        private final com.otms.employee.repository.ShiftRepository shiftRepository;
+
         private final DepartmentRepository departmentRepository;
 
         private final EmployeeMapper employeeMapper;
@@ -112,11 +114,17 @@ public class EmployeeService {
 
                 employee.setDepartment(department);
 
-                employee.setDesignation(
-                                request.designation().trim());
+                employee.setDesignation(normalizeOptionalValue(request.designation()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
+
+                employee.setShift(shiftRepository.findByCode("GENERAL")
+                                .orElseThrow(() -> new BusinessException("General shift is missing")));
+
+                if (request.mainKariger() != null || request.mainKarigerId() != null) {
+                        setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
+                }
 
                 employee.setPhoneNumber(
                                 normalizeOptionalValue(request.phoneNumber()));
@@ -129,6 +137,29 @@ public class EmployeeService {
                 return employee;
         }
 
+        private void setMainKariger(Employee employee, Boolean isMainKariger, Long mainKarigerId) {
+                boolean leader = Boolean.TRUE.equals(isMainKariger);
+                if (leader && mainKarigerId != null) {
+                        throw new BusinessException("A Main Kariger cannot be assigned to another Main Kariger");
+                }
+                if (!leader && employee.getId() != null
+                                && employeeRepository.existsByMainKarigerEmployee_Id(employee.getId())) {
+                        throw new ConflictException("Reassign workers before removing Main Kariger status");
+                }
+                Employee parent = null;
+                if (mainKarigerId != null) {
+                        parent = employeeRepository.findById(mainKarigerId)
+                                        .orElseThrow(() -> new ResourceNotFoundException("Main Kariger not found"));
+                        if (!parent.isActive() || !parent.isMainKariger()
+                                        || !parent.getDepartment().getId().equals(employee.getDepartment().getId())
+                                        || parent.getId().equals(employee.getId())) {
+                                throw new BusinessException("Main Kariger must be an active employee in the same department");
+                        }
+                }
+                employee.setMainKariger(leader);
+                employee.setMainKarigerEmployee(parent);
+        }
+
         private String normalizeEmployeeCode(String employeeCode) {
 
                 return employeeCode
@@ -139,12 +170,16 @@ public class EmployeeService {
         public Page<EmployeeResponse> getAllEmployees(
                         String search,
                         Long departmentId,
+                        Long mainKarigerId,
+                        Long employeeId,
                         Boolean active,
                         Pageable pageable) {
 
                 var specification = EmployeeSpecification.filter(
                                 search,
                                 departmentId,
+                                mainKarigerId,
+                                employeeId,
                                 active);
 
                 return employeeRepository
@@ -158,6 +193,27 @@ public class EmployeeService {
                                 findEmployee(id));
         }
 
+        public List<EmployeeResponse> getMainKarigers(Long departmentId) {
+                return employeeRepository.findByDepartment_IdAndMainKarigerTrue(departmentId)
+                                .stream().filter(Employee::isActive)
+                                .map(employeeMapper::toResponse).toList();
+        }
+
+        public List<EmployeeFilterOption> getFilterOptions(Long departmentId, Long mainKarigerId) {
+                return employeeRepository.findByDepartment_IdOrderByFullNameAsc(departmentId)
+                                .stream()
+                                .filter(employee -> mainKarigerId == null
+                                                || employee.getId().equals(mainKarigerId)
+                                                || (employee.getMainKarigerEmployee() != null
+                                                        && employee.getMainKarigerEmployee().getId().equals(mainKarigerId)))
+                                .map(employee -> new EmployeeFilterOption(
+                                                employee.getId(), employee.getEmployeeCode(), employee.getFullName(),
+                                                employee.isMainKariger(),
+                                                employee.getMainKarigerEmployee() == null ? null
+                                                                : employee.getMainKarigerEmployee().getId()))
+                                .toList();
+        }
+
         @Transactional
         public EmployeeResponse updateEmployee(
                         Long id,
@@ -168,11 +224,14 @@ public class EmployeeService {
                 employee.setFullName(
                                 request.fullName().trim());
 
-                employee.setDesignation(
-                                request.designation().trim());
+                employee.setDesignation(normalizeOptionalValue(request.designation()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
+
+                if (request.mainKariger() != null || request.mainKarigerId() != null) {
+                        setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
+                }
 
                 employee.setPhoneNumber(
                                 normalizeOptionalValue(request.phoneNumber()));
@@ -232,6 +291,13 @@ public class EmployeeService {
                 // Remove the existing supervisor assignment.
                 assignmentRepository.removeEmployeeAssignment(id);
 
+                if (employee.isMainKariger()
+                                && employeeRepository.existsByMainKarigerEmployee_Id(id)) {
+                        throw new ConflictException("Reassign workers before transferring a Main Kariger");
+                }
+
+                employee.setMainKarigerEmployee(null);
+
                 employee.setDepartment(department);
 
                 return employeeMapper.toResponse(
@@ -280,7 +346,7 @@ public class EmployeeService {
                 var authentication = SecurityContextHolder.getContext()
                                 .getAuthentication();
 
-                var specification = EmployeeSpecification.filter(search, departmentId, active);
+                var specification = EmployeeSpecification.filter(search, departmentId, null, null, active);
                 if (authentication.getAuthorities().stream()
                                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
                         return employeeRepository.findAll(specification.and(

@@ -21,7 +21,7 @@ export default function PublicRoute() {
 
   if (isAuthenticated) {
     return (
-      <Navigate to="/dashboard" replace />
+      <Navigate to="/" replace />
     );
   }
 

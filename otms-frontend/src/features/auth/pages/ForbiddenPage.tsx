@@ -42,10 +42,10 @@ export default function ForbiddenPage() {
 
       <Button
         component={Link}
-        to="/dashboard"
+        to="/"
         variant="contained"
       >
-        Back to Dashboard
+        Back to Home
       </Button>
     </Box>
   );

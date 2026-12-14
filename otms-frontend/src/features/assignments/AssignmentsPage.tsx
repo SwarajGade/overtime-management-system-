@@ -497,7 +497,7 @@ export default function AssignmentsPage() {
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
-              alignItems={{ xs: "stretch", sm: "flex-start" }}
+              sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
             >
               {/* Multiple department selection */}
 
@@ -618,7 +618,7 @@ export default function AssignmentsPage() {
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
-              alignItems={{ xs: "stretch", sm: "flex-start" }}
+              sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
             >
               <Autocomplete
                 multiple

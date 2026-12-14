@@ -18,7 +18,7 @@ export interface OvertimeItem {
   otStartAt: string;
   otEndAt: string;
   otMinutes: number;
-  reason: string;
+  reason: string | null;
 }
 
 export interface OvertimeRequest {

@@ -1,26 +1,19 @@
 package com.otms.security;
 
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.http.HttpMethod;
-
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -110,76 +103,76 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Public authentication API
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/auth/login"
-                        ).permitAll()
+                                // Public authentication API
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/auth/login"
+                                ).permitAll()
 
-                        // Application health
-                        .requestMatchers(
-                                "/actuator/health"
-                        ).permitAll()
+                                // Application health
+                                .requestMatchers(
+                                        "/actuator/health"
+                                ).permitAll()
 
-                        // Current user profile
-                        .requestMatchers(
-                                "/api/v1/auth/me"
-                        ).authenticated()
+                                // Current user profile
+                                .requestMatchers(
+                                        "/api/v1/auth/me"
+                                ).authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
-                        .hasAuthority(OtmsPrincipal.CHANGE_PASSWORD)
+                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
+                                .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
 
-                        // User management
-                        .requestMatchers(
-                                "/api/v1/users/**"
-                        ).hasRole("ADMIN")
+                                // User management
+                                .requestMatchers(
+                                        "/api/v1/users/**"
+                                ).hasRole("ADMIN")
 
-                        // Department read operations
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/departments",
-                                "/api/v1/departments/**"
-                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+                                // Department read operations
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/departments",
+                                        "/api/v1/departments/**"
+                                ).hasAnyRole("ADMIN", "MANAGEMENT")
 
-                        // Department write operations
-                        .requestMatchers(
-                                "/api/v1/departments",
-                                "/api/v1/departments/**"
-                        ).hasRole("ADMIN")
+                                // Department write operations
+                                .requestMatchers(
+                                        "/api/v1/departments",
+                                        "/api/v1/departments/**"
+                                ).hasRole("ADMIN")
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/employees/me"
-                        ).hasAnyRole("ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/employees/me"
+                                ).hasAnyRole("ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
 
-                        // Employee read operations
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/employees",
-                                "/api/v1/employees/**"
-                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+                                // Employee read operations
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/employees",
+                                        "/api/v1/employees/**"
+                                ).hasAnyRole("ADMIN", "MANAGEMENT")
 
-                        // Employee write operations
-                        .requestMatchers(
-                                "/api/v1/employees",
-                                "/api/v1/employees/**"
-                        ).hasRole("ADMIN")
+                                // Employee write operations
+                                .requestMatchers(
+                                        "/api/v1/employees",
+                                        "/api/v1/employees/**"
+                                ).hasRole("ADMIN")
 
-                        // Assignment read operations
-                        .requestMatchers(
-                                  HttpMethod.GET,
-                                "/api/v1/assignments/**"
-                        ).hasAnyRole("ADMIN", "MANAGEMENT")
+                                // Assignment read operations
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/assignments/**"
+                                ).hasAnyRole("ADMIN", "MANAGEMENT")
 
-                        // Assignment write operations
-                        .requestMatchers(
-                                "/api/v1/assignments/**"
-                        ).hasRole("ADMIN")
-                        // Supervisor-specific listing
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/overtime/my-requests"
-                        ).hasAnyRole("ADMIN", "SUPERVISOR")
+                                // Assignment write operations
+                                .requestMatchers(
+                                        "/api/v1/assignments/**"
+                                ).hasRole("ADMIN")
+                                // Supervisor-specific listing
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/overtime/my-requests"
+                                ).hasAnyRole("ADMIN", "SUPERVISOR")
 
 // Read overtime details
                                 .requestMatchers(
@@ -254,8 +247,8 @@ public class SecurityConfig {
                                         "MANAGEMENT"
                                 )
 
-                        // Deny unconfigured endpoints
-                        .anyRequest().denyAll()
+                                // Deny unconfigured endpoints
+                                .anyRequest().denyAll()
                 )
 
                 .authenticationProvider(provider)
@@ -300,7 +293,7 @@ public class SecurityConfig {
         configuration.setAllowCredentials(false);
 
         configuration.setMaxAge(3600L);
-        
+
         configuration.setExposedHeaders(
 
                 List.of("Content-Disposition")

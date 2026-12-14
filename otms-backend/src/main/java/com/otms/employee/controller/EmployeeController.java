@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import com.otms.employee.service.EmployeeImportService;
 import java.util.List;
 import jakarta.validation.constraints.NotNull;;
 
@@ -28,6 +30,32 @@ import jakarta.validation.constraints.NotNull;;
 public class EmployeeController {
 
         private final EmployeeService employeeService;
+        private final EmployeeImportService employeeImportService;
+
+        @PostMapping(path = "/import", consumes = "multipart/form-data")
+        @PreAuthorize("hasRole('ADMIN')")
+        public ApiResponse<EmployeeImportResult> importEmployees(
+                @RequestParam Long departmentId,
+                @RequestPart("file") MultipartFile file) {
+            return ApiResponse.success("Employee import completed",
+                    employeeImportService.importRoster(departmentId, file));
+        }
+
+        @GetMapping("/main-karigers")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<List<EmployeeResponse>> getMainKarigers(@RequestParam Long departmentId) {
+            return ApiResponse.success("Main Karigers retrieved",
+                    employeeService.getMainKarigers(departmentId));
+        }
+
+        @GetMapping("/filter-options")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ApiResponse<List<EmployeeFilterOption>> getFilterOptions(
+                @RequestParam Long departmentId,
+                @RequestParam(required = false) Long mainKarigerId) {
+            return ApiResponse.success("Employee filter options retrieved",
+                    employeeService.getFilterOptions(departmentId, mainKarigerId));
+        }
 
       @PostMapping
 @PreAuthorize("hasRole('ADMIN')")
@@ -52,6 +80,10 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
 
                         @RequestParam(required = false) Long departmentId,
 
+                        @RequestParam(required = false) Long mainKarigerId,
+
+                        @RequestParam(required = false) Long employeeId,
+
                         @RequestParam(required = false) Boolean active,
 
                         @PageableDefault(size = 20, sort = "id") Pageable pageable) {
@@ -63,6 +95,8 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
                                 employeeService.getAllEmployees(
                                                 search,
                                                 departmentId,
+                                                mainKarigerId,
+                                                employeeId,
                                                 active,
                                                 pageable));
         }

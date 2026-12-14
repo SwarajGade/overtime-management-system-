@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Box } from "@mui/material";
 
 import { Outlet } from "react-router-dom";
 
+import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
@@ -47,7 +48,9 @@ export default function DashboardLayout() {
             },
           }}
         >
-          <Outlet />
+          <Suspense fallback={<LoadingSpinner />}>
+            <Outlet />
+          </Suspense>
         </Box>
       </Box>
     </Box>

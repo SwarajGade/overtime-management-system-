@@ -21,6 +21,14 @@ public record EmployeeResponse(
 
         LocalDate joiningDate,
 
+        Long shiftId,
+        String shiftName,
+        java.time.LocalTime shiftStartTime,
+        java.time.LocalTime shiftEndTime,
+        boolean mainKariger,
+        Long mainKarigerId,
+        String mainKarigerName,
+
         String phoneNumber,
 
         String email,

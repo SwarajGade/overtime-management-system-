@@ -18,12 +18,27 @@ public class JwtService {
 
     private final SecretKey signingKey;
     private final long expirationMs;
+    private static final String ISSUER = "otms";
+    private static final String CREDENTIAL_VERSION_CLAIM = "credentialVersion";
+
 
     public JwtService(
             @Value("${app.jwt.secret}") String secret,
             @Value("${app.jwt.expiration-ms}") long expirationMs) {
 
         byte[] keyBytes = Decoders.BASE64.decode(secret);
+
+        if (keyBytes.length < 32) {
+            throw new IllegalArgumentException(
+                    "JWT secret must contain at least 256 bits"
+            );
+        }
+
+        if (expirationMs <= 0) {
+            throw new IllegalArgumentException(
+                    "JWT expiration must be greater than zero"
+            );
+        }
 
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
         this.expirationMs = expirationMs;
@@ -35,8 +50,8 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(userDetails.getUsername())
-                .issuer("otms")
-                .claim("credentialVersion", userDetails.getCredentialVersion().toString())
+                .issuer(ISSUER)
+                .claim(CREDENTIAL_VERSION_CLAIM , userDetails.getCredentialVersion().toString())
                 .issuedAt(Date.from(now))
                 .expiration(
                         Date.from(now.plusMillis(expirationMs))
@@ -49,15 +64,10 @@ public class JwtService {
 
         return Jwts.parser()
                 .verifyWith(signingKey)
-                .requireIssuer("otms")
+                .requireIssuer(ISSUER)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
-    }
-
-    public String extractUsername(String token) {
-
-        return extractClaims(token).getSubject();
     }
 
     public boolean isTokenValid(
@@ -68,7 +78,7 @@ public class JwtService {
                 && userDetails.getUsername()
                 .equals(claims.getSubject())
                 && userDetails.getCredentialVersion().toString()
-                .equals(claims.get("credentialVersion", String.class))
+                .equals(claims.get(CREDENTIAL_VERSION_CLAIM, String.class))
                 && claims.getExpiration() != null
                 && claims.getExpiration()
                 .after(new Date());

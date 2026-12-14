@@ -50,16 +50,25 @@ public class Employee extends BaseEntity {
 
     @Column(
             name = "designation",
-            nullable = false,
             length = 100
     )
     private String designation;
 
     @Column(
-            name = "joining_date",
-            nullable = false
+            name = "joining_date"
     )
     private LocalDate joiningDate;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "shift_id", nullable = false)
+    private Shift shift;
+
+    @Column(name = "is_main_kariger", nullable = false)
+    private boolean mainKariger;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "main_kariger_id")
+    private Employee mainKarigerEmployee;
 
     @Column(
             name = "phone_number",

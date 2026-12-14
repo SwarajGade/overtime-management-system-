@@ -2,7 +2,6 @@ package com.otms;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,8 +15,6 @@ import com.otms.common.exception.BusinessException;
 import com.otms.report.dto.ReportDepartmentOption;
 import com.otms.report.dto.ReportScope;
 import com.otms.report.repository.ReportRepository;
-import com.otms.security.CustomUserDetailsService;
-import com.otms.security.JwtService;
 import com.otms.user.dto.CreateUserRequest;
 import com.otms.user.dto.ResetPasswordRequest;
 import com.otms.user.service.UserService;
@@ -29,26 +26,17 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest
-class OtmsBackendApplicationTests {
+class OtmsBackendApplicationTests extends BackendIntegrationTest {
 
     @Autowired private AuthService authService;
     @Autowired private UserService userService;
-    @Autowired private CustomUserDetailsService userDetailsService;
-    @Autowired private JwtService jwtService;
     @Autowired private ReportRepository reportRepository;
     @Autowired private JdbcTemplate jdbc;
-    @Autowired private WebApplicationContext webContext;
     @Autowired private Clock organizationClock;
 
     @Test
-    @Transactional
     void adminCanCreateAndApproveOvertimeThroughBothStages() throws Exception {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
@@ -70,7 +58,6 @@ class OtmsBackendApplicationTests {
         jdbc.update("INSERT INTO ot_requests (supervisor_id, department_id, work_date) VALUES (?, ?, ?)",
                 supervisor.id(), departmentId, workDate);
 
-        var mvc = MockMvcBuilders.webAppContextSetup(webContext).apply(springSecurity()).build();
         var asAdmin = user(admin.username()).roles("ADMIN");
         var asSupervisor = user(supervisor.username()).roles("SUPERVISOR");
         var asManager = user(manager.username()).roles("PRODUCTION_MANAGER");
@@ -121,7 +108,6 @@ class OtmsBackendApplicationTests {
     }
 
     @Test
-    @Transactional
     void reportDepartmentOptionsRespectRoleScope() {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
@@ -148,7 +134,6 @@ class OtmsBackendApplicationTests {
     }
 
     @Test
-    @Transactional
     void temporaryPasswordChangeAndResetRevokePriorTokens() {
         var username = "qa-" + UUID.randomUUID();
         var user = userService.createUser(new CreateUserRequest(
@@ -177,7 +162,6 @@ class OtmsBackendApplicationTests {
     }
 
     @Test
-    @Transactional
     void newTemporaryPasswordsRequireAllCharacterTypes() {
         for (String password : new String[]{"Short-1", "1234567!", "NoDigits!", "NoSymbol123"}) {
             assertThrows(BusinessException.class, () -> userService.createUser(new CreateUserRequest(

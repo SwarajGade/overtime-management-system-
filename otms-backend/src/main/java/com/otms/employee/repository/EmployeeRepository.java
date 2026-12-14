@@ -26,6 +26,12 @@ public interface EmployeeRepository
             String employeeCode
     );
 
+    java.util.List<Employee> findByDepartment_IdAndMainKarigerTrue(Long departmentId);
+
+    java.util.List<Employee> findByDepartment_IdOrderByFullNameAsc(Long departmentId);
+
+    boolean existsByMainKarigerEmployee_Id(Long mainKarigerId);
+
     Optional<Employee> findByIdAndActiveTrue(
             Long id
     );

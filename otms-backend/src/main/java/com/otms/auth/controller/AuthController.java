@@ -47,12 +47,12 @@ public class AuthController {
 
     @GetMapping("/me")
     public ApiResponse<UserResponse> getCurrentUser(
-            Authentication authentication) {
+            @AuthenticationPrincipal OtmsPrincipal principal) {
 
         return ApiResponse.success(
                 "User profile retrieved successfully",
                 authService.getCurrentUser(
-                        authentication.getName()
+                        principal.getUsername()
                 )
         );
     }

@@ -3,6 +3,7 @@ package com.otms.employee.specification;
 import com.otms.employee.entity.Employee;
 
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.JoinType;
 
 import org.springframework.data.jpa.domain.Specification;
 
@@ -18,6 +19,8 @@ public final class EmployeeSpecification {
     public static Specification<Employee> filter(
             String search,
             Long departmentId,
+            Long mainKarigerId,
+            Long employeeId,
             Boolean active) {
 
         return (root, query, criteriaBuilder) -> {
@@ -81,6 +84,16 @@ public final class EmployeeSpecification {
                                 departmentId
                         )
                 );
+            }
+
+            if (mainKarigerId != null) {
+                predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.equal(root.get("id"), mainKarigerId),
+                        criteriaBuilder.equal(root.join("mainKarigerEmployee", JoinType.LEFT).get("id"), mainKarigerId)));
+            }
+
+            if (employeeId != null) {
+                predicates.add(criteriaBuilder.equal(root.get("id"), employeeId));
             }
 
             if (active != null) {

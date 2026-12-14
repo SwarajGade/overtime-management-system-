@@ -26,7 +26,6 @@ public record CreateEmployeeRequest(
         @Size(max = 100)
         String designation,
 
-        @NotNull(message = "Joining date is required")
         @PastOrPresent(
                 message = "Joining date cannot be in the future"
         )
@@ -40,6 +39,10 @@ public record CreateEmployeeRequest(
 
         @Email(message = "Invalid email address")
         @Size(max = 150)
-        String email
+        String email,
+
+        Boolean mainKariger,
+
+        Long mainKarigerId
 
 ) {}

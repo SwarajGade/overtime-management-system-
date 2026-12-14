@@ -53,6 +53,6 @@ public class OvertimeRequestItem extends BaseEntity {
     @Column(name = "ot_minutes", nullable = false)
     private int otMinutes;
 
-    @Column(nullable = false, length = 500)
+    @Column(length = 500)
     private String reason;
 }

@@ -68,7 +68,7 @@ export default function LoginPage() {
     try {
       await login(values);
 
-      navigate("/dashboard", {
+      navigate("/", {
         replace: true,
       });
     } catch (error) {
