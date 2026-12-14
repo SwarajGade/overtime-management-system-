@@ -44,9 +44,78 @@ public class ReportRepository {
                         .addValue("role", scope.role().name())
                         .addValue("userId", scope.userId()),
                 (result, rowNumber) -> new ReportDepartmentOption(
-                        result.getLong("id"), result.getString("code"), result.getString("name")
+                        result.getLong("id"), result.getString("code"), result.getString("name")));
+    }
+
+    public List<ReportEmployeeOption> findEmployeeOptions(
+            Long departmentId,
+            ReportScope scope) {
+
+        String sql = """
+                SELECT
+                    e.id,
+                    e.employee_code,
+                    e.full_name AS employee_name,
+                    e.department_id
+
+                FROM employees e
+
+                JOIN departments d
+                    ON d.id = e.department_id
+
+                WHERE (
+                    CAST(:departmentId AS BIGINT) IS NULL
+                    OR e.department_id = :departmentId
                 )
-        );
+
+                AND (
+                    :role IN (
+                        'ADMIN',
+                        'GENERAL_MANAGER',
+                        'MANAGEMENT'
+                    )
+
+                    OR (
+                        :role = 'PRODUCTION_MANAGER'
+                        AND d.active = TRUE
+                        AND EXISTS (
+                            SELECT 1
+                            FROM user_departments ud
+                            WHERE ud.department_id = e.department_id
+                              AND ud.user_id = :userId
+                        )
+                    )
+
+                    OR (
+                        :role = 'SUPERVISOR'
+                        AND EXISTS (
+                            SELECT 1
+                            FROM ot_request_items i
+                            JOIN ot_requests r
+                                ON r.id = i.ot_request_id
+                            WHERE i.employee_id = e.id
+                              AND r.supervisor_id = :userId
+                              AND r.department_id = e.department_id
+                        )
+                    )
+                )
+
+                ORDER BY e.full_name, e.employee_code
+                """;
+
+        MapSqlParameterSource parameters = new MapSqlParameterSource()
+                .addValue("departmentId", departmentId)
+                .addValue("role", scope.role().name())
+                .addValue("userId", scope.userId());
+
+        return jdbc.query(
+                sql,
+                parameters,
+                (rs, rowNum) -> new ReportEmployeeOption(
+                        rs.getLong("id"),
+                        rs.getString("employee_code"),
+                        rs.getString("employee_name"),
+                        rs.getLong("department_id")));
     }
 
     private static final String SCOPE_CONDITION = """
@@ -149,14 +218,14 @@ public class ReportRepository {
                 + EMPLOYEE_CONDITION
 
                 + """
-                    AND r.status = 'APPROVED'
+                        AND r.status = 'APPROVED'
 
-                    ORDER BY
-                        r.work_date,
-                        d.name,
-                        e.employee_code,
-                        i.id
-                    """;
+                        ORDER BY
+                            r.work_date,
+                            d.name,
+                            e.employee_code,
+                            i.id
+                        """;
 
         return jdbc.query(
 
@@ -180,9 +249,7 @@ public class ReportRepository {
 
                         rs.getString("department_name"),
 
-                        rs.getLong("ot_minutes")
-                )
-        );
+                        rs.getLong("ot_minutes")));
     }
 
     // MONTHLY EMPLOYEE-WISE REPORT
@@ -233,21 +300,21 @@ public class ReportRepository {
                 + EMPLOYEE_CONDITION
 
                 + """
-                    AND r.status = 'APPROVED'
+                        AND r.status = 'APPROVED'
 
-                    GROUP BY
-                        TO_CHAR(r.work_date, 'YYYY-MM'),
-                        e.id,
-                        e.employee_code,
-                        e.full_name,
-                        d.id,
-                        d.name
+                        GROUP BY
+                            TO_CHAR(r.work_date, 'YYYY-MM'),
+                            e.id,
+                            e.employee_code,
+                            e.full_name,
+                            d.id,
+                            d.name
 
-                    ORDER BY
-                        month,
-                        d.name,
-                        e.employee_code
-                    """;
+                        ORDER BY
+                            month,
+                            d.name,
+                            e.employee_code
+                        """;
 
         return jdbc.query(
 
@@ -273,9 +340,7 @@ public class ReportRepository {
 
                         rs.getLong("overtime_entries"),
 
-                        rs.getLong("total_overtime_minutes")
-                )
-        );
+                        rs.getLong("total_overtime_minutes")));
     }
 
     // DEPARTMENT-WISE REPORT
@@ -317,12 +382,12 @@ public class ReportRepository {
                 + EMPLOYEE_CONDITION
 
                 + """
-                    AND r.status = 'APPROVED'
+                        AND r.status = 'APPROVED'
 
-                    GROUP BY d.id, d.name
+                        GROUP BY d.id, d.name
 
-                    ORDER BY total_overtime_minutes DESC
-                    """;
+                        ORDER BY total_overtime_minutes DESC
+                        """;
 
         return jdbc.query(
 
@@ -342,9 +407,7 @@ public class ReportRepository {
 
                         rs.getLong("overtime_entries"),
 
-                        rs.getLong("total_overtime_minutes")
-                )
-        );
+                        rs.getLong("total_overtime_minutes")));
     }
 
     // APPROVAL STATUS REPORT
@@ -368,20 +431,20 @@ public class ReportRepository {
                 + SCOPE_CONDITION
 
                 + """
-                    AND (
-                        CAST(:employeeId AS BIGINT) IS NULL
-                        OR EXISTS (
-                            SELECT 1
-                            FROM ot_request_items i
-                            WHERE i.ot_request_id = r.id
-                              AND i.employee_id = :employeeId
+                        AND (
+                            CAST(:employeeId AS BIGINT) IS NULL
+                            OR EXISTS (
+                                SELECT 1
+                                FROM ot_request_items i
+                                WHERE i.ot_request_id = r.id
+                                  AND i.employee_id = :employeeId
+                            )
                         )
-                    )
 
-                    GROUP BY r.status
+                        GROUP BY r.status
 
-                    ORDER BY r.status
-                    """;
+                        ORDER BY r.status
+                        """;
 
         return jdbc.query(
 
@@ -392,12 +455,9 @@ public class ReportRepository {
                 (rs, rowNum) -> new ApprovalStatusResponse(
 
                         OvertimeStatus.valueOf(
-                                rs.getString("status")
-                        ),
+                                rs.getString("status")),
 
-                        rs.getLong("request_count")
-                )
-        );
+                        rs.getLong("request_count")));
     }
 
     // DASHBOARD STATISTICS
@@ -421,97 +481,97 @@ public class ReportRepository {
                 + SCOPE_CONDITION
 
                 + """
-                    AND (
-                        CAST(:employeeId AS BIGINT) IS NULL
-                        OR EXISTS (
-                            SELECT 1
-                            FROM ot_request_items i
-                            WHERE i.ot_request_id = r.id
-                              AND i.employee_id = :employeeId
-                        )
-                    )
-                ),
-
-                request_stats AS (
-
-                    SELECT
-
-                        COUNT(*) AS total_requests,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'DRAFT'
-                        ) AS draft_requests,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'PENDING_PRODUCTION_APPROVAL'
-                        ) AS pending_production,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'PENDING_GENERAL_MANAGER_APPROVAL'
-                        ) AS pending_general_manager,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'PENDING_MANAGEMENT_APPROVAL'
-                        ) AS pending_management,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'APPROVED'
-                        ) AS approved_requests,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'PRODUCTION_REJECTED'
-                        ) AS production_rejected,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'GENERAL_MANAGER_REJECTED'
-                        ) AS general_manager_rejected,
-
-                        COUNT(*) FILTER (
-                            WHERE status = 'MANAGEMENT_REJECTED'
-                        ) AS management_rejected
-
-                    FROM scoped_requests
-                ),
-
-                item_stats AS (
-
-                    SELECT
-
-                        COUNT(DISTINCT i.employee_id) FILTER (
-                            WHERE r.status = 'APPROVED'
-                        ) AS approved_employee_count,
-
-                        COALESCE(
-                            SUM(i.ot_minutes) FILTER (
-                                WHERE r.status = 'APPROVED'
-                            ), 0
-                        ) AS approved_minutes,
-
-                        COALESCE(
-                            SUM(i.ot_minutes) FILTER (
-                                WHERE r.status IN (
-                                    'PENDING_PRODUCTION_APPROVAL',
-                                    'PENDING_GENERAL_MANAGER_APPROVAL',
-                                    'PENDING_MANAGEMENT_APPROVAL'
+                            AND (
+                                CAST(:employeeId AS BIGINT) IS NULL
+                                OR EXISTS (
+                                    SELECT 1
+                                    FROM ot_request_items i
+                                    WHERE i.ot_request_id = r.id
+                                      AND i.employee_id = :employeeId
                                 )
-                            ), 0
-                        ) AS pending_minutes
+                            )
+                        ),
 
-                    FROM scoped_requests r
+                        request_stats AS (
 
-                    JOIN ot_request_items i
-                        ON i.ot_request_id = r.id
+                            SELECT
 
-                    WHERE (
-                        CAST(:employeeId AS BIGINT) IS NULL
-                        OR i.employee_id = :employeeId
-                    )
-                )
+                                COUNT(*) AS total_requests,
 
-                SELECT *
-                FROM request_stats
-                CROSS JOIN item_stats
-                """;
+                                COUNT(*) FILTER (
+                                    WHERE status = 'DRAFT'
+                                ) AS draft_requests,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'PENDING_PRODUCTION_APPROVAL'
+                                ) AS pending_production,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'PENDING_GENERAL_MANAGER_APPROVAL'
+                                ) AS pending_general_manager,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'PENDING_MANAGEMENT_APPROVAL'
+                                ) AS pending_management,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'APPROVED'
+                                ) AS approved_requests,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'PRODUCTION_REJECTED'
+                                ) AS production_rejected,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'GENERAL_MANAGER_REJECTED'
+                                ) AS general_manager_rejected,
+
+                                COUNT(*) FILTER (
+                                    WHERE status = 'MANAGEMENT_REJECTED'
+                                ) AS management_rejected
+
+                            FROM scoped_requests
+                        ),
+
+                        item_stats AS (
+
+                            SELECT
+
+                                COUNT(DISTINCT i.employee_id) FILTER (
+                                    WHERE r.status = 'APPROVED'
+                                ) AS approved_employee_count,
+
+                                COALESCE(
+                                    SUM(i.ot_minutes) FILTER (
+                                        WHERE r.status = 'APPROVED'
+                                    ), 0
+                                ) AS approved_minutes,
+
+                                COALESCE(
+                                    SUM(i.ot_minutes) FILTER (
+                                        WHERE r.status IN (
+                                            'PENDING_PRODUCTION_APPROVAL',
+                                            'PENDING_GENERAL_MANAGER_APPROVAL',
+                                            'PENDING_MANAGEMENT_APPROVAL'
+                                        )
+                                    ), 0
+                                ) AS pending_minutes
+
+                            FROM scoped_requests r
+
+                            JOIN ot_request_items i
+                                ON i.ot_request_id = r.id
+
+                            WHERE (
+                                CAST(:employeeId AS BIGINT) IS NULL
+                                OR i.employee_id = :employeeId
+                            )
+                        )
+
+                        SELECT *
+                        FROM request_stats
+                        CROSS JOIN item_stats
+                        """;
 
         return jdbc.queryForObject(
 
@@ -543,8 +603,6 @@ public class ReportRepository {
 
                         rs.getLong("approved_minutes"),
 
-                        rs.getLong("pending_minutes")
-                )
-        );
+                        rs.getLong("pending_minutes")));
     }
 }

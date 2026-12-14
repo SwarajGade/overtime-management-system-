@@ -46,6 +46,12 @@ public class ReportController {
         return ApiResponse.success("Report departments retrieved", reportService.getDepartmentOptions());
     }
 
+     @GetMapping("/employee-options")
+    public ApiResponse<List<ReportEmployeeOption>> getEmployeeOptions( @RequestParam(required = false) Long departmentId){
+    
+        return ApiResponse.success("Report employees retrieved", reportService.getEmployeeOptions(departmentId));
+    }
+
     // DAILY REPORT
 
     @GetMapping("/daily")
