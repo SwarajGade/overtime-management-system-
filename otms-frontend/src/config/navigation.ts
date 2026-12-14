@@ -23,7 +23,9 @@ interface NavigationItem {
   icon: SvgIconComponent;
   roles: RoleType[];
   section?: "master" | "overtime";
+  comingSoon?: boolean;
 }
+
 
 const ALL_ROLES: RoleType[] = [
   "ADMIN",
@@ -122,6 +124,14 @@ export const navigationItems: NavigationItem[] = [
     icon: VerifiedOutlinedIcon,
     roles: ["ADMIN", "MANAGEMENT"],
     section: "overtime",
+  },
+  {
+  label: "OT Verification",
+  path: "/approvals/verification",
+  icon: VerifiedOutlinedIcon,
+  roles: ["ADMIN", "MANAGEMENT"],
+  section: "overtime",
+  comingSoon: true,
   },
   {
     label: "Reports",

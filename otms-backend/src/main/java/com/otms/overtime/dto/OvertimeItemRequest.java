@@ -16,7 +16,6 @@ public record OvertimeItemRequest(
         @NotNull
         LocalTime otEndTime,
 
-        // @NotBlank
         @Size(max = 500)
         String reason
 

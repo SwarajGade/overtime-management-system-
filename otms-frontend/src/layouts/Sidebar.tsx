@@ -24,14 +24,13 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import { NavLink, useLocation } from "react-router-dom";
 
-import { useAuth } from
-  "../features/auth/hooks/useAuth";
+import { useAuth } from "../features/auth/hooks/useAuth";
 
-import { navigationItems } from
-  "../config/navigation";
+import { navigationItems } from "../config/navigation";
 
-import { ROLE_LABELS } from
-  "../config/constants";
+import { ROLE_LABELS } from "../config/constants";
+
+import { Chip } from "@mui/material";
 
 export const DRAWER_WIDTH = 250;
 
@@ -81,13 +80,48 @@ export default function Sidebar({
 
   function renderItem(item: (typeof navigationItems)[number], nested = false) {
     const Icon = item.icon;
-    return <ListItemButton key={`${item.path}-${item.label}`} component={NavLink}
-      to={item.path} end={item.path === "/"} onClick={onClose}
-      sx={{ ...itemStyles, pl: nested ? 4 : 2 }}>
-      <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}><Icon /></ListItemIcon>
-      <ListItemText primary={item.label} />
-    </ListItemButton>;
+
+    // Upcoming features
+    if (item.comingSoon) {
+      return (
+        <ListItemButton key={`${item.path}-${item.label}`} disabled
+          sx={{ ...itemStyles, pl: nested ? 4 : 2, "&.Mui-disabled": { opacity: 0.7, }, }} >
+          <ListItemIcon sx={{ color: "inherit", minWidth: 40, }} >
+            <Icon />
+          </ListItemIcon>
+
+          <ListItemText
+            primary={item.label}
+            secondary={
+              <Chip label="Coming soon" size="small" variant="outlined"
+                sx={{ mt: 0.5, height: 18, fontSize: "10px", fontWeight: 500, color: "#FBBF24", borderColor: "#FBBF24", }}/>
+            }
+            slotProps={{
+              secondary: {
+                component: "div",
+              },
+            }}
+          />
+        </ListItemButton>
+      );
+    }
+
+    // Available features
+    return (
+      <ListItemButton key={`${item.path}-${item.label}`} component={NavLink}
+        to={item.path} end={item.path === "/"} onClick={onClose}
+        sx={{ ...itemStyles, pl: nested ? 4 : 2, }}
+      >
+        <ListItemIcon
+          sx={{ color: "inherit", minWidth: 40, }}
+        >
+          <Icon />
+        </ListItemIcon>
+        <ListItemText primary={item.label} />
+      </ListItemButton>
+    );
   }
+
 
   function renderSection(key: "master" | "overtime", label: string,
     Icon: typeof BusinessOutlinedIcon, sectionItems: typeof items) {
@@ -159,6 +193,7 @@ export default function Sidebar({
 
           <ListItemText primary="Logout" />
         </ListItemButton>
+
       </List>
     </Box>
   );
