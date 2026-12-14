@@ -31,11 +31,13 @@ import { ROLE_LABELS } from
   "../config/constants";
 
 interface HeaderProps {
-  onMenuClick: () => void;
+  onMenuClick?: () => void;
+  title?: string;
 }
 
 export default function Header({
   onMenuClick,
+  title = "Overtime Management System",
 }: HeaderProps) {
   const navigate = useNavigate();
 
@@ -63,7 +65,7 @@ export default function Header({
     >
       <Toolbar sx={{ gap: 2 }}>
 
-        <IconButton
+        {onMenuClick && <IconButton
           aria-label="Open navigation"
           onClick={onMenuClick}
           sx={{
@@ -73,7 +75,7 @@ export default function Header({
           }}
         >
           <MenuIcon />
-        </IconButton>
+        </IconButton>}
 
         <Typography
           variant="h6"
@@ -85,7 +87,7 @@ export default function Header({
             },
           }}
         >
-          Overtime Management System
+          {title}
         </Typography>
 
         <Box

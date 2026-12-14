@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Button, IconButton, InputAdornment, Paper, Stack, TextField, Typography } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { useNavigate } from "react-router-dom";
 import { apiClient } from "../../../services/apiClient";
 import { getErrorMessage } from "../../../utils/errorUtils";
@@ -11,6 +13,8 @@ export default function ChangePasswordPage() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showTemporaryPassword, setShowTemporaryPassword] = useState(false);
+  const [showNewPasswords, setShowNewPasswords] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,12 +54,30 @@ export default function ChangePasswordPage() {
         <Typography variant="h4">Change Password</Typography>
         <Typography>Replace your temporary password before accessing OTMS.</Typography>
         {error && <Alert severity="error">{error}</Alert>}
-        <TextField label="Temporary password" name="currentPassword" type="password" required
-          autoComplete="current-password" slotProps={{ htmlInput: { maxLength: 72 } }} />
-        <TextField label="New password" name="newPassword" type="password" required
+        <TextField label="Temporary password" name="currentPassword"
+          type={showTemporaryPassword ? "text" : "password"} required
+          autoComplete="current-password"
+          slotProps={{ htmlInput: { maxLength: 72 }, input: { endAdornment: (
+            <InputAdornment position="end">
+              <IconButton type="button" edge="end" disabled={saving}
+                aria-label={showTemporaryPassword ? "Hide temporary password" : "Show temporary password"}
+                onClick={() => setShowTemporaryPassword((current) => !current)}>
+                {showTemporaryPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </IconButton>
+            </InputAdornment>
+          ) } }} />
+        <TextField label="New password" name="newPassword" type={showNewPasswords ? "text" : "password"} required
           autoComplete="new-password" helperText={passwordRequirements}
-          slotProps={{ htmlInput: { minLength: 8, maxLength: 72 } }} />
-        <TextField label="Confirm new password" name="confirmation" type="password" required
+          slotProps={{ htmlInput: { minLength: 8, maxLength: 72 }, input: { endAdornment: (
+            <InputAdornment position="end">
+              <IconButton type="button" edge="end" disabled={saving}
+                aria-label={showNewPasswords ? "Hide new passwords" : "Show new passwords"}
+                onClick={() => setShowNewPasswords((current) => !current)}>
+                {showNewPasswords ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              </IconButton>
+            </InputAdornment>
+          ) } }} />
+        <TextField label="Confirm new password" name="confirmation" type={showNewPasswords ? "text" : "password"} required
           autoComplete="new-password" slotProps={{ htmlInput: { maxLength: 72 } }} />
         <Button type="submit" variant="contained" disabled={saving}>Change Password</Button>
         <Button disabled={saving} onClick={logout}>Sign out</Button>

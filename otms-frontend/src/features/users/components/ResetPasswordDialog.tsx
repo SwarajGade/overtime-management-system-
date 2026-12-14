@@ -10,7 +10,11 @@ import {
   Stack,
   TextField,
   Typography,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 import {
   Controller,
@@ -48,6 +52,7 @@ export default function ResetPasswordDialog({
 
   const [serverError, setServerError] =
     useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
 
   const {
     control,
@@ -127,11 +132,20 @@ export default function ResetPasswordDialog({
                 <TextField
                   {...field}
                   label="Temporary Password"
-                  type="password"
+                  type={showPasswords ? "text" : "password"}
                   required
                   autoComplete="new-password"
                   error={!!errors.newPassword}
                   helperText={errors.newPassword?.message ?? passwordRequirements}
+                  slotProps={{ input: { endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton type="button" edge="end" disabled={resetPassword.isPending}
+                        aria-label={showPasswords ? "Hide passwords" : "Show passwords"}
+                        onClick={() => setShowPasswords((current) => !current)}>
+                        {showPasswords ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                      </IconButton>
+                    </InputAdornment>
+                  ) } }}
                 />
               )}
             />
@@ -143,7 +157,7 @@ export default function ResetPasswordDialog({
                 <TextField
                   {...field}
                   label="Confirm Password"
-                  type="password"
+                  type={showPasswords ? "text" : "password"}
                   required
                   autoComplete="new-password"
                   error={!!errors.confirmPassword}

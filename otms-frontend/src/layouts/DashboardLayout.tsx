@@ -2,13 +2,15 @@ import { Suspense, useState } from "react";
 
 import { Box } from "@mui/material";
 
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
 export default function DashboardLayout() {
+  const { pathname } = useLocation();
+  const isLauncher = pathname === "/";
   const [mobileOpen, setMobileOpen] =
     useState(false);
 
@@ -19,10 +21,10 @@ export default function DashboardLayout() {
         minHeight: "100vh",
       }}
     >
-      <Sidebar
+      {!isLauncher && <Sidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
-      />
+      />}
 
       <Box
         sx={{
@@ -33,9 +35,8 @@ export default function DashboardLayout() {
         }}
       >
         <Header
-          onMenuClick={() =>
-            setMobileOpen(true)
-          }
+          title={isLauncher ? "Applications" : "Overtime Management System"}
+          onMenuClick={isLauncher ? undefined : () => setMobileOpen(true)}
         />
 
         <Box
@@ -46,6 +47,7 @@ export default function DashboardLayout() {
               xs: 2,
               md: 3,
             },
+            ...(isLauncher ? { maxWidth: 1400, mx: "auto", width: "100%" } : {}),
           }}
         >
           <Suspense fallback={<LoadingSpinner />}>
