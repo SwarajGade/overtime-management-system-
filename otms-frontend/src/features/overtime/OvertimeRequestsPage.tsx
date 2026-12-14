@@ -12,7 +12,10 @@ import { apiClient } from "../../services/apiClient";
 import type { PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { getTodayDate } from "../../utils/dateUtils";
+
 import { readApi, statuses, type OvertimeRequest } from "./overtimeApi";
+
 
 type Mode = "supervisor" | "production" | "general-manager" | "management";
 type Action = "submit" | "delete" | "APPROVED" | "REJECTED";
@@ -33,8 +36,8 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [filter, setFilter] = useState(mode === "supervisor" ? "" : "pending");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate, setFromDate] = useState(getTodayDate());
+  const [toDate, setToDate] = useState(getTodayDate());
   const [selected, setSelected] = useState<number | null>(null);
   const [action, setAction] = useState<Action | null>(null);
   const [remarks, setRemarks] = useState("");

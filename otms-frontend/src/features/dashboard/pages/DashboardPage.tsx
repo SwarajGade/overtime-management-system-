@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import PageHeader from "../../../components/common/PageHeader";
 import { readApi } from "../../overtime/overtimeApi";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { getTodayDate } from "../../../utils/dateUtils";
+
 
 const metrics = [
   ["totalRequests", "Total requests"], ["draftRequests", "Drafts"],
@@ -20,8 +22,8 @@ const metrics = [
 ] as const;
 
 export default function DashboardPage() {
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate, setFromDate] = useState(getTodayDate());
+  const [toDate, setToDate] = useState(getTodayDate());
   const invalidRange = !!fromDate && !!toDate && fromDate > toDate;
   const dashboard = useQuery({
     queryKey: ["dashboard", fromDate, toDate],

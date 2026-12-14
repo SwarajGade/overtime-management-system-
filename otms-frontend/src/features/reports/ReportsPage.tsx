@@ -5,6 +5,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import { getErrorMessage } from "../../utils/errorUtils";
+import { getTodayDate,getCurrentMonth } from "../../utils/dateUtils";
+
 import { useAuth } from "../auth/hooks/useAuth";
 import { readApi, statuses } from "../overtime/overtimeApi";
 
@@ -121,10 +123,11 @@ export default function ReportsPage() {
             {Object.entries(labels).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
           </TextField>
           {!range && <TextField key={report} type={report === "daily" ? "date" : "month"}
-            name={report === "daily" ? "date" : "month"} label={report === "daily" ? "Date" : "Month"}
+            name={report === "daily" ? "date" : "month"} label={report === "daily" ? "Date" : "Month"} 
+            defaultValue={report === "daily" ? getTodayDate() : getCurrentMonth()} 
             slotProps={{ inputLabel: { shrink: true } }} />}
-          {range && <TextField type="date" name="fromDate" label="From" slotProps={{ inputLabel: { shrink: true } }} />}
-          {range && <TextField type="date" name="toDate" label="To" slotProps={{ inputLabel: { shrink: true } }} />}
+          {range && <TextField type="date" name="fromDate" label="From" defaultValue={getTodayDate()} slotProps={{ inputLabel: { shrink: true } }} />}
+          {range && <TextField type="date" name="toDate" label="To" defaultValue={getTodayDate()} slotProps={{ inputLabel: { shrink: true } }} />}
           {report !== "employees" && <TextField select name="departmentId" label="Department" defaultValue=""
             sx={{ minWidth: 160 }}>
             <MenuItem value="">All departments</MenuItem>
