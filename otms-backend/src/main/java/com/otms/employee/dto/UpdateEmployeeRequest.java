@@ -3,6 +3,7 @@ package com.otms.employee.dto;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 
 public record UpdateEmployeeRequest(
 
@@ -30,6 +31,12 @@ public record UpdateEmployeeRequest(
 
         Boolean mainKariger,
 
-        Long mainKarigerId
+        Long mainKarigerId,
+
+        @Min(0) @Max(1440)
+        Integer overtimeGraceMinutes,
+
+        @DecimalMin("0.00") @Digits(integer = 10, fraction = 2)
+        BigDecimal monthlySalaryInr
 
 ) {}

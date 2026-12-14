@@ -9,6 +9,14 @@ import org.springframework.stereotype.Component;
 public class EmployeeMapper {
 
     public EmployeeResponse toResponse(Employee employee) {
+        return map(employee, false);
+    }
+
+    public EmployeeResponse toResponseWithSalary(Employee employee) {
+        return map(employee, true);
+    }
+
+    private EmployeeResponse map(Employee employee, boolean includeSalary) {
 
         var department = employee.getDepartment();
 
@@ -34,6 +42,8 @@ public class EmployeeMapper {
                 employee.getShift().getName(),
                 employee.getShift().getStartTime(),
                 employee.getShift().getEndTime(),
+                employee.getOvertimeGraceMinutes(),
+                includeSalary ? employee.getMonthlySalaryInr() : null,
                 employee.isMainKariger(),
                 employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getId(),
                 employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getFullName(),

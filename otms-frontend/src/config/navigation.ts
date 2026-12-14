@@ -83,7 +83,7 @@ export const navigationItems: NavigationItem[] = [
     label: "Employees",
     path: "/employees",
     icon: BadgeOutlinedIcon,
-    roles: ["ADMIN"],
+    roles: ["ADMIN", "MANAGEMENT"],
     section: "master",
   },
   {

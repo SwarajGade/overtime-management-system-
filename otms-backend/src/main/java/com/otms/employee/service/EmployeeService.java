@@ -70,7 +70,7 @@ public class EmployeeService {
                 List<Employee> savedEmployees = employeeRepository.saveAllAndFlush(employees);
 
                 return savedEmployees.stream()
-                                .map(employeeMapper::toResponse)
+                                .map(employeeMapper::toResponseWithSalary)
                                 .toList();
         }
 
@@ -121,6 +121,10 @@ public class EmployeeService {
 
                 employee.setShift(shiftRepository.findByCode("GENERAL")
                                 .orElseThrow(() -> new BusinessException("General shift is missing")));
+                if (request.overtimeGraceMinutes() != null) {
+                        employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
+                }
+                employee.setMonthlySalaryInr(request.monthlySalaryInr());
 
                 if (request.mainKariger() != null || request.mainKarigerId() != null) {
                         setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
@@ -184,19 +188,19 @@ public class EmployeeService {
 
                 return employeeRepository
                                 .findAll(specification, pageable)
-                                .map(employeeMapper::toResponse);
+                                .map(employeeMapper::toResponseWithSalary);
         }
 
         public EmployeeResponse getEmployeeById(Long id) {
 
-                return employeeMapper.toResponse(
+                return employeeMapper.toResponseWithSalary(
                                 findEmployee(id));
         }
 
         public List<EmployeeResponse> getMainKarigers(Long departmentId) {
                 return employeeRepository.findByDepartment_IdAndMainKarigerTrue(departmentId)
                                 .stream().filter(Employee::isActive)
-                                .map(employeeMapper::toResponse).toList();
+                                .map(employeeMapper::toResponseWithSalary).toList();
         }
 
         public List<EmployeeFilterOption> getFilterOptions(Long departmentId, Long mainKarigerId) {
@@ -229,6 +233,11 @@ public class EmployeeService {
                 employee.setJoiningDate(
                                 request.joiningDate());
 
+                if (request.overtimeGraceMinutes() != null) {
+                        employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
+                }
+                employee.setMonthlySalaryInr(request.monthlySalaryInr());
+
                 if (request.mainKariger() != null || request.mainKarigerId() != null) {
                         setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
                 }
@@ -239,7 +248,7 @@ public class EmployeeService {
                 employee.setEmail(
                                 normalizeOptionalValue(request.email()));
 
-                return employeeMapper.toResponse(
+                return employeeMapper.toResponseWithSalary(
                                 employeeRepository.saveAndFlush(employee));
         }
 
@@ -265,7 +274,7 @@ public class EmployeeService {
 
                 employee.setActive(request.active());
 
-                return employeeMapper.toResponse(
+                return employeeMapper.toResponseWithSalary(
                                 employeeRepository.saveAndFlush(employee));
         }
 
@@ -300,7 +309,7 @@ public class EmployeeService {
 
                 employee.setDepartment(department);
 
-                return employeeMapper.toResponse(
+                return employeeMapper.toResponseWithSalary(
                                 employeeRepository.saveAndFlush(employee));
         }
 

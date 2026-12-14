@@ -132,15 +132,16 @@ export const router = createBrowserRouter([
       element: <DepartmentsPage />,
     },
     {
-      path: "employees",
-      element: <EmployeesPage />,
-    },
-    {
       path: "assignments",
       element: <AssignmentsPage />,
     },
   ],
 },
+
+          {
+            element: <RoleRoute allowedRoles={["ADMIN", "MANAGEMENT"]} />,
+            children: [{ path: "employees", element: <EmployeesPage /> }],
+          },
 
           // SUPERVISOR ROUTES
           {

@@ -10,6 +10,7 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -62,6 +63,12 @@ public class Employee extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "shift_id", nullable = false)
     private Shift shift;
+
+    @Column(name = "overtime_grace_minutes", nullable = false)
+    private int overtimeGraceMinutes = 60;
+
+    @Column(name = "monthly_salary_inr", precision = 12, scale = 2)
+    private BigDecimal monthlySalaryInr;
 
     @Column(name = "is_main_kariger", nullable = false)
     private boolean mainKariger;

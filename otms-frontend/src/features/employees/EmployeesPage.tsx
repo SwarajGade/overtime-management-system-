@@ -20,6 +20,8 @@ interface Employee {
   shiftName: string;
   shiftStartTime: string;
   shiftEndTime: string;
+  overtimeGraceMinutes: number;
+  monthlySalaryInr?: number | null;
   mainKariger: boolean;
   mainKarigerId: number | null;
   mainKarigerName: string | null;
@@ -158,6 +160,8 @@ export default function EmployeesPage() {
         email: get("email") || null, phoneNumber: get("phoneNumber") || null,
         mainKariger: get("mainKariger") === "true",
         mainKarigerId: get("mainKarigerId") ? Number(get("mainKarigerId")) : null,
+        overtimeGraceMinutes: Number(get("overtimeGraceMinutes")),
+        monthlySalaryInr: get("monthlySalaryInr") ? Number(get("monthlySalaryInr")) : null,
       };
       if (operation.mode === "create") {
         await apiClient.post(endpoint, [{ ...details, departmentId, employeeCode: get("employeeCode") }]);
@@ -207,6 +211,10 @@ export default function EmployeesPage() {
     { field: "joiningDate", headerName: "Joining Date", width: 125 },
     { field: "shiftName", headerName: "Shift", width: 175,
       valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})` },
+    { field: "overtimeGraceMinutes", headerName: "OT Grace (min)", width: 140 },
+    { field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
+      valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
+        new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) },
     { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
       valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
     { field: "active", headerName: "Status", width: 100,
@@ -335,6 +343,13 @@ export default function EmployeesPage() {
                         <MenuItem key={item.id} value={item.id}>{item.fullName} ({item.employeeCode})</MenuItem>)}
                     </TextField>}
                     <Typography variant="body2" color="text.secondary">Default shift: General shift (09:00–19:00)</Typography>
+                    <TextField label="OT grace period (minutes)" name="overtimeGraceMinutes" type="number" required
+                      defaultValue={current?.overtimeGraceMinutes ?? 60}
+                      helperText="Time after the shift ends before this employee qualifies for OT."
+                      slotProps={{ htmlInput: { min: 0, max: 1440, step: 1 } }} />
+                    <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
+                      defaultValue={current?.monthlySalaryInr ?? ""}
+                      slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />
                     <TextField label="Phone number" name="phoneNumber" type="tel" defaultValue={current?.phoneNumber ?? ""}
                       slotProps={{ htmlInput: { pattern: "\\+?[0-9]{10,15}" } }} />
                     <TextField label="Email" name="email" type="email" defaultValue={current?.email ?? ""}

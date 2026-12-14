@@ -2,6 +2,8 @@ package com.otms.employee.dto;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 public record EmployeeResponse(
 
@@ -25,6 +27,9 @@ public record EmployeeResponse(
         String shiftName,
         java.time.LocalTime shiftStartTime,
         java.time.LocalTime shiftEndTime,
+        int overtimeGraceMinutes,
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        BigDecimal monthlySalaryInr,
         boolean mainKariger,
         Long mainKarigerId,
         String mainKarigerName,

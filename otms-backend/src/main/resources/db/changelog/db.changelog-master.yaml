@@ -39,3 +39,9 @@ databaseChangeLog:
   - include:
       file: changes/012-general-manager-approval.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/013-employee-overtime-grace.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/014-employee-monthly-salary.sql
+      relativeToChangelogFile: true
