@@ -8,9 +8,11 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 const metrics = [
   ["totalRequests", "Total requests"], ["draftRequests", "Drafts"],
   ["pendingProductionRequests", "Pending production approval"],
+  ["pendingGeneralManagerRequests", "Pending general manager approval"],
   ["pendingManagementRequests", "Pending final approval"],
   ["approvedRequests", "Approved requests"],
   ["productionRejectedRequests", "Rejected by production"],
+  ["generalManagerRejectedRequests", "Rejected by general manager"],
   ["managementRejectedRequests", "Rejected by management"],
   ["approvedEmployeeCount", "Employees with approved OT"],
   ["approvedOvertimeMinutes", "Approved OT hours"],

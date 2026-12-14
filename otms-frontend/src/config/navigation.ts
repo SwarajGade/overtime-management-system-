@@ -47,6 +47,7 @@ const ALL_ROLES: RoleType[] = [
   "ADMIN",
   "SUPERVISOR",
   "PRODUCTION_MANAGER",
+  "GENERAL_MANAGER",
   "MANAGEMENT",
 ];
 
@@ -116,6 +117,12 @@ export const navigationItems: NavigationItem[] = [
     path: "/approvals/production",
     icon: FactCheckOutlinedIcon,
     roles: ["ADMIN", "PRODUCTION_MANAGER"],
+  },
+  {
+    label: "General Manager Approvals",
+    path: "/approvals/general-manager",
+    icon: VerifiedOutlinedIcon,
+    roles: ["ADMIN", "GENERAL_MANAGER"],
   },
   {
     label: "Final Approvals",

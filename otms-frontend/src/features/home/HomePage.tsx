@@ -12,7 +12,7 @@ import { useAuth } from "../auth/hooks/useAuth";
 import type { RoleType } from "../../types/common.types";
 import type { SvgIconComponent } from "@mui/icons-material";
 
-const allRoles: RoleType[] = ["ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER", "MANAGEMENT"];
+const allRoles: RoleType[] = ["ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER", "GENERAL_MANAGER", "MANAGEMENT"];
 
 const apps: { name: string; icon: SvgIconComponent; path?: string; roles: RoleType[] }[] = [
   { name: "OTMS", icon: AccessTimeOutlinedIcon, path: "/dashboard", roles: allRoles },

@@ -14,7 +14,7 @@ import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
 import { readApi, statuses, type OvertimeRequest } from "./overtimeApi";
 
-type Mode = "supervisor" | "production" | "management";
+type Mode = "supervisor" | "production" | "general-manager" | "management";
 type Action = "submit" | "delete" | "APPROVED" | "REJECTED";
 interface History {
   id: number;
@@ -25,7 +25,8 @@ interface History {
   decidedAt: string;
 }
 
-const titles = { supervisor: "My OT Requests", production: "Production Approvals", management: "Final Approvals" };
+const titles = { supervisor: "My OT Requests", production: "Production Approvals",
+  "general-manager": "General Manager Approvals", management: "Final Approvals" };
 
 export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
   const { user } = useAuth();
@@ -114,8 +115,10 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
   ];
   const request = detail.data;
   const draft = !approval && request?.status === "DRAFT";
-  const canDecide = approval && request?.status === (mode === "production" ?
-    "PENDING_PRODUCTION_APPROVAL" : "PENDING_MANAGEMENT_APPROVAL");
+  const pendingStatus = mode === "production" ? "PENDING_PRODUCTION_APPROVAL"
+    : mode === "general-manager" ? "PENDING_GENERAL_MANAGER_APPROVAL"
+    : "PENDING_MANAGEMENT_APPROVAL";
+  const canDecide = approval && request?.status === pendingStatus;
   const confirmDraft = action === "submit" || action === "delete";
   const decisionAction = action === "APPROVED" || action === "REJECTED";
 

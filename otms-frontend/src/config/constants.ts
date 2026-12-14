@@ -15,6 +15,7 @@ export const ROLE_LABELS: Record<RoleType, string> = {
   ADMIN: "Administrator",
   SUPERVISOR: "Supervisor",
   PRODUCTION_MANAGER: "Production Manager",
+  GENERAL_MANAGER: "General Manager",
   MANAGEMENT: "Management",
 };
 
@@ -24,6 +25,8 @@ export const OVERTIME_STATUS_LABELS:
     PENDING_PRODUCTION_APPROVAL:
       "Pending Production Approval",
     PRODUCTION_REJECTED: "Production Rejected",
+    PENDING_GENERAL_MANAGER_APPROVAL: "Pending General Manager Approval",
+    GENERAL_MANAGER_REJECTED: "General Manager Rejected",
     PENDING_MANAGEMENT_APPROVAL:
       "Pending Management Approval",
     MANAGEMENT_REJECTED: "Management Rejected",

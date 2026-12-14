@@ -5,7 +5,8 @@ INSERT INTO users (id, username, password_hash, full_name, role) VALUES
     (103, 'qa-production', 'unused', 'QA Production', 'PRODUCTION_MANAGER'),
     (104, 'qa-management', 'unused', 'QA Management', 'MANAGEMENT'),
     (105, 'qa-other-supervisor', 'unused', 'Other Supervisor', 'SUPERVISOR'),
-    (106, 'qa-other-production', 'unused', 'Other Production', 'PRODUCTION_MANAGER');
+    (106, 'qa-other-production', 'unused', 'Other Production', 'PRODUCTION_MANAGER'),
+    (107, 'qa-general-manager', 'unused', 'QA General Manager', 'GENERAL_MANAGER');
 
 INSERT INTO departments (id, code, name) VALUES
     (201, 'QA-ASSEMBLY', 'QA Assembly'),

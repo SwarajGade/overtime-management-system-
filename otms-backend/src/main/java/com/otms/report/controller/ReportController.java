@@ -31,6 +31,7 @@ import java.util.List;
             'ADMIN',
             'SUPERVISOR',
             'PRODUCTION_MANAGER',
+            'GENERAL_MANAGER',
             'MANAGEMENT'
         )
         """)

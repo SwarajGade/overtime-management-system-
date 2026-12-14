@@ -183,6 +183,7 @@ public class SecurityConfig {
                                         "ADMIN",
                                         "SUPERVISOR",
                                         "PRODUCTION_MANAGER",
+                                        "GENERAL_MANAGER",
                                         "MANAGEMENT"
                                 )
 
@@ -200,6 +201,7 @@ public class SecurityConfig {
                                         "ADMIN",
                                         "SUPERVISOR",
                                         "PRODUCTION_MANAGER",
+                                        "GENERAL_MANAGER",
                                         "MANAGEMENT"
                                 )
 
@@ -207,6 +209,9 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         "/api/v1/approvals/production/**"
                                 ).hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
+                                .requestMatchers(
+                                        "/api/v1/approvals/general-manager/**"
+                                ).hasAnyRole("ADMIN", "GENERAL_MANAGER")
                                 // Management approval APIs
 
                                 .requestMatchers(
@@ -232,6 +237,7 @@ public class SecurityConfig {
                                         "ADMIN",
                                         "SUPERVISOR",
                                         "PRODUCTION_MANAGER",
+                                        "GENERAL_MANAGER",
                                         "MANAGEMENT"
                                 )
 
@@ -244,6 +250,7 @@ public class SecurityConfig {
                                         "ADMIN",
                                         "SUPERVISOR",
                                         "PRODUCTION_MANAGER",
+                                        "GENERAL_MANAGER",
                                         "MANAGEMENT"
                                 )
 

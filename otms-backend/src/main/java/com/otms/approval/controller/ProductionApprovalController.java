@@ -176,6 +176,7 @@ public class ProductionApprovalController {
                 'ADMIN',
                 'SUPERVISOR',
                 'PRODUCTION_MANAGER',
+                'GENERAL_MANAGER',
                 'MANAGEMENT'
             )
             """)

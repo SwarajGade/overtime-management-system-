@@ -8,11 +8,15 @@ public record DashboardResponse(
 
         long pendingProductionRequests,
 
+        long pendingGeneralManagerRequests,
+
         long pendingManagementRequests,
 
         long approvedRequests,
 
         long productionRejectedRequests,
+
+        long generalManagerRejectedRequests,
 
         long managementRejectedRequests,
 

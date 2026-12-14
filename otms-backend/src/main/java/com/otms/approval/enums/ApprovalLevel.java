@@ -4,5 +4,7 @@ public enum ApprovalLevel {
 
     PRODUCTION,
 
+    GENERAL_MANAGER,
+
     MANAGEMENT
 }

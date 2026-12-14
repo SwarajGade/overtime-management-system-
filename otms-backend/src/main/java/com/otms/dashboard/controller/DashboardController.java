@@ -21,6 +21,7 @@ import java.time.LocalDate;
             'ADMIN',
             'SUPERVISOR',
             'PRODUCTION_MANAGER',
+            'GENERAL_MANAGER',
             'MANAGEMENT'
         )
         """)

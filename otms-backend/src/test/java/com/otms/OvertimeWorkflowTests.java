@@ -75,6 +75,60 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
     }
 
     @Test
+    void newlyLoggedInAdminCanCreateOvertimeDraft() throws Exception {
+        mvc.perform(post("/api/v1/users").with(as("qa-admin"))
+                        .contentType(APPLICATION_JSON).content("""
+                                {"username":"qa-ot-admin","fullName":"QA OT Admin","role":"ADMIN",
+                                 "password":"Temporary-123"}
+                                """))
+                .andExpect(status().isCreated());
+        String login = mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"username":"qa-ot-admin","password":"Temporary-123"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String bearer = "Bearer " + JsonPath.read(login, "$.data.accessToken");
+        mvc.perform(post(OVERTIME).header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON).content(draft(WORK_DATE, OVERNIGHT)))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/auth/change-password").header("Authorization", bearer)
+                        .contentType(APPLICATION_JSON).content("""
+                                {"currentPassword":"Temporary-123","newPassword":"Replacement-456"}
+                                """))
+                .andExpect(status().isOk());
+        String activeLogin = mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"username":"qa-ot-admin","password":"Replacement-456"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String activeBearer = "Bearer " + JsonPath.read(activeLogin, "$.data.accessToken");
+        mvc.perform(post(OVERTIME).header("Authorization", activeBearer)
+                        .contentType(APPLICATION_JSON).content(draft(WORK_DATE, OVERNIGHT)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.status").value("DRAFT"));
+    }
+
+    @Test
+    void adminCanCreateOvertimeForImportedEmployeeWithoutJoiningDate() throws Exception {
+        String created = mvc.perform(post("/api/v1/employees").with(as("qa-admin"))
+                        .contentType(APPLICATION_JSON).content("""
+                                [{"employeeCode":"QA-IMPORTED","fullName":"Imported Worker","departmentId":201}]
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number employeeId = JsonPath.read(created, "$.data[0].id");
+        mvc.perform(post(OVERTIME).with(as("qa-admin")).contentType(APPLICATION_JSON)
+                        .content("""
+                                {"departmentId":201,"workDate":"2026-01-31","employees":[
+                                  {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00"}]}
+                                """.formatted(employeeId.longValue())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.totalEmployees").value(1));
+    }
+
+    @Test
     void overtimeReasonMayBeMissingOrBlank() throws Exception {
         int id = createDraft(draft(WORK_DATE,
                 "{\"employeeId\":301,\"otStartTime\":\"18:00\",\"otEndTime\":\"19:00\"}",
@@ -96,13 +150,23 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
                 .andExpect(jsonPath("$.data.totalEmployees").value(2))
                 .andExpect(jsonPath("$.data.totalOvertimeMinutes").value(225));
         pending("production").andExpect(jsonPath("$.data.content[0].id").value(id));
+        pending("general-manager").andExpect(jsonPath("$.data.content").isEmpty());
         pending("management").andExpect(jsonPath("$.data.content").isEmpty());
+        decide(id, "general-manager", APPROVE).andExpect(status().isConflict());
         decide(id, "management", APPROVE).andExpect(status().isConflict());
 
         decide(id, "production", APPROVE).andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"));
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_GENERAL_MANAGER_APPROVAL"));
         decide(id, "production", APPROVE).andExpect(status().isConflict());
         pending("production").andExpect(jsonPath("$.data.content").isEmpty());
+        pending("general-manager").andExpect(jsonPath("$.data.content[0].id").value(id));
+        pending("management").andExpect(jsonPath("$.data.content").isEmpty());
+        decide(id, "management", APPROVE).andExpect(status().isConflict());
+
+        decide(id, "general-manager", APPROVE).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"));
+        decide(id, "general-manager", APPROVE).andExpect(status().isConflict());
+        pending("general-manager").andExpect(jsonPath("$.data.content").isEmpty());
         pending("management").andExpect(jsonPath("$.data.content[0].id").value(id));
 
         decide(id, "management", APPROVE).andExpect(status().isOk())
@@ -111,28 +175,35 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
         pending("management").andExpect(jsonPath("$.data.content").isEmpty());
         mvc.perform(get(APPROVALS + "/history/{id}", id).with(as("qa-supervisor")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data.length()").value(3))
                 .andExpect(jsonPath("$.data[0].approvalLevel").value("PRODUCTION"))
                 .andExpect(jsonPath("$.data[0].approverId").value(103))
                 .andExpect(jsonPath("$.data[0].decision").value("APPROVED"))
-                .andExpect(jsonPath("$.data[0].newStatus").value("PENDING_MANAGEMENT_APPROVAL"))
-                .andExpect(jsonPath("$.data[1].approvalLevel").value("MANAGEMENT"))
-                .andExpect(jsonPath("$.data[1].approverId").value(104))
-                .andExpect(jsonPath("$.data[1].decision").value("APPROVED"))
-                .andExpect(jsonPath("$.data[1].newStatus").value("APPROVED"));
+                .andExpect(jsonPath("$.data[0].newStatus").value("PENDING_GENERAL_MANAGER_APPROVAL"))
+                .andExpect(jsonPath("$.data[1].approvalLevel").value("GENERAL_MANAGER"))
+                .andExpect(jsonPath("$.data[1].approverId").value(107))
+                .andExpect(jsonPath("$.data[1].newStatus").value("PENDING_MANAGEMENT_APPROVAL"))
+                .andExpect(jsonPath("$.data[2].approvalLevel").value("MANAGEMENT"))
+                .andExpect(jsonPath("$.data[2].approverId").value(104))
+                .andExpect(jsonPath("$.data[2].decision").value("APPROVED"))
+                .andExpect(jsonPath("$.data[2].newStatus").value("APPROVED"));
     }
 
     @ParameterizedTest
     @CsvSource({
             "production, PRODUCTION_REJECTED, 1",
-            "management, MANAGEMENT_REJECTED, 2"
+            "general-manager, GENERAL_MANAGER_REJECTED, 2",
+            "management, MANAGEMENT_REJECTED, 3"
     })
     void rejectionRequiresRemarksAndEndsReview(String stage, String finalStatus, int decisions)
             throws Exception {
         int id = createDraft(draft(WORK_DATE, OVERNIGHT));
         submit(id).andExpect(status().isOk());
-        if (stage.equals("management")) {
+        if (!stage.equals("production")) {
             decide(id, "production", APPROVE).andExpect(status().isOk());
+        }
+        if (stage.equals("management")) {
+            decide(id, "general-manager", APPROVE).andExpect(status().isOk());
         }
 
         decide(id, stage, """
@@ -250,6 +321,7 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
         int id = createDraft(draft(WORK_DATE, OVERNIGHT, EVENING));
         submit(id).andExpect(status().isOk());
         decide(id, "production", APPROVE).andExpect(status().isOk());
+        decide(id, "general-manager", APPROVE).andExpect(status().isOk());
         decide(id, "management", APPROVE).andExpect(status().isOk());
         var supervisor = as("qa-supervisor");
         mvc.perform(get(REPORTS + "/employees/302").with(supervisor)
@@ -288,6 +360,7 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
         mvc.perform(get(REPORTS + "/daily").param("date", WORK_DATE).with(as("qa-supervisor")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
 
+        decide(id, "general-manager", APPROVE).andExpect(status().isOk());
         decide(id, "management", APPROVE).andExpect(status().isOk());
         dashboard("qa-management").andExpect(jsonPath("$.data.approvedRequests").value(1))
                 .andExpect(jsonPath("$.data.approvedEmployeeCount").value(2))

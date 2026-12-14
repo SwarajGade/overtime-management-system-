@@ -37,7 +37,7 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     @Autowired private Clock organizationClock;
 
     @Test
-    void adminCanCreateAndApproveOvertimeThroughBothStages() throws Exception {
+    void adminCanCreateAndApproveOvertimeThroughAllThreeStages() throws Exception {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
         var admin = userService.createUser(new CreateUserRequest(
@@ -96,8 +96,17 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
         mvc.perform(post("/api/v1/approvals/production/{id}/decision", requestId)
                         .with(asAdmin).contentType("application/json").content(decision))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"))
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_GENERAL_MANAGER_APPROVAL"))
                 .andExpect(jsonPath("$.data.approval.approverId").value(admin.id().intValue()));
+        mvc.perform(get("/api/v1/approvals/general-manager/pending").with(asAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
+        mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
+                        .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/v1/approvals/general-manager/{id}/decision", requestId)
+                        .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"));
         mvc.perform(get("/api/v1/approvals/management/pending").with(asAdmin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
         mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)

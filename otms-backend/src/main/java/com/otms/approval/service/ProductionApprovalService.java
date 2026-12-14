@@ -85,6 +85,10 @@ public class ProductionApprovalService {
 
             OvertimeStatus.PRODUCTION_REJECTED,
 
+            OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL,
+
+            OvertimeStatus.GENERAL_MANAGER_REJECTED,
+
             OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
 
             OvertimeStatus.MANAGEMENT_REJECTED,
@@ -439,7 +443,7 @@ public class ProductionApprovalService {
 
             case APPROVED ->
                     OvertimeStatus
-                            .PENDING_MANAGEMENT_APPROVAL;
+                            .PENDING_GENERAL_MANAGER_APPROVAL;
 
             case REJECTED ->
                     OvertimeStatus.PRODUCTION_REJECTED;

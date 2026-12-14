@@ -72,6 +72,8 @@ public class OvertimeService {
 
             OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
 
+            OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL,
+
             OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
 
             OvertimeStatus.APPROVED
@@ -427,7 +429,8 @@ public class OvertimeService {
             );
         }
 
-        if (workDate.isBefore(employee.getJoiningDate())) {
+        if (employee.getJoiningDate() != null
+                && workDate.isBefore(employee.getJoiningDate())) {
 
             throw new BusinessException(
                     "Work date cannot precede joining date"
@@ -580,6 +583,12 @@ public class OvertimeService {
                     throw new AccessDeniedException(
                             "Draft requests are not visible"
                     );
+                }
+            }
+
+            case GENERAL_MANAGER -> {
+                if (request.getStatus() == OvertimeStatus.DRAFT) {
+                    throw new AccessDeniedException("Draft requests are not visible");
                 }
             }
 

@@ -12,6 +12,7 @@ const roleColors: Record<
   ADMIN: "secondary",
   SUPERVISOR: "primary",
   PRODUCTION_MANAGER: "warning",
+  GENERAL_MANAGER: "success",
   MANAGEMENT: "info",
 };
 

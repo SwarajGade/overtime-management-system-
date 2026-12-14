@@ -14,6 +14,8 @@ const statusColors:
     DRAFT: "default",
     PENDING_PRODUCTION_APPROVAL: "warning",
     PRODUCTION_REJECTED: "error",
+    PENDING_GENERAL_MANAGER_APPROVAL: "warning",
+    GENERAL_MANAGER_REJECTED: "error",
     PENDING_MANAGEMENT_APPROVAL: "info",
     MANAGEMENT_REJECTED: "error",
     APPROVED: "success",

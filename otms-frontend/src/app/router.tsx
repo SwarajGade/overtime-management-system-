@@ -189,6 +189,16 @@ export const router = createBrowserRouter([
           // MANAGEMENT ROUTES
           {
             element: (
+              <RoleRoute allowedRoles={["ADMIN", "GENERAL_MANAGER"]} />
+            ),
+            children: [{
+              path: "approvals/general-manager",
+              element: <OvertimeRequestsPage key="general-manager" mode="general-manager" />,
+            }],
+          },
+
+          {
+            element: (
               <RoleRoute
                 allowedRoles={["ADMIN", "MANAGEMENT"]}
               />

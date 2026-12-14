@@ -5,6 +5,8 @@ export const statuses = {
   DRAFT: "Draft",
   PENDING_PRODUCTION_APPROVAL: "Pending production approval",
   PRODUCTION_REJECTED: "Rejected by production",
+  PENDING_GENERAL_MANAGER_APPROVAL: "Pending general manager approval",
+  GENERAL_MANAGER_REJECTED: "Rejected by general manager",
   PENDING_MANAGEMENT_APPROVAL: "Pending final approval",
   MANAGEMENT_REJECTED: "Rejected by management",
   APPROVED: "Approved",

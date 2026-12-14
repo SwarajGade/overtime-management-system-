@@ -93,6 +93,7 @@ public class OvertimeController {
                             'ADMIN',
                             'SUPERVISOR',
                             'PRODUCTION_MANAGER',
+                            'GENERAL_MANAGER',
                             'MANAGEMENT'
                         )
                         """)

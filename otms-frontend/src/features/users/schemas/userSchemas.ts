@@ -4,6 +4,7 @@ export const roleSchema = z.enum([
   "ADMIN",
   "SUPERVISOR",
   "PRODUCTION_MANAGER",
+  "GENERAL_MANAGER",
   "MANAGEMENT",
 ]);
 

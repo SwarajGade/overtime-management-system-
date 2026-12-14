@@ -67,6 +67,8 @@ public class ManagementApprovalService {
             Set.of(
                     OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
                     OvertimeStatus.PRODUCTION_REJECTED,
+                    OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL,
+                    OvertimeStatus.GENERAL_MANAGER_REJECTED,
                     OvertimeStatus.PENDING_MANAGEMENT_APPROVAL,
                     OvertimeStatus.MANAGEMENT_REJECTED,
                     OvertimeStatus.APPROVED
@@ -216,25 +218,25 @@ public class ManagementApprovalService {
             );
         }
 
-        // Verify production approval history
+        // Verify the general manager approved this request before final approval.
 
-        boolean productionApproved =
+        boolean generalManagerApproved =
                 approvalRepository
                         .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
 
                                 requestId,
 
-                                ApprovalLevel.PRODUCTION,
+                                ApprovalLevel.GENERAL_MANAGER,
 
                                 ApprovalDecision.APPROVED,
 
                                 OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
                         );
 
-        if (!productionApproved) {
+        if (!generalManagerApproved) {
 
             throw new ConflictException(
-                    "Valid production approval is required"
+                    "Valid general manager approval is required"
             );
         }
 

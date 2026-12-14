@@ -22,7 +22,7 @@ public class ReportRepository {
         return jdbc.query("""
                 SELECT d.id, d.code, d.name
                 FROM departments d
-                WHERE :role IN ('ADMIN', 'MANAGEMENT')
+                WHERE :role IN ('ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
                    OR (
                        :role IN ('SUPERVISOR', 'PRODUCTION_MANAGER')
                        AND d.active = TRUE
@@ -51,7 +51,7 @@ public class ReportRepository {
 
     private static final String SCOPE_CONDITION = """
             AND (
-                :role IN ('ADMIN', 'MANAGEMENT')
+                :role IN ('ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
 
                 OR (
                     :role = 'SUPERVISOR'
@@ -447,6 +447,10 @@ public class ReportRepository {
                         ) AS pending_production,
 
                         COUNT(*) FILTER (
+                            WHERE status = 'PENDING_GENERAL_MANAGER_APPROVAL'
+                        ) AS pending_general_manager,
+
+                        COUNT(*) FILTER (
                             WHERE status = 'PENDING_MANAGEMENT_APPROVAL'
                         ) AS pending_management,
 
@@ -457,6 +461,10 @@ public class ReportRepository {
                         COUNT(*) FILTER (
                             WHERE status = 'PRODUCTION_REJECTED'
                         ) AS production_rejected,
+
+                        COUNT(*) FILTER (
+                            WHERE status = 'GENERAL_MANAGER_REJECTED'
+                        ) AS general_manager_rejected,
 
                         COUNT(*) FILTER (
                             WHERE status = 'MANAGEMENT_REJECTED'
@@ -483,6 +491,7 @@ public class ReportRepository {
                             SUM(i.ot_minutes) FILTER (
                                 WHERE r.status IN (
                                     'PENDING_PRODUCTION_APPROVAL',
+                                    'PENDING_GENERAL_MANAGER_APPROVAL',
                                     'PENDING_MANAGEMENT_APPROVAL'
                                 )
                             ), 0
@@ -518,11 +527,15 @@ public class ReportRepository {
 
                         rs.getLong("pending_production"),
 
+                        rs.getLong("pending_general_manager"),
+
                         rs.getLong("pending_management"),
 
                         rs.getLong("approved_requests"),
 
                         rs.getLong("production_rejected"),
+
+                        rs.getLong("general_manager_rejected"),
 
                         rs.getLong("management_rejected"),
 

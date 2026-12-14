@@ -70,7 +70,7 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
         var admin = as("qa-admin");
         mvc.perform(get("/api/v1/users").with(admin).param("size", "2").param("sort", "id,asc"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.totalPages").value(3))
+                .andExpect(jsonPath("$.data.totalPages").value(4))
                 .andExpect(jsonPath("$.data.content[*].id", containsInAnyOrder(101, 102)));
         mvc.perform(patch("/api/v1/users/106/status").with(admin).contentType(APPLICATION_JSON)
                         .content("{\"active\":false}"))
