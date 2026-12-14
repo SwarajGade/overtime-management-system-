@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 
 import {
   Alert,
@@ -247,44 +248,28 @@ export default function ReportsPage() {
 
   const download = useMutation({
     mutationFn: async (parameters: Filters) => {
-      const response = await apiClient.get<Blob>(
-        "/reports/export/monthly",
-        {
-          responseType: "blob",
-
-          params: {
-            month:
-              parameters.month || undefined,
-
-            departmentId:
-              parameters.departmentId || undefined,
-          },
-        }
-      );
-
+      const response = await apiClient.get<Blob>("/reports/export", {
+        responseType: "blob",
+        params: {
+          reportType: parameters.report,
+          date: parameters.date || undefined,
+          month: parameters.month || undefined,
+          fromDate: parameters.fromDate || undefined,
+          toDate: parameters.toDate || undefined,
+          departmentId: parameters.departmentId || undefined,
+          employeeId: parameters.employeeId || undefined,
+        },
+      });
       const url = URL.createObjectURL(response.data);
-
       const link = document.createElement("a");
-
       link.href = url;
-
-      link.download =
-        /filename="?([^";]+)"?/i.exec(
-          String(
-            response.headers["content-disposition"] ?? ""
-          )
-        )?.[1] ??
-        `OT_Report${parameters.month
-          ? `_${parameters.month}`
-          : ""
-        }.xlsx`;
-
+      link.download = /filename="?([^";]+)"?/i.exec(
+        String(response.headers["content-disposition"] ?? "")
+      )?.[1] ?? `OT_${parameters.report}_${getTodayDate()}.xlsx`;
+      document.body.appendChild(link);
       link.click();
-
-      setTimeout(
-        () => URL.revokeObjectURL(url),
-        1000
-      );
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
   });
 
@@ -378,27 +363,9 @@ export default function ReportsPage() {
 
     setValidation("");
 
-    const isExport =
-      (event.nativeEvent as SubmitEvent)
-        .submitter
-        ?.getAttribute("value") === "export";
+    download.reset();
 
-    if (
-      canExport &&
-      report === "monthly" &&
-      isExport
-    ) {
-      if (employeeId) {
-        setValidation(
-          "Select All employees to export the monthly report."
-        );
-        return;
-      }
-
-      download.mutate(next);
-    } else if (
-      JSON.stringify(filters) === JSON.stringify(next)
-    ) {
+    if (JSON.stringify(filters) === JSON.stringify(next)) {
       void result.refetch();
     } else {
       setFilters(next);
@@ -688,43 +655,28 @@ export default function ReportsPage() {
             Run Report
           </Button>
 
-          {/* EXPORT EXCEL */}
-
-          {report === "monthly" && canExport && (
-            <Button
-              type="submit"
-              value="export"
-              variant="outlined"
-              disabled={
-                download.isPending ||
-                departments.isPending ||
-                departments.isError ||
-                (!!departmentId &&
-                  (employees.isFetching || employees.isError)) ||
-                !!employeeId
-              }
-            >
-              {download.isPending
-                ? "Exporting..."
-                : "Export Excel"}
-            </Button>
-          )}
         </Stack>
-
-        {report === "monthly" &&
-          canExport &&
-          employeeId && (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              Select All employees to export the monthly
-              report.
-            </Alert>
-          )}
       </Paper>
 
       {/* REPORT RESULTS */}
 
       {filters && (
-        <DataGrid
+        <Paper variant="outlined" sx={{ p: 2 }}>
+          {canExport && (
+            <Stack direction="row" sx={{ justifyContent: "flex-end", mb: 2 }}>
+              <Button
+                type="button"
+                variant="outlined"
+                color="success"
+                startIcon={<DownloadOutlinedIcon />}
+                disabled={download.isPending || result.isFetching || !result.isSuccess || !result.data?.length}
+                onClick={() => download.mutate(filters)}
+              >
+                {download.isPending ? "Exporting..." : "Export Excel"}
+              </Button>
+            </Stack>
+          )}
+          <DataGrid
           rows={(result.data ?? []).map(
             (row, index) => ({
               ...row,
@@ -743,7 +695,8 @@ export default function ReportsPage() {
           }}
           disableRowSelectionOnClick
           sx={{ height: 590 }}
-        />
+          />
+        </Paper>
       )}
     </Stack>
   );

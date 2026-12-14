@@ -27,258 +27,276 @@ import java.util.List;
 @RequestMapping("/api/v1/reports")
 @RequiredArgsConstructor
 @PreAuthorize("""
-        hasAnyRole(
-            'ADMIN',
-            'SUPERVISOR',
-            'PRODUCTION_MANAGER',
-            'GENERAL_MANAGER',
-            'MANAGEMENT'
-        )
-        """)
+                hasAnyRole(
+                    'ADMIN',
+                    'SUPERVISOR',
+                    'PRODUCTION_MANAGER',
+                    'GENERAL_MANAGER',
+                    'MANAGEMENT'
+                )
+                """)
 public class ReportController {
 
-    private final ReportService reportService;
+        private final ReportService reportService;
 
-    private final ExcelExportService excelExportService;
+        private final ExcelExportService excelExportService;
 
-    @GetMapping("/department-options")
-    public ApiResponse<List<ReportDepartmentOption>> getDepartmentOptions() {
-        return ApiResponse.success("Report departments retrieved", reportService.getDepartmentOptions());
-    }
+        @GetMapping("/department-options")
+        public ApiResponse<List<ReportDepartmentOption>> getDepartmentOptions() {
+                return ApiResponse.success("Report departments retrieved", reportService.getDepartmentOptions());
+        }
 
-     @GetMapping("/employee-options")
-    public ApiResponse<List<ReportEmployeeOption>> getEmployeeOptions( @RequestParam(required = false) Long departmentId){
-    
-        return ApiResponse.success("Report employees retrieved", reportService.getEmployeeOptions(departmentId));
-    }
+        @GetMapping("/employee-options")
+        public ApiResponse<List<ReportEmployeeOption>> getEmployeeOptions(
+                        @RequestParam(required = false) Long departmentId) {
 
-    // DAILY REPORT
+                return ApiResponse.success("Report employees retrieved",
+                                reportService.getEmployeeOptions(departmentId));
+        }
 
-    @GetMapping("/daily")
-    public ApiResponse<List<DailyOvertimeResponse>>
-    getDailyReport(
+        // DAILY REPORT
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate date,
+        @GetMapping("/daily")
+        public ApiResponse<List<DailyOvertimeResponse>> getDailyReport(
 
-            @RequestParam(required = false)
-            Long departmentId,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 
-            @RequestParam(required = false)
-            Long employeeId) {
+                        @RequestParam(required = false) Long departmentId,
 
-        return ApiResponse.success(
+                        @RequestParam(required = false) Long employeeId) {
 
-                "Daily overtime report retrieved",
+                return ApiResponse.success(
 
-                reportService.getDailyReport(
+                                "Daily overtime report retrieved",
 
-                        date,
+                                reportService.getDailyReport(
 
-                        departmentId,
+                                                date,
 
-                        employeeId
-                )
-        );
-    }
+                                                departmentId,
 
-    // MONTHLY REPORT
+                                                employeeId));
+        }
 
-    @GetMapping("/monthly")
-    public ApiResponse<List<MonthlyOvertimeResponse>>
-    getMonthlyReport(
+        // MONTHLY REPORT
 
-            @RequestParam(required = false)
-            @DateTimeFormat(pattern = "uuuu-MM")
-            YearMonth month,
+        @GetMapping("/monthly")
+        public ApiResponse<List<MonthlyOvertimeResponse>> getMonthlyReport(
 
-            @RequestParam(required = false)
-            Long departmentId,
+                        @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month,
 
-            @RequestParam(required = false)
-            Long employeeId) {
+                        @RequestParam(required = false) Long departmentId,
 
-        return ApiResponse.success(
+                        @RequestParam(required = false) Long employeeId) {
 
-                "Monthly overtime report retrieved",
+                return ApiResponse.success(
 
-                reportService.getMonthlyReport(
+                                "Monthly overtime report retrieved",
 
-                        month,
+                                reportService.getMonthlyReport(
 
-                        departmentId,
+                                                month,
 
-                        employeeId
-                )
-        );
-    }
+                                                departmentId,
 
-    // EMPLOYEE REPORT
+                                                employeeId));
+        }
 
-    @GetMapping("/employees/{employeeId}")
-    public ApiResponse<List<DailyOvertimeResponse>>
-    getEmployeeReport(
+        // EMPLOYEE REPORT
 
-            @PathVariable Long employeeId,
+        @GetMapping("/employees/{employeeId}")
+        public ApiResponse<List<DailyOvertimeResponse>> getEmployeeReport(
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fromDate,
+                        @PathVariable Long employeeId,
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate toDate) {
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-        return ApiResponse.success(
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
 
-                "Employee overtime report retrieved",
+                return ApiResponse.success(
 
-                reportService.getEmployeeReport(
+                                "Employee overtime report retrieved",
 
-                        employeeId,
+                                reportService.getEmployeeReport(
 
-                        fromDate,
+                                                employeeId,
 
-                        toDate
-                )
-        );
-    }
+                                                fromDate,
 
-    // DEPARTMENT REPORT
+                                                toDate));
+        }
 
-    @GetMapping("/departments")
-    public ApiResponse<List<DepartmentOvertimeResponse>>
-    getDepartmentReport(
+        // DEPARTMENT REPORT
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fromDate,
+        @GetMapping("/departments")
+        public ApiResponse<List<DepartmentOvertimeResponse>> getDepartmentReport(
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate toDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-            @RequestParam(required = false)
-            Long departmentId) {
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 
-        return ApiResponse.success(
+                        @RequestParam(required = false) Long departmentId) {
 
-                "Department overtime report retrieved",
+                return ApiResponse.success(
 
-                reportService.getDepartmentReport(
+                                "Department overtime report retrieved",
 
-                        new ReportFilter(
+                                reportService.getDepartmentReport(
 
-                                fromDate,
+                                                new ReportFilter(
 
-                                toDate,
+                                                                fromDate,
 
-                                departmentId,
+                                                                toDate,
 
-                                null
-                        )
-                )
-        );
-    }
+                                                                departmentId,
 
-    // APPROVAL STATUS REPORT
+                                                                null)));
+        }
 
-    @GetMapping("/approval-status")
-    public ApiResponse<List<ApprovalStatusResponse>>
-    getApprovalStatusReport(
+        // APPROVAL STATUS REPORT
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fromDate,
+        @GetMapping("/approval-status")
+        public ApiResponse<List<ApprovalStatusResponse>> getApprovalStatusReport(
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate toDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-            @RequestParam(required = false)
-            Long departmentId) {
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 
-        return ApiResponse.success(
+                        @RequestParam(required = false) Long departmentId) {
 
-                "Approval status report retrieved",
+                return ApiResponse.success(
 
-                reportService.getApprovalStatusReport(
+                                "Approval status report retrieved",
 
-                        new ReportFilter(
+                                reportService.getApprovalStatusReport(
 
-                                fromDate,
+                                                new ReportFilter(
 
-                                toDate,
+                                                                fromDate,
+
+                                                                toDate,
+
+                                                                departmentId,
+
+                                                                null)));
+        }
+
+        // MONTHLY EXCEL EXPORT
+
+        @GetMapping("/export/monthly")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ResponseEntity<byte[]> exportMonthlyReport(
+
+                        @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month,
+
+                        @RequestParam(required = false) Long departmentId) throws IOException {
+
+                ReportFilter filter = reportService.monthlyFilter(
+
+                                month,
 
                                 departmentId,
 
-                                null
-                        )
-                )
-        );
-    }
+                                null);
 
-    // MONTHLY EXCEL EXPORT
+                YearMonth selectedMonth = YearMonth.from(filter.fromDate());
 
-    @GetMapping("/export/monthly")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ResponseEntity<byte[]> exportMonthlyReport(
+                byte[] file = excelExportService.exportMonthlyReport(
 
-            @RequestParam(required = false)
-            @DateTimeFormat(pattern = "uuuu-MM")
-            YearMonth month,
+                                selectedMonth,
 
-            @RequestParam(required = false)
-            Long departmentId) throws IOException {
+                                departmentId);
 
-        ReportFilter filter =
-                reportService.monthlyFilter(
+                String fileName = "OT_Report_"
+                                + selectedMonth
+                                + ".xlsx";
 
-                        month,
+                return ResponseEntity.ok()
 
-                        departmentId,
+                                .header(
 
-                        null
-                );
+                                                HttpHeaders.CONTENT_DISPOSITION,
 
-        YearMonth selectedMonth =
-                YearMonth.from(filter.fromDate());
+                                                "attachment; filename=\""
+                                                                + fileName
+                                                                + "\"")
 
-        byte[] file =
-                excelExportService.exportMonthlyReport(
+                                .contentType(
 
-                        selectedMonth,
+                                                MediaType.parseMediaType(
+                                                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
 
-                        departmentId
-                );
+                                .contentLength(file.length)
 
-        String fileName = "OT_Report_"
-                + selectedMonth
-                + ".xlsx";
+                                .header(HttpHeaders.CACHE_CONTROL, "no-store")
 
-        return ResponseEntity.ok()
+                                .body(file);
+        }
 
-                .header(
+        @GetMapping("/export")
+        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        public ResponseEntity<byte[]> exportReport(
 
-                        HttpHeaders.CONTENT_DISPOSITION,
+                        @RequestParam String reportType,
 
-                        "attachment; filename=\""
-                                + fileName
-                                + "\""
-                )
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 
-                .contentType(
+                        @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month,
 
-                        MediaType.parseMediaType(
-                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        )
-                )
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-                .contentLength(file.length)
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                        @RequestParam(required = false) Long departmentId,
 
-                .body(file);
-    }
+                        @RequestParam(required = false) Long employeeId
+
+        ) throws IOException {
+
+                byte[] file = excelExportService.exportReport(
+                                reportType,
+                                date,
+                                month,
+                                fromDate,
+                                toDate,
+                                departmentId,
+                                employeeId);
+
+                String dateSuffix;
+
+                if (date != null) {
+                        dateSuffix = date.toString();
+                } else if (month != null) {
+                        dateSuffix = month.toString();
+                } else if (fromDate != null && toDate != null) {
+                        dateSuffix = fromDate + "_to_" + toDate;
+                } else {
+                        dateSuffix = "Report";
+                }
+
+                String fileName = "OT_" + reportType
+                                + "_" + dateSuffix
+                                + ".xlsx";
+
+                return ResponseEntity.ok()
+
+                                .header(
+                                                HttpHeaders.CONTENT_DISPOSITION,
+                                                "attachment; filename=\""
+                                                                + fileName + "\"")
+
+                                .contentType(
+                                                MediaType.parseMediaType(
+                                                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+
+                                .contentLength(file.length)
+
+                                .header(
+                                                HttpHeaders.CACHE_CONTROL,
+                                                "no-store")
+
+                                .body(file);
+        }
+
 }
