@@ -1,0 +1,621 @@
+2026-12-14T13:22:49.329+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 3944 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:22:49.332+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:22:49.390+05:30  INFO 3944 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-14T13:22:49.392+05:30  INFO 3944 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-14T13:22:50.844+05:30  INFO 3944 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:22:50.986+05:30  INFO 3944 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 132 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:22:52.213+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:22:52.238+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:22:52.238+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:22:52.301+05:30  INFO 3944 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2908 ms
+2026-12-14T13:22:52.473+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:22:52.652+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T13:22:52.870+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@42d8e3f4
+2026-12-14T13:22:52.871+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T13:22:53.073+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:22:55.150+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Creating database changelog table with name: public.databasechangelog
+2026-12-14T13:22:55.364+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:22:55.432+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.snapshot                       : Creating snapshot
+2026-12-14T13:22:55.560+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.lockservice                    : Successfully acquired change log lock
+2026-12-14T13:22:55.561+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.command                        : Using deploymentId: 7234772616
+2026-12-14T13:22:55.563+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:22:55.598+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/001-create-users.sql::001-create-users::otms
+2026-12-14T13:22:55.630+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.632+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/001-create-users.sql::001-create-users::otms ran successfully in 33ms
+2026-12-14T13:22:55.638+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/002-create-departments.sql::002-create-departments::otms
+2026-12-14T13:22:55.653+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.654+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/002-create-departments.sql::002-create-departments::otms ran successfully in 15ms
+2026-12-14T13:22:55.658+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/003-create-employees.sql::003-create-employees::otms
+2026-12-14T13:22:55.674+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.675+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/003-create-employees.sql::003-create-employees::otms ran successfully in 17ms
+2026-12-14T13:22:55.678+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms
+2026-12-14T13:22:55.693+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.696+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms ran successfully in 16ms
+2026-12-14T13:22:55.699+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms
+2026-12-14T13:22:55.714+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.715+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms ran successfully in 15ms
+2026-12-14T13:22:55.718+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms
+2026-12-14T13:22:55.732+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.733+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms ran successfully in 15ms
+2026-12-14T13:22:55.737+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms
+2026-12-14T13:22:55.761+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.763+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms ran successfully in 26ms
+2026-12-14T13:22:55.765+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms
+2026-12-14T13:22:55.777+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.780+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms ran successfully in 13ms
+2026-12-14T13:22:55.782+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms
+2026-12-14T13:22:55.785+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.786+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms ran successfully in 4ms
+2026-12-14T13:22:55.789+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms
+2026-12-14T13:22:55.795+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.796+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms ran successfully in 6ms
+2026-12-14T13:22:55.799+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms
+2026-12-14T13:22:55.834+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.836+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms ran successfully in 37ms
+2026-12-14T13:22:55.841+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms
+2026-12-14T13:22:55.862+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.863+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms ran successfully in 22ms
+2026-12-14T13:22:55.866+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms
+2026-12-14T13:22:55.871+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.872+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms ran successfully in 5ms
+2026-12-14T13:22:55.876+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Running Changeset: db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms
+2026-12-14T13:22:55.880+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Custom SQL executed
+2026-12-14T13:22:55.881+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : ChangeSet db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms ran successfully in 4ms
+2026-12-14T13:22:55.889+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:22:55.890+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                         14
+2026-12-14T13:22:55.891+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:               0
+2026-12-14T13:22:55.891+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:22:55.891+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:22:55.892+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:22:55.892+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:22:55.896+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.command                        : Update command completed successfully.
+2026-12-14T13:22:55.896+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Liquibase: Update has been successful. Rows affected: 1
+2026-12-14T13:22:55.899+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.lockservice                    : Successfully released change log lock
+2026-12-14T13:22:55.901+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:22:56.036+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:22:56.146+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-14T13:22:56.840+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:22:56.988+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/intranetovertime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: intranetovertime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:22:58.774+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:22:58.827+05:30  INFO 3944 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:22:58.935+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T13:23:00.550+05:30  INFO 3944 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:23:00.550+05:30  WARN 3944 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:23:00.719+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:23:00.898+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:23:00.933+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:23:00.966+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:23:01.026+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:23:01.309+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:23:01.399+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:23:01.407+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 12.603 seconds (process running for 13.174)
+2026-12-14T13:23:55.903+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T13:23:55.903+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T13:23:55.903+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T13:23:55.903+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T13:23:55.911+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T13:23:55.911+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T13:23:55.914+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T13:23:55.914+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 11 ms
+2026-12-14T13:23:55.946+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:23:55.997+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:24:04.338+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:24:04.338+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:25:20.993+05:30  INFO 3944 --- [otms-backend] [File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-14T13:25:21.015+05:30  INFO 3944 --- [otms-backend] [Thread-1] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T13:25:21.036+05:30  INFO 3944 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T13:25:21.048+05:30  INFO 3944 --- [otms-backend] [Thread-1] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:25:21.055+05:30  INFO 3944 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-14T13:25:21.074+05:30  INFO 3944 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-14T13:25:21.267+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 3944 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:25:21.268+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:25:21.786+05:30  INFO 3944 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:25:21.848+05:30  INFO 3944 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 59 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:25:22.163+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:25:22.166+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:25:22.166+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:25:22.205+05:30  INFO 3944 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 933 ms
+2026-12-14T13:25:22.323+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:25:22.368+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-14T13:25:22.544+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@5d31f90f
+2026-12-14T13:25:22.546+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-14T13:25:22.587+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:25:22.701+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:25:22.782+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T13:25:22.784+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:25:22.795+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:25:22.796+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T13:25:22.796+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T13:25:22.796+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:25:22.797+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:25:22.798+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:25:22.798+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:25:22.798+05:30  INFO 3944 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:25:22.840+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:25:22.879+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:25:22.890+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/intranetovertime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: intranetovertime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:25:23.098+05:30  INFO 3944 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:25:23.115+05:30  INFO 3944 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:25:23.858+05:30  INFO 3944 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:25:23.859+05:30  WARN 3944 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:25:24.011+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:25:24.155+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:25:24.184+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:25:24.203+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:25:24.232+05:30 DEBUG 3944 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:25:24.469+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:25:24.552+05:30  INFO 3944 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:25:24.560+05:30  INFO 3944 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 3.362 seconds (process running for 156.326)
+2026-12-14T13:25:24.565+05:30  INFO 3944 --- [otms-backend] [restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-12-14T13:25:42.854+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T13:25:42.856+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T13:25:42.856+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T13:25:42.856+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T13:25:42.856+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T13:25:42.856+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T13:25:42.856+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T13:25:42.861+05:30  INFO 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-12-14T13:25:42.861+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:25:42.862+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:26:02.279+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:26:02.280+05:30 DEBUG 3944 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:26:17.158+05:30  INFO 3944 --- [otms-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T13:26:17.184+05:30  INFO 3944 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T13:26:17.194+05:30  INFO 3944 --- [otms-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:26:17.196+05:30  INFO 3944 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-14T13:26:17.203+05:30  INFO 3944 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-14T13:26:30.789+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 7292 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:26:30.792+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:26:30.839+05:30  INFO 7292 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-14T13:26:30.839+05:30  INFO 7292 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-14T13:26:31.751+05:30  INFO 7292 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:26:31.854+05:30  INFO 7292 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 93 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:26:32.769+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:26:32.795+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:26:32.796+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:26:32.869+05:30  INFO 7292 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2029 ms
+2026-12-14T13:26:33.044+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:26:33.174+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T13:26:33.383+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@37604779
+2026-12-14T13:26:33.385+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T13:26:33.563+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:26:35.562+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:26:35.662+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T13:26:35.664+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:26:35.674+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:26:35.675+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T13:26:35.675+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T13:26:35.675+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:26:35.675+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:26:35.675+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:26:35.677+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:26:35.678+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:26:35.780+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:26:35.852+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-14T13:26:36.320+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:26:36.424+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/intranetovertime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: intranetovertime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:26:37.661+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:26:37.715+05:30  INFO 7292 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:26:37.815+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T13:26:39.539+05:30  INFO 7292 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:26:39.540+05:30  WARN 7292 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:26:39.781+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:26:40.007+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:26:40.057+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:26:40.095+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:26:40.159+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:26:40.461+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:26:40.556+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:26:40.565+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 10.272 seconds (process running for 10.799)
+2026-12-14T13:27:02.024+05:30  INFO 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T13:27:02.026+05:30  INFO 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T13:27:02.026+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T13:27:02.026+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T13:27:02.029+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T13:27:02.029+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T13:27:02.029+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T13:27:02.034+05:30  INFO 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+2026-12-14T13:27:02.067+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:27:02.125+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:27:15.027+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:27:15.027+05:30 DEBUG 7292 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.cors.DefaultCorsProcessor        : Reject: 'http://192.168.4.211:5173' origin is not allowed
+2026-12-14T13:30:03.125+05:30  INFO 7292 --- [otms-backend] [File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-14T13:30:03.135+05:30  INFO 7292 --- [otms-backend] [Thread-1] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T13:30:03.150+05:30  INFO 7292 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T13:30:03.165+05:30  INFO 7292 --- [otms-backend] [Thread-1] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:30:03.175+05:30  INFO 7292 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-14T13:30:03.184+05:30  INFO 7292 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-14T13:30:03.435+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 7292 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:30:03.436+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:30:04.260+05:30  INFO 7292 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:30:04.377+05:30  INFO 7292 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 112 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:30:04.930+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:30:04.932+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:30:04.932+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:30:05.015+05:30  INFO 7292 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1569 ms
+2026-12-14T13:30:05.207+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:30:05.299+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-14T13:30:05.398+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@1a61dc08
+2026-12-14T13:30:05.398+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-14T13:30:05.438+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:30:05.517+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:30:05.624+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T13:30:05.629+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:30:05.635+05:30  INFO 7292 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:30:05.726+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:30:05.803+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:30:05.828+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/intranetovertime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: intranetovertime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:30:06.235+05:30  INFO 7292 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:30:06.272+05:30  INFO 7292 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:30:07.588+05:30  INFO 7292 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:30:07.590+05:30  WARN 7292 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:30:07.873+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:30:08.108+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:30:08.177+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:30:08.202+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:30:08.245+05:30 DEBUG 7292 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:30:08.544+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:30:08.628+05:30  INFO 7292 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:30:08.640+05:30  INFO 7292 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 5.29 seconds (process running for 218.873)
+2026-12-14T13:30:08.643+05:30  INFO 7292 --- [otms-backend] [restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-12-14T13:30:13.543+05:30  INFO 7292 --- [otms-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T13:30:13.553+05:30  INFO 7292 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T13:30:13.562+05:30  INFO 7292 --- [otms-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:30:13.564+05:30  INFO 7292 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-14T13:30:13.567+05:30  INFO 7292 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-14T13:30:27.076+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 21392 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:30:27.079+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:30:27.130+05:30  INFO 21392 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-14T13:30:27.130+05:30  INFO 21392 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-14T13:30:28.030+05:30  INFO 21392 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:30:28.121+05:30  INFO 21392 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 82 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:30:29.081+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:30:29.103+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:30:29.104+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:30:29.161+05:30  INFO 21392 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2030 ms
+2026-12-14T13:30:29.339+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:30:29.462+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T13:30:29.676+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@681558aa
+2026-12-14T13:30:29.679+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T13:30:29.871+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:30:32.234+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:30:32.343+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T13:30:32.346+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:30:32.361+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:30:32.362+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T13:30:32.362+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T13:30:32.362+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:30:32.362+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:30:32.364+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:30:32.365+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:30:32.366+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:30:32.475+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:30:32.537+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-14T13:30:32.961+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:30:33.063+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/intranetovertime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: intranetovertime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:30:34.354+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:30:34.400+05:30  INFO 21392 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:30:34.501+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T13:30:36.107+05:30  INFO 21392 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:30:36.108+05:30  WARN 21392 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:30:36.310+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:30:36.511+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:30:36.547+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:30:36.579+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:30:36.643+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:30:36.944+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:30:37.053+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:30:37.067+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 10.5 seconds (process running for 11.098)
+2026-12-14T13:31:15.924+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T13:31:15.924+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T13:31:15.924+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T13:31:15.924+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T13:31:15.932+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T13:31:15.932+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T13:31:15.932+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T13:31:15.932+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+2026-12-14T13:31:15.956+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:31:16.034+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.w.a.AnonymousAuthenticationFilter  : Set SecurityContextHolder to anonymous SecurityContext
+2026-12-14T13:31:16.043+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Secured POST /api/v1/auth/login
+2026-12-14T13:31:16.051+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/api/v1/auth/login", parameters={}
+2026-12-14T13:31:16.059+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#login(LoginRequest)
+2026-12-14T13:31:16.273+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[username=admin, password=Admin@12345]]
+2026-12-14T13:31:18.214+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.a.dao.DaoAuthenticationProvider    : Failed to find user 'admin'
+2026-12-14T13:31:18.215+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.authentication.ProviderManager     : Authentication failed with provider DaoAuthenticationProvider since Bad credentials
+2026-12-14T13:31:18.215+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] .m.m.a.ExceptionHandlerExceptionResolver : Using @ExceptionHandler com.otms.common.exception.GlobalExceptionHandler#handleAuthentication(AuthenticationException, HttpServletRequest)
+2026-12-14T13:31:18.233+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:31:18.254+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [ErrorResponse[success=false, status=401, errorCode=AUTHENTICATION_FAILED, message=Invalid username o (truncated)...]
+2026-12-14T13:31:18.335+05:30  WARN 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] .m.m.a.ExceptionHandlerExceptionResolver : Resolved [org.springframework.security.authentication.BadCredentialsException: Bad credentials]
+2026-12-14T13:31:18.336+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 401 UNAUTHORIZED
+2026-12-14T13:31:52.802+05:30  INFO 21392 --- [otms-backend] [File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-14T13:31:52.811+05:30  INFO 21392 --- [otms-backend] [Thread-1] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T13:31:52.823+05:30  INFO 21392 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T13:31:52.831+05:30  INFO 21392 --- [otms-backend] [Thread-1] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:31:52.847+05:30  INFO 21392 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-14T13:31:52.857+05:30  INFO 21392 --- [otms-backend] [Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-14T13:31:53.041+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 21392 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T13:31:53.041+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T13:31:53.949+05:30  INFO 21392 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T13:31:54.100+05:30  INFO 21392 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 144 ms. Found 7 JPA repository interfaces.
+2026-12-14T13:31:54.520+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T13:31:54.523+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T13:31:54.525+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T13:31:54.633+05:30  INFO 21392 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1590 ms
+2026-12-14T13:31:54.771+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T13:31:54.873+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-14T13:31:54.991+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@5d410c3c
+2026-12-14T13:31:54.991+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-14T13:31:55.033+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T13:31:55.137+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:31:55.261+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T13:31:55.263+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T13:31:55.269+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T13:31:55.274+05:30  INFO 21392 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T13:31:55.338+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T13:31:55.440+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T13:31:55.462+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/overtime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: overtime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T13:31:55.929+05:30  INFO 21392 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T13:31:55.973+05:30  INFO 21392 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T13:31:56.906+05:30  INFO 21392 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T13:31:56.907+05:30  WARN 21392 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T13:31:57.040+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T13:31:57.175+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T13:31:57.206+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T13:31:57.218+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T13:31:57.238+05:30 DEBUG 21392 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T13:31:57.369+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T13:31:57.413+05:30  INFO 21392 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T13:31:57.416+05:30  INFO 21392 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 4.438 seconds (process running for 91.448)
+2026-12-14T13:31:57.419+05:30  INFO 21392 --- [otms-backend] [restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-12-14T13:32:03.232+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T13:32:03.232+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T13:32:03.232+05:30  INFO 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-14T13:32:03.232+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:32:03.238+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.w.a.AnonymousAuthenticationFilter  : Set SecurityContextHolder to anonymous SecurityContext
+2026-12-14T13:32:03.238+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Secured POST /api/v1/auth/login
+2026-12-14T13:32:03.240+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/api/v1/auth/login", parameters={}
+2026-12-14T13:32:03.240+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#login(LoginRequest)
+2026-12-14T13:32:03.243+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[username=admin, password=Admin@12345]]
+2026-12-14T13:32:04.259+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.a.dao.DaoAuthenticationProvider    : Authenticated user
+2026-12-14T13:32:04.496+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:32:04.512+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Login successful, data=LoginResponse[accessToken=eyJhbGciOiJIUzI1N (truncated)...]
+2026-12-14T13:32:04.546+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T13:41:23.479+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:41:23.483+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.s.w.a.AnonymousAuthenticationFilter  : Set SecurityContextHolder to anonymous SecurityContext
+2026-12-14T13:41:23.484+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Secured POST /api/v1/auth/login
+2026-12-14T13:41:23.485+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.servlet.DispatcherServlet        : POST "/api/v1/auth/login", parameters={}
+2026-12-14T13:41:23.486+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#login(LoginRequest)
+2026-12-14T13:41:23.489+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[username=admin, password=Admin@12345]]
+2026-12-14T13:41:23.693+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.s.a.dao.DaoAuthenticationProvider    : Authenticated user
+2026-12-14T13:41:23.696+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:41:23.697+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Login successful, data=LoginResponse[accessToken=eyJhbGciOiJIUzI1N (truncated)...]
+2026-12-14T13:41:23.699+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T13:42:52.136+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/dashboard
+2026-12-14T13:42:52.349+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/dashboard
+2026-12-14T13:42:52.350+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/dashboard", parameters={}
+2026-12-14T13:42:52.352+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.dashboard.controller.DashboardController#getDashboard(LocalDate, LocalDate, Long, Long)
+2026-12-14T13:42:52.356+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] horizationManagerBeforeMethodInterceptor : Authorizing method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.dashboard.controller.DashboardController.getDashboard(java.time.LocalDate,java.time.LocalDate,java.lang.Long,java.lang.Long); target is of class [com.otms.dashboard.controller.DashboardController]
+2026-12-14T13:42:52.419+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] horizationManagerBeforeMethodInterceptor : Authorized method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.dashboard.controller.DashboardController.getDashboard(java.time.LocalDate,java.time.LocalDate,java.lang.Long,java.lang.Long); target is of class [com.otms.dashboard.controller.DashboardController]
+2026-12-14T13:42:52.494+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:42:52.509+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Dashboard retrieved successfully, data=DashboardResponse[totalRequ (truncated)...]
+2026-12-14T13:42:52.514+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T13:43:12.301+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/users?page=0&size=20&sort=id,desc
+2026-12-14T13:43:12.311+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/users?page=0&size=20&sort=id,desc
+2026-12-14T13:43:12.313+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/users?page=0&size=20&sort=id,desc", parameters={masked}
+2026-12-14T13:43:12.314+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.user.controller.UserController#getAllUsers(String, RoleType, Boolean, Pageable)
+2026-12-14T13:43:12.332+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] horizationManagerBeforeMethodInterceptor : Authorizing method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.user.controller.UserController.getAllUsers(java.lang.String,com.otms.common.enums.RoleType,java.lang.Boolean,org.springframework.data.domain.Pageable); target is of class [com.otms.user.controller.UserController]
+2026-12-14T13:43:12.335+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] horizationManagerBeforeMethodInterceptor : Authorized method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.user.controller.UserController.getAllUsers(java.lang.String,com.otms.common.enums.RoleType,java.lang.Boolean,org.springframework.data.domain.Pageable); target is of class [com.otms.user.controller.UserController]
+2026-12-14T13:43:12.397+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:43:12.399+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Users retrieved successfully, data=Page 1 of 1 containing com.otms (truncated)...]
+2026-12-14T13:43:12.410+05:30  WARN 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] ration$PageModule$WarningLoggingModifier : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+2026-12-14T13:43:12.426+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T13:57:01.512+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T13:57:01.514+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.s.w.a.AnonymousAuthenticationFilter  : Set SecurityContextHolder to anonymous SecurityContext
+2026-12-14T13:57:01.515+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.security.web.FilterChainProxy        : Secured POST /api/v1/auth/login
+2026-12-14T13:57:01.515+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.web.servlet.DispatcherServlet        : POST "/api/v1/auth/login", parameters={}
+2026-12-14T13:57:01.516+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#login(LoginRequest)
+2026-12-14T13:57:01.518+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[username=admin, password=Admin@12345]]
+2026-12-14T13:57:01.686+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.s.a.dao.DaoAuthenticationProvider    : Authenticated user
+2026-12-14T13:57:01.697+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T13:57:01.697+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Login successful, data=LoginResponse[accessToken=eyJhbGciOiJIUzI1N (truncated)...]
+2026-12-14T13:57:01.697+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T14:00:21.421+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/auth/me
+2026-12-14T14:00:21.430+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/auth/me
+2026-12-14T14:00:21.430+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/auth/me", parameters={}
+2026-12-14T14:00:21.435+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#getCurrentUser(OtmsPrincipal)
+2026-12-14T14:00:21.447+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T14:00:21.447+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=User profile retrieved successfully, data=UserResponse[id=1, usern (truncated)...]
+2026-12-14T14:00:21.449+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-8] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T14:00:21.462+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/auth/me
+2026-12-14T14:00:21.477+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/auth/me
+2026-12-14T14:00:21.481+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/auth/me", parameters={}
+2026-12-14T14:00:21.482+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#getCurrentUser(OtmsPrincipal)
+2026-12-14T14:00:21.502+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T14:00:21.508+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=User profile retrieved successfully, data=UserResponse[id=1, usern (truncated)...]
+2026-12-14T14:00:21.510+05:30 DEBUG 21392 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-9] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T14:59:24.680+05:30  INFO 21392 --- [otms-backend] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-14T14:59:24.690+05:30  INFO 21392 --- [otms-backend] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-14T14:59:24.697+05:30  INFO 21392 --- [otms-backend] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T14:59:24.701+05:30  INFO 21392 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-14T14:59:24.721+05:30  INFO 21392 --- [otms-backend] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-14T14:59:37.880+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Starting OtmsBackendApplication using Java 21.0.12.1 with PID 20860 (D:\DOWNLOADS\OT\overtime-management-system-\otms-backend\target\classes started by cool in D:\DOWNLOADS\OT\overtime-management-system-\otms-backend)
+2026-12-14T14:59:37.883+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : The following 1 profile is active: "intranet"
+2026-12-14T14:59:37.928+05:30  INFO 20860 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-14T14:59:37.928+05:30  INFO 20860 --- [otms-backend] [restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-14T14:59:38.790+05:30  INFO 20860 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T14:59:38.872+05:30  INFO 20860 --- [otms-backend] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 74 ms. Found 7 JPA repository interfaces.
+2026-12-14T14:59:39.610+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-12-14T14:59:39.628+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-14T14:59:39.628+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-14T14:59:39.677+05:30  INFO 20860 --- [otms-backend] [restartedMain] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1748 ms
+2026-12-14T14:59:39.806+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] o.s.w.f.ServerHttpObservationFilter      : Filter 'webMvcObservationFilter' configured for use
+2026-12-14T14:59:39.914+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T14:59:40.067+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4a995efe
+2026-12-14T14:59:40.069+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T14:59:40.251+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.database                       : Set default schema name to public
+2026-12-14T14:59:41.628+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T14:59:41.710+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.ui                             : Database is up to date, no changesets to execute
+2026-12-14T14:59:41.711+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-14T14:59:41.722+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : UPDATE SUMMARY
+2026-12-14T14:59:41.722+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : Run:                          0
+2026-12-14T14:59:41.723+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : Previously run:              14
+2026-12-14T14:59:41.723+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : Filtered out:                 0
+2026-12-14T14:59:41.723+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : -------------------------------
+2026-12-14T14:59:41.723+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : Total change sets:           14
+2026-12-14T14:59:41.724+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.util                           : Update summary generated
+2026-12-14T14:59:41.725+05:30  INFO 20860 --- [otms-backend] [restartedMain] liquibase.command                        : Command execution complete
+2026-12-14T14:59:41.830+05:30  INFO 20860 --- [otms-backend] [restartedMain] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T14:59:41.911+05:30  INFO 20860 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-14T14:59:42.365+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T14:59:42.545+05:30  INFO 20860 --- [otms-backend] [restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/overtime]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 19.0
+	Default catalog/schema: overtime/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T14:59:43.848+05:30  INFO 20860 --- [otms-backend] [restartedMain] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T14:59:43.896+05:30  INFO 20860 --- [otms-backend] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T14:59:43.978+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T14:59:45.459+05:30  INFO 20860 --- [otms-backend] [restartedMain] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2026-12-14T14:59:45.460+05:30  WARN 20860 --- [otms-backend] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-14T14:59:45.636+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with filters: DisableEncodeUrlFilter, WebAsyncManagerIntegrationFilter, SecurityContextHolderFilter, HeaderWriterFilter, CorsFilter, JwtAuthenticationFilter, RequestCacheAwareFilter, SecurityContextHolderAwareRequestFilter, AnonymousAuthenticationFilter, SessionManagementFilter, ExceptionTranslationFilter, AuthorizationFilter
+2026-12-14T14:59:45.817+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 58 mappings in 'requestMappingHandlerMapping'
+2026-12-14T14:59:45.856+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2026-12-14T14:59:45.891+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 2 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-12-14T14:59:45.956+05:30 DEBUG 20860 --- [otms-backend] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-12-14T14:59:46.219+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-14T14:59:46.304+05:30  INFO 20860 --- [otms-backend] [restartedMain] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-12-14T14:59:46.312+05:30  INFO 20860 --- [otms-backend] [restartedMain] com.otms.OtmsBackendApplication          : Started OtmsBackendApplication in 8.935 seconds (process running for 9.448)
+2026-12-14T14:59:56.170+05:30  INFO 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-14T14:59:56.170+05:30  INFO 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-14T14:59:56.170+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-12-14T14:59:56.170+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-12-14T14:59:56.170+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected DefaultRequestToViewNameTranslator
+2026-12-14T14:59:56.170+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected SessionFlashMapManager
+2026-12-14T14:59:56.170+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-12-14T14:59:56.170+05:30  INFO 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-14T14:59:56.185+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Securing POST /api/v1/auth/login
+2026-12-14T14:59:56.203+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.w.a.AnonymousAuthenticationFilter  : Set SecurityContextHolder to anonymous SecurityContext
+2026-12-14T14:59:56.203+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.security.web.FilterChainProxy        : Secured POST /api/v1/auth/login
+2026-12-14T14:59:56.219+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/api/v1/auth/login", parameters={}
+2026-12-14T14:59:56.220+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#login(LoginRequest)
+2026-12-14T14:59:56.287+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[username=admin, password=Admin@12345]]
+2026-12-14T14:59:56.820+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.s.a.dao.DaoAuthenticationProvider    : Authenticated user
+2026-12-14T14:59:56.920+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T14:59:56.920+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Login successful, data=LoginResponse[accessToken=eyJhbGciOiJIUzI1N (truncated)...]
+2026-12-14T14:59:56.953+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T15:05:02.525+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/auth/me
+2026-12-14T15:05:02.621+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/auth/me
+2026-12-14T15:05:02.621+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/auth/me", parameters={}
+2026-12-14T15:05:02.621+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#getCurrentUser(OtmsPrincipal)
+2026-12-14T15:05:02.638+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T15:05:02.638+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=User profile retrieved successfully, data=UserResponse[id=1, usern (truncated)...]
+2026-12-14T15:05:02.638+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T15:05:02.638+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/auth/me
+2026-12-14T15:05:02.650+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/auth/me
+2026-12-14T15:05:02.651+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/auth/me", parameters={}
+2026-12-14T15:05:02.651+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.auth.controller.AuthController#getCurrentUser(OtmsPrincipal)
+2026-12-14T15:05:02.655+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T15:05:02.655+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=User profile retrieved successfully, data=UserResponse[id=1, usern (truncated)...]
+2026-12-14T15:05:02.656+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-12-14T15:12:00.226+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.security.web.FilterChainProxy        : Securing GET /api/v1/dashboard
+2026-12-14T15:12:00.226+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.security.web.FilterChainProxy        : Secured GET /api/v1/dashboard
+2026-12-14T15:12:00.226+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/v1/dashboard", parameters={}
+2026-12-14T15:12:00.226+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.otms.dashboard.controller.DashboardController#getDashboard(LocalDate, LocalDate, Long, Long)
+2026-12-14T15:12:00.238+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] horizationManagerBeforeMethodInterceptor : Authorizing method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.dashboard.controller.DashboardController.getDashboard(java.time.LocalDate,java.time.LocalDate,java.lang.Long,java.lang.Long); target is of class [com.otms.dashboard.controller.DashboardController]
+2026-12-14T15:12:00.263+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] horizationManagerBeforeMethodInterceptor : Authorized method invocation ReflectiveMethodInvocation: public com.otms.common.dto.ApiResponse com.otms.dashboard.controller.DashboardController.getDashboard(java.time.LocalDate,java.time.LocalDate,java.lang.Long,java.lang.Long); target is of class [com.otms.dashboard.controller.DashboardController]
+2026-12-14T15:12:00.286+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, text/plain, */*] and supported [application/json, application/*+json]
+2026-12-14T15:12:00.301+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] m.m.a.RequestResponseBodyMethodProcessor : Writing [ApiResponse[success=true, message=Dashboard retrieved successfully, data=DashboardResponse[totalRequ (truncated)...]
+2026-12-14T15:12:00.301+05:30 DEBUG 20860 --- [otms-backend] [http-nio-0.0.0.0-8081-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
