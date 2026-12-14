@@ -46,5 +46,5 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: WARN
 
-  file:
-    name: logs/otms-intranet.log
+  # file:
+  #   name: logs/otms-intranet.log
