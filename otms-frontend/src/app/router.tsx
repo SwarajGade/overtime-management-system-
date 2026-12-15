@@ -34,7 +34,8 @@ const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEdito
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
-const OutpassDashboardPage = lazy( () => import( "../features/outpass/pages/OutpassDashboardPage"));
+const OutpassDashboardPage = lazy(() => import("../features/outpass/pages/OutpassDashboardPage"));
+const OutpassTypesPage = lazy(() => import("../features/outpass/pages/OutPassTypesPage"));
 
 function NotFoundPage() {
   return (
@@ -148,7 +149,14 @@ export const router = createBrowserRouter([
 
           {
             element: <RoleRoute allowedRoles={["ADMIN", "MANAGEMENT"]} />,
-            children: [{ path: "employees", element: <EmployeesPage /> }],
+            children: [{
+              path: "employees", element: <EmployeesPage />,
+
+            }, {
+              path: "outpass/types", element: <OutpassTypesPage />,
+
+            },
+            ],
           },
 
           // SUPERVISOR ROUTES

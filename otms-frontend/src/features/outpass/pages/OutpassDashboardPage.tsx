@@ -1,4 +1,3 @@
-
 import {
   Alert,
   Box,
@@ -6,26 +5,13 @@ import {
   Typography,
 } from "@mui/material";
 
-import AssignmentOutlinedIcon from
-  "@mui/icons-material/AssignmentOutlined";
-
-import PendingActionsOutlinedIcon from
-  "@mui/icons-material/PendingActionsOutlined";
-
-import VerifiedOutlinedIcon from
-  "@mui/icons-material/VerifiedOutlined";
-
-import ExitToAppOutlinedIcon from
-  "@mui/icons-material/ExitToAppOutlined";
-
-import CheckCircleOutlineIcon from
-  "@mui/icons-material/CheckCircleOutlined";
-
-import WarningAmberOutlinedIcon from
-  "@mui/icons-material/WarningAmberOutlined";
-
-import OutpassSummaryCard from
-  "../components/OutpassSummaryCard";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import PendingActionsOutlinedIcon from"@mui/icons-material/PendingActionsOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import ExitToAppOutlinedIcon from "@mui/icons-material/ExitToAppOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import OutpassSummaryCard from "../components/OutpassSummaryCard";
 
 export default function OutpassDashboardPage() {
 

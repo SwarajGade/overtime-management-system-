@@ -30,7 +30,7 @@ public class OutpassTypeController {
     private final OutpassTypeService outpassTypeService;
 
     @PostMapping
-    // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<OutpassTypeResponse>> createOutpassType(
 
             @Valid @RequestBody CreateOutpassTypeRequest request) {
@@ -46,7 +46,7 @@ public class OutpassTypeController {
     }
 
     @GetMapping
-    // @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
     public ApiResponse<Page<OutpassTypeResponse>> getAllOutpassTypes(
 
             @RequestParam(required = false) Boolean active,
@@ -63,15 +63,15 @@ public class OutpassTypeController {
     }
 
     @GetMapping("/active")
-    // @PreAuthorize("""
-    //         hasAnyRole(
-    //             'ADMIN',
-    //             'SUPERVISOR',
-    //             'PRODUCTION_MANAGER',
-    //             'GENERAL_MANAGER',
-    //             'MANAGEMENT'
-    //         )
-    //         """)
+    @PreAuthorize("""
+            hasAnyRole(
+                'ADMIN',
+                'SUPERVISOR',
+                'PRODUCTION_MANAGER',
+                'GENERAL_MANAGER',
+                'MANAGEMENT'
+            )
+            """)
     public ApiResponse<List<OutpassTypeResponse>> getActiveOutpassTypes() {
 
         return ApiResponse.success(
@@ -82,7 +82,7 @@ public class OutpassTypeController {
     }
 
     @GetMapping("/{id}")
-    // @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
     public ApiResponse<OutpassTypeResponse> getOutpassTypeById(@PathVariable Long id) {
 
         return ApiResponse.success(
@@ -110,7 +110,7 @@ public class OutpassTypeController {
     }
 
     @PatchMapping("/{id}/status")
-    // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<OutpassTypeResponse> updateOutpassTypeStatus(
 
             @PathVariable Long id,

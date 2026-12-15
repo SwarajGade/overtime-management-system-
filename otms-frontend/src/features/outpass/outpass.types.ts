@@ -1,0 +1,78 @@
+export type MovementType = "INTERNAL" | "EXTERNAL";
+
+export type OutpassStatus =
+  | "CREATED"
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "REJECTED"
+  | "VERIFIED"
+  | "EXITED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "EXPIRED";
+
+export type PassTypeStatusFilter =
+  | "ALL"
+  | "ACTIVE"
+  | "INACTIVE";
+
+export interface OutpassType {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  colorCode: string;
+  movementType: MovementType;
+
+  defaultDurationMinutes: number | null;
+  maxDurationMinutes: number | null;
+
+  approvalRequired: boolean;
+  verificationRequired: boolean;
+  returnRequired: boolean;
+  reasonRequired: boolean;
+
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+}
+
+export interface CreateOutpassTypeRequest {
+  code: string;
+  name: string;
+  description: string | null;
+  colorCode: string;
+  movementType: MovementType;
+
+  defaultDurationMinutes: number | null;
+  maxDurationMinutes: number | null;
+
+  approvalRequired: boolean;
+  verificationRequired: boolean;
+  returnRequired: boolean;
+  reasonRequired: boolean;
+}
+
+export type UpdateOutpassTypeRequest =
+  Omit<CreateOutpassTypeRequest, "code">;
+
+export interface UpdateOutpassTypeStatusRequest {
+  active: boolean;
+}
+
+export interface OutpassTypeFormValues {
+  code: string;
+  name: string;
+  description: string;
+  colorCode: string;
+  movementType: MovementType;
+
+  defaultDurationMinutes: string;
+  maxDurationMinutes: string;
+
+  approvalRequired: boolean;
+  verificationRequired: boolean;
+  returnRequired: boolean;
+  reasonRequired: boolean;
+}
