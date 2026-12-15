@@ -1,10 +1,6 @@
-
 import { Suspense, useState } from "react";
-
 import { Box } from "@mui/material";
-
 import { Outlet, useLocation } from "react-router-dom";
-
 import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -13,23 +9,15 @@ const LAUNCHER_ROUTES = ["/", "/osticket"];
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
-
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const normalizedPath =
-    pathname.replace(/\/+$/, "") || "/";
-
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const isApplicationsPage = normalizedPath === "/";
-
   const isOsTicket = normalizedPath === "/osticket";
-
-  const isLauncher =
-    LAUNCHER_ROUTES.includes(normalizedPath);
-
+  const isLauncher = LAUNCHER_ROUTES.includes(normalizedPath);
   const isOutpass =
     normalizedPath === "/outpass" ||
     normalizedPath.startsWith("/outpass/");
-
+    
   const pageTitle = isApplicationsPage
     ? "SANGHI"
     : isOsTicket
@@ -78,19 +66,20 @@ export default function DashboardLayout() {
         <Box
           component="main"
           sx={{
-            flexGrow: 1,
+            flexGrow: 1, minWidth: 0,
             boxSizing: "border-box",
-
+            backgroundColor: "#F1F5F9",
             p: {
               xs: 2,
               md: 3,
             },
-
-            ...(isLauncher && {
-              maxWidth: 1400,
-              mx: "auto",
-              width: "100%",
-            }),
+            ...(isLauncher
+              ? {
+                maxWidth: 1400,
+                mx: "auto",
+                width: "100%",
+              }
+              : {}),
           }}
         >
           <Suspense fallback={<LoadingSpinner />}>
@@ -98,6 +87,6 @@ export default function DashboardLayout() {
           </Suspense>
         </Box>
       </Box>
-    </Box>
+    </Box >
   );
 }

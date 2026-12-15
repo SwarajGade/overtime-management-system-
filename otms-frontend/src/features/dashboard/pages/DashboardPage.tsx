@@ -1,59 +1,206 @@
+
 import { useState } from "react";
-import { Alert, Box, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
+
+import {
+  Alert,
+  Box,
+  Stack,
+  Typography,
+  LinearProgress,
+} from "@mui/material";
+
 import { useQuery } from "@tanstack/react-query";
-import PageHeader from "../../../components/common/PageHeader";
+
 import { readApi } from "../../overtime/overtimeApi";
 import { getErrorMessage } from "../../../utils/errorUtils";
 import { getTodayDate } from "../../../utils/dateUtils";
 
+import DashboardFilters from "../components/DashboardFilters";
+import StatCard from "../components/StatCard";
+import ApprovalPipeline from "../components/ApprovalPipeline";
+import WorkforceSummary from "../../dashboard/components/WorkForceSummary";
+import RejectionSummary from "../components/RejectionSummary";
 
-const metrics = [
-  ["totalRequests", "Total requests"], ["draftRequests", "Drafts"],
-  ["pendingProductionRequests", "Pending production approval"],
-  ["pendingGeneralManagerRequests", "Pending general manager approval"],
-  ["pendingManagementRequests", "Pending final approval"],
-  ["approvedRequests", "Approved requests"],
-  ["productionRejectedRequests", "Rejected by production"],
-  ["generalManagerRejectedRequests", "Rejected by general manager"],
-  ["managementRejectedRequests", "Rejected by management"],
-  ["approvedEmployeeCount", "Employees with approved OT"],
-  ["approvedOvertimeMinutes", "Approved OT hours"],
-  ["pendingOvertimeMinutes", "Pending OT hours"],
-] as const;
+import { primaryMetrics } from "../config/dashboard.config";
+
+import type {
+  DashboardSummary,
+} from "../types/dashboard.types";
 
 export default function DashboardPage() {
-  const [fromDate, setFromDate] = useState(getTodayDate());
-  const [toDate, setToDate] = useState(getTodayDate());
-  const invalidRange = !!fromDate && !!toDate && fromDate > toDate;
+
+  const [fromDate, setFromDate] =
+    useState(getTodayDate());
+
+  const [toDate, setToDate] =
+    useState(getTodayDate());
+
+  const invalidRange =
+    Boolean(fromDate && toDate) &&
+    fromDate > toDate;
+
   const dashboard = useQuery({
-    queryKey: ["dashboard", fromDate, toDate],
+    queryKey: [
+      "dashboard",
+      fromDate,
+      toDate,
+    ],
+
     enabled: !invalidRange,
-    queryFn: ({ signal }) => readApi<Record<(typeof metrics)[number][0], number>>("/dashboard", signal, {
-      fromDate: fromDate || undefined, toDate: toDate || undefined,
-    }),
+
+    queryFn: ({ signal }) =>
+      readApi<DashboardSummary>(
+        "/dashboard",
+        signal,
+        {
+          fromDate: fromDate || undefined,
+          toDate: toDate || undefined,
+        }
+      ),
   });
+
+  const data = invalidRange
+    ? undefined
+    : dashboard.data;
+
   return (
-    <>
-      <PageHeader title="Dashboard" />
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 2 }}>
-        <TextField type="date" label="From" value={fromDate} onChange={(event) => setFromDate(event.target.value)}
-          slotProps={{ inputLabel: { shrink: true } }} />
-        <TextField type="date" label="To" value={toDate} onChange={(event) => setToDate(event.target.value)}
-          slotProps={{ inputLabel: { shrink: true } }} />
-      </Stack>
-      {invalidRange && <Alert severity="error">The end date must follow the start date.</Alert>}
-      {dashboard.isError && <Alert severity="error">{getErrorMessage(dashboard.error)}</Alert>}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }, gap: 2 }}>
-        {metrics.map(([key, label]) => {
-          const value = dashboard.data?.[key];
-          return <Card key={key}><CardContent>
-            <Typography color="text.secondary">{label}</Typography>
-            <Typography variant="h4" sx={{ mt: 1 }}>
-              {value === undefined ? "—" : key.endsWith("Minutes") ? (value / 60).toFixed(2) : value}
-            </Typography>
-          </CardContent></Card>;
+    <Stack spacing={3}>
+
+      {/* Dashboard Heading */}
+      <Box>
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 700,
+            color: "#0F172A",
+            fontSize: {
+              xs: "1.5rem",
+              md: "1.85rem",
+            },
+          }}
+        >
+          Overtime Overview
+        </Typography>
+
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ mt: 0.5 }}
+        >
+          Monitor overtime requests,
+          approvals and workforce hours.
+        </Typography>
+      </Box>
+
+      {/* Date Filters */}
+      <DashboardFilters
+        fromDate={fromDate}
+        toDate={toDate}
+        onFromDateChange={setFromDate}
+        onToDateChange={setToDate}
+        onRefresh={() => {
+          if (!invalidRange) {
+            void dashboard.refetch();
+          }
+        }}
+        refreshing={dashboard.isFetching}
+        invalidRange={invalidRange}
+      />
+
+      {/* Validation Error */}
+      {invalidRange && (
+        <Alert severity="error">
+          The end date must be on or after
+          the start date.
+        </Alert>
+      )}
+
+      {/* API Error */}
+      {!invalidRange && dashboard.isError && (
+        <Alert severity="error">
+          {getErrorMessage(dashboard.error)}
+        </Alert>
+      )}
+
+      {/* Loading Indicator */}
+      {dashboard.isFetching && !invalidRange && (
+        <LinearProgress
+          sx={{ borderRadius: 2 }}
+        />
+      )}
+
+      {/* Primary KPI Cards */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: 2,
+        }}
+      >
+        {primaryMetrics.map((metric) => {
+
+          const rawValue = data?.[metric.key];
+
+          const value =
+            rawValue === undefined
+              ? undefined
+              : metric.key.endsWith("Minutes")
+                ? (rawValue / 60).toFixed(2)
+                : rawValue;
+
+          return (
+            <StatCard
+              key={metric.key}
+              label={metric.label}
+              value={value}
+              icon={metric.icon}
+              color={metric.color}
+              backgroundColor={
+                metric.backgroundColor
+              }
+              unit={metric.unit}
+              loading={
+                dashboard.isLoading &&
+                !invalidRange
+              }
+            />
+          );
         })}
       </Box>
-    </>
+
+      {/* Approval and Workforce Sections */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            xl: "1.2fr 1fr 1fr",
+          },
+          gap: 2,
+          alignItems: "stretch",
+        }}
+      >
+        <ApprovalPipeline data={data} />
+
+        <WorkforceSummary data={data} />
+
+        <RejectionSummary data={data} />
+      </Box>
+
+      {/* Dashboard Footer */}
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ textAlign: "right" }}
+      >
+        Sanghi Enterprise Workspace
+        · Overtime Management System
+      </Typography>
+
+    </Stack>
   );
 }

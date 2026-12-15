@@ -1,39 +1,17 @@
 
 import type { SvgIconComponent } from "@mui/icons-material";
 import type { RoleType } from "../../../types/common.types";
-
-import HomeOutlinedIcon from
-  "@mui/icons-material/HomeOutlined";
-
-import DashboardOutlinedIcon from
-  "@mui/icons-material/DashboardOutlined";
-
-import AddCircleOutlineIcon from
-  "@mui/icons-material/AddCircleOutlined";
-
-import AssignmentOutlinedIcon from
-  "@mui/icons-material/AssignmentOutlined";
-
-import FactCheckOutlinedIcon from
-  "@mui/icons-material/FactCheckOutlined";
-
-import VerifiedOutlinedIcon from
-  "@mui/icons-material/VerifiedOutlined";
-
-import QrCodeScannerOutlinedIcon from
-  "@mui/icons-material/QrCodeScannerOutlined";
-
-import PeopleOutlinedIcon from
-  "@mui/icons-material/PeopleOutlined";
-
-import AssessmentOutlinedIcon from
-  "@mui/icons-material/AssessmentOutlined";
-
-import SettingsOutlinedIcon from
-  "@mui/icons-material/SettingsOutlined";
-
-import HistoryOutlinedIcon from
-  "@mui/icons-material/HistoryOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import QrCodeScannerOutlinedIcon from "@mui/icons-material/QrCodeScannerOutlined";
+import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 
 interface OutpassNavigationItem {
   label: string;
@@ -54,9 +32,9 @@ const ALL_ROLES: RoleType[] = [
 export const outpassNavigationItems:
   OutpassNavigationItem[] = [
   {
-    label: "Home",
+    label: "Applications",
     path: "/",
-    icon: HomeOutlinedIcon,
+    icon: AppsOutlinedIcon,
     roles: ALL_ROLES,
   },
   {

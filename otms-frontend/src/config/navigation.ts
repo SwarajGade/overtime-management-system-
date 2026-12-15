@@ -12,7 +12,7 @@ import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
-
+import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import type {
   RoleType,
 } from "../types/common.types";
@@ -37,9 +37,9 @@ const ALL_ROLES: RoleType[] = [
 
 export const navigationItems: NavigationItem[] = [
   {
-    label: "Home",
+    label: "Applications",
     path: "/",
-    icon: HomeOutlinedIcon,
+    icon: AppsOutlinedIcon,
     roles: ALL_ROLES,
   },
   {
