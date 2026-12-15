@@ -17,7 +17,7 @@ import PublicRoute from "../routes/PublicRoute";
 import RoleRoute from "../routes/RoleRoute";
 
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
-import ProfilePage from "../features/auth/pages/ProfilePage";
+import ProfilePage from "../features/profile/pages/ProfilePage";
 
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
