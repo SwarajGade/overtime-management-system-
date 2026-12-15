@@ -25,7 +25,7 @@ const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
 const DashboardLayout = lazy(() => import("../layouts/DashboardLayout"));
 const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardPage"));
-const HomePage = lazy(() => import("../features/home/HomePage"));
+const HomePage = lazy(() => import("../features/applications/pages/ApplicationsPage"));
 const UsersPage = lazy(() => import("../features/users/pages/UsersPage"));
 const DepartmentsPage = lazy(() => import("../features/departments/DepartmentsPage"));
 const EmployeesPage = lazy(() => import("../features/employees/EmployeesPage"));
@@ -34,7 +34,7 @@ const AssignedEmployeesPage = lazy(() => import("../features/overtime/AssignedEm
 const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEditorPage"));
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
-const OsTicketPage = lazy(() => import("../features/osticket/pages/OsTicketPage"));
+const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
 const OutpassDashboardPage = lazy( () => import( "../features/outpass/pages/OutpassDashboardPage"));
 
 function NotFoundPage() {
