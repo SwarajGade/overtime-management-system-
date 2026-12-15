@@ -19,7 +19,6 @@ import RoleRoute from "../routes/RoleRoute";
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
 import ProfilePage from "../features/auth/pages/ProfilePage";
 
-// import OsTicketPage from "../features/osticket/pages/OsTicketPage";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));

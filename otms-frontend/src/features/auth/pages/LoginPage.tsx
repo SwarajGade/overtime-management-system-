@@ -34,12 +34,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-
   const [showPassword, setShowPassword] = useState(false);
-
-  const [serverError, setServerError] =
-    useState<string | null>(null);
-
+  const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -52,9 +48,7 @@ export default function LoginPage() {
     },
   });
 
-  const {
-    ref: usernameRef,
-    ...usernameField
+  const { ref: usernameRef, ...usernameField
   } = register("username");
 
   const {
@@ -80,10 +74,10 @@ export default function LoginPage() {
     <Box sx={{ width: "100%", maxWidth: 420 }}>
       <Box
         sx={{
-          width: 56,
-          height: 56,
-          borderRadius: 2,
-          backgroundColor: "#EFF6FF",
+          width: 64,
+          height: 64,
+          borderRadius: 3,
+          backgroundColor: "#F5F0E5",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -96,15 +90,17 @@ export default function LoginPage() {
         />
       </Box>
 
-      <Typography variant="h4">
-        Welcome back
+      <Typography variant="h4"
+      sx={{ fontWeight: 700, color: "#OF172A", mb: 1 }}
+      >
+        Welcome
       </Typography>
 
       <Typography
         color="text.secondary"
         sx={{ mt: 1, mb: 4 }}
       >
-        Sign in to your OTMS account
+        Sign in to your enterprise workspace.
       </Typography>
 
       {location.state?.passwordChanged && (
@@ -204,7 +200,18 @@ export default function LoginPage() {
             size="large"
             fullWidth
             disabled={isSubmitting}
-            sx={{ py: 1.5 }}
+            sx={{ 
+              py: 1.6,
+              borderRadius: 2,
+              backgroundColor: "#14243C",
+              color:"#FFFFFF",
+              fontSize: "1rem",
+              fontWeight: 600,
+              "&:hover": {
+                backgroundColor: "#1E3A5F",
+                boxShadow: "0 4px 12px rgba(15, 23, 42, 0.15)",
+             },
+            }}
           >
             {isSubmitting ? (
               <>
@@ -243,7 +250,7 @@ export default function LoginPage() {
           textAlign: "center",
         }}
       >
-        OTMS · Authorized personnel only
+        Sanghi Enterprise Workspace . All rights reserved.
       </Typography>
     </Box>
   );

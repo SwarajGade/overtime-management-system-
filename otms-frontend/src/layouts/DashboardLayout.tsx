@@ -1,3 +1,4 @@
+
 import { Suspense, useState } from "react";
 
 import { Box } from "@mui/material";
@@ -8,38 +9,44 @@ import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
-// Application pages that do not require the OTMS sidebar
-const LAUNCHER_ROUTES = [
-  "/",
-  "/osticket",
-];
+const LAUNCHER_ROUTES = ["/", "/osticket"];
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
 
-  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isLauncher = LAUNCHER_ROUTES.includes(normalizedPath);
+  const normalizedPath =
+    pathname.replace(/\/+$/, "") || "/";
+
+  const isApplicationsPage = normalizedPath === "/";
+
+  const isOsTicket = normalizedPath === "/osticket";
+
+  const isLauncher =
+    LAUNCHER_ROUTES.includes(normalizedPath);
 
   const isOutpass =
     normalizedPath === "/outpass" ||
     normalizedPath.startsWith("/outpass/");
 
-  const pageTitle = isLauncher
-    ? "Applications"
-    : isOutpass
-      ? "Outpass Management System"
-      : "Overtime Management System";
-
-  const [mobileOpen, setMobileOpen] =  useState(false);
+  const pageTitle = isApplicationsPage
+    ? "SANGHI"
+    : isOsTicket
+      ? "osTicket"
+      : isOutpass
+        ? "Outpass Management System"
+        : "Overtime Management System";
 
   return (
     <Box
       sx={{
         display: "flex",
         minHeight: "100vh",
+        backgroundColor: "#F1F5F9",
       }}
     >
+      {/* Application Sidebar */}
       {!isLauncher && (
         <Sidebar
           mobileOpen={mobileOpen}
@@ -47,6 +54,7 @@ export default function DashboardLayout() {
         />
       )}
 
+      {/* Main Layout */}
       <Box
         sx={{
           flexGrow: 1,
@@ -55,20 +63,34 @@ export default function DashboardLayout() {
           flexDirection: "column",
         }}
       >
+        {/* Application Header */}
         <Header
           title={pageTitle}
-          onMenuClick={isLauncher ? undefined : () => setMobileOpen(true)}
+          showCompanyBrand={isApplicationsPage}
+          onMenuClick={
+            isLauncher
+              ? undefined
+              : () => setMobileOpen(true)
+          }
         />
 
+        {/* Page Content */}
         <Box
           component="main"
           sx={{
             flexGrow: 1,
+            boxSizing: "border-box",
+
             p: {
               xs: 2,
               md: 3,
             },
-            ...(isLauncher ? { maxWidth: 1400, mx: "auto", width: "100%", } : {}),
+
+            ...(isLauncher && {
+              maxWidth: 1400,
+              mx: "auto",
+              width: "100%",
+            }),
           }}
         >
           <Suspense fallback={<LoadingSpinner />}>

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import {
@@ -13,31 +14,28 @@ import {
   ListItemIcon,
 } from "@mui/material";
 
-import MenuIcon from
-  "@mui/icons-material/Menu";
-
-import PersonOutlineIcon from
-  "@mui/icons-material/PersonOutlined";
-
-import LogoutIcon from
-  "@mui/icons-material/Logout";
+import MenuIcon from "@mui/icons-material/Menu";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
+import LogoutIcon from "@mui/icons-material/Logout";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from
-  "../features/auth/hooks/useAuth";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import { ROLE_LABELS } from "../config/constants";
 
-import { ROLE_LABELS } from
-  "../config/constants";
+import CompanyBrand from "../features/applications/components/CompanyBrand";
 
 interface HeaderProps {
   onMenuClick?: () => void;
   title?: string;
+  showCompanyBrand?: boolean;
 }
 
 export default function Header({
   onMenuClick,
   title = "Overtime Management System",
+  showCompanyBrand = false,
 }: HeaderProps) {
   const navigate = useNavigate();
 
@@ -60,36 +58,71 @@ export default function Header({
       color="inherit"
       elevation={0}
       sx={{
-        borderBottom: "1px solid #E2E8F0",
+        backgroundColor: showCompanyBrand
+          ? "#0F172A"
+          : "#FFFFFF",
+
+        color: showCompanyBrand
+          ? "#FFFFFF"
+          : "#0F172A",
+
+        borderBottom: "1px solid",
+
+        borderColor: showCompanyBrand
+          ? "#334155"
+          : "#E2E8F0",
       }}
     >
-      <Toolbar sx={{ gap: 2 }}>
+      <Toolbar
+        sx={{
+          gap: { xs: 1, sm: 2 },
+          minHeight: {
+            xs: 64,
+            sm: showCompanyBrand ? 80 : 64,
+          },
+        }}
+      >
+        {/* Mobile Navigation */}
+        {onMenuClick && (
+          <IconButton
+            aria-label="Open navigation"
+            onClick={onMenuClick}
+            sx={{
+              color: "inherit",
+              display: {
+                xs: "inline-flex",
+                md: "none",
+              },
+            }}
+          >
+            <MenuIcon />
+          </IconButton>
+        )}
 
-        {onMenuClick && <IconButton
-          aria-label="Open navigation"
-          onClick={onMenuClick}
-          sx={{
-            display: {
-              md: "none",
-            },
-          }}
-        >
-          <MenuIcon />
-        </IconButton>}
+        {/* Company Branding or Application Title */}
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          {showCompanyBrand ? (
+            <CompanyBrand
+              size="small"
+              darkBackground={true}
+            />
+          ) : (
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 600,
+                fontSize: {
+                  xs: "1rem",
+                  sm: "1.2rem",
+                },
+              }}
+            >
+              {title}
+            </Typography>
+          )}
+        </Box>
 
-        <Typography
-          variant="h6"
-          sx={{
-            flexGrow: 1,
-            fontSize: {
-              xs: "1rem",
-              sm: "1.2rem",
-            },
-          }}
-        >
-          {title}
-        </Typography>
-
+        {/* User Information */}
         <Box
           sx={{
             textAlign: "right",
@@ -99,39 +132,120 @@ export default function Header({
             },
           }}
         >
-<Typography sx={{ fontWeight: 600 }}>
-  {user?.fullName}
-</Typography>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              fontSize: "0.9rem",
+              color: showCompanyBrand
+                ? "#FFFFFF"
+                : "#0F172A",
+            }}
+          >
+            {user?.fullName}
+          </Typography>
 
           <Typography
             variant="caption"
-            color="text.secondary"
+            sx={{
+              color: showCompanyBrand
+                ? "#CBD5E1"
+                : "text.secondary",
+            }}
           >
             {user ? ROLE_LABELS[user.role] : ""}
           </Typography>
         </Box>
 
+        {/* Account Menu Button */}
         <IconButton
           aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded={Boolean(anchorEl)}
           onClick={(event) =>
             setAnchorEl(event.currentTarget)
           }
+          sx={{
+            gap: 0.5,
+            color: showCompanyBrand
+              ? "#CBD5E1"
+              : "#64748B",
+          }}
         >
           <Avatar
             sx={{
-              bgcolor: "#DBEAFE",
-              color: "#1D4ED8",
+              width: 40,
+              height: 40,
+              fontSize: "0.9rem",
+              fontWeight: 600,
+
+              bgcolor: showCompanyBrand
+                ? "#334155"
+                : "#DBEAFE",
+
+              color: showCompanyBrand
+                ? "#D4B77A"
+                : "#1D4ED8",
             }}
           >
             {initials}
           </Avatar>
+
+          <KeyboardArrowDownIcon
+            sx={{
+              fontSize: 20,
+              display: {
+                xs: "none",
+                sm: "block",
+              },
+            }}
+          />
         </IconButton>
 
+        {/* Account Dropdown Menu */}
         <Menu
           anchorEl={anchorEl}
           open={Boolean(anchorEl)}
           onClose={() => setAnchorEl(null)}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "right",
+          }}
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "right",
+          }}
+          slotProps={{
+            paper: {
+              sx: {
+                mt: 1,
+                minWidth: 220,
+                borderRadius: 2,
+                border: "1px solid #E2E8F0",
+                boxShadow:
+                  "0 8px 24px rgba(15, 23, 42, 0.12)",
+              },
+            },
+          }}
         >
+          {/* Account Details */}
+          <Box sx={{ px: 2, py: 1.5 }}>
+            <Typography
+              sx={{ fontWeight: 600 }}
+            >
+              {user?.fullName}
+            </Typography>
+
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              {user ? ROLE_LABELS[user.role] : ""}
+            </Typography>
+          </Box>
+
+          <Divider />
+
+          {/* Profile */}
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
@@ -139,7 +253,7 @@ export default function Header({
             }}
           >
             <ListItemIcon>
-              <PersonOutlineIcon />
+              <PersonOutlineIcon fontSize="small" />
             </ListItemIcon>
 
             My Profile
@@ -147,20 +261,24 @@ export default function Header({
 
           <Divider />
 
+          {/* Logout */}
           <MenuItem
             onClick={() => {
               setAnchorEl(null);
               logout();
             }}
+            sx={{ color: "error.main" }}
           >
             <ListItemIcon>
-              <LogoutIcon />
+              <LogoutIcon
+                fontSize="small"
+                color="error"
+              />
             </ListItemIcon>
 
             Logout
           </MenuItem>
         </Menu>
-
       </Toolbar>
     </AppBar>
   );
