@@ -45,3 +45,6 @@ databaseChangeLog:
   - include:
       file: changes/014-employee-monthly-salary.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/015-user-employee-integration.sql
+      relativeToChangelogFile: true

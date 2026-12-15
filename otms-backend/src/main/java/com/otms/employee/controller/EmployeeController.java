@@ -43,7 +43,10 @@ public class EmployeeController {
 
         @GetMapping("/main-karigers")
         @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
-        public ApiResponse<List<EmployeeResponse>> getMainKarigers(@RequestParam Long departmentId) {
+        public ApiResponse<List<EmployeeResponse>> getMainKarigers(@RequestParam(required=false) Long departmentId) {
+                if(departmentId == null){
+                        return ApiResponse.success("Main Karigers retrieved",List.of());
+                }
             return ApiResponse.success("Main Karigers retrieved",
                     employeeService.getMainKarigers(departmentId));
         }

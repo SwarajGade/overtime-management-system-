@@ -13,10 +13,10 @@ interface Employee {
   id: number;
   employeeCode: string;
   fullName: string;
-  departmentId: number;
-  departmentName: string;
-  designation: string;
-  joiningDate: string;
+  departmentId: number | null;
+  departmentName: string | null;
+  designation: string | null;
+  joiningDate: string | null;
   shiftName: string;
   shiftStartTime: string;
   shiftEndTime: string;
@@ -49,6 +49,15 @@ type Editor = { mode: "create" } | { mode: "edit" | "transfer"; employee: Employ
 const endpoint = "/employees";
 const employeeKey = ["employees"];
 const pageSizes = [10, 20, 50, 100];
+
+function isValidDepartmentId(
+  value: string | number | null | undefined
+): boolean {
+  const id = Number(value);
+
+  return Number.isSafeInteger(id) && id > 0;
+}
+
 
 export default function EmployeesPage() {
   const { user } = useAuth();
@@ -103,30 +112,64 @@ export default function EmployeesPage() {
 
   const mainKarigers = useQuery({
     queryKey: ["employees", "main-karigers", mainDepartment],
-    enabled: !!mainDepartment && !!editor && editor.mode !== "transfer",
-    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<Employee[]>>(
-      "/employees/main-karigers", { signal, params: { departmentId: mainDepartment } },
-    )).data.data,
+    enabled:
+      isValidDepartmentId(mainDepartment) &&
+      !!editor && editor.mode !== "transfer",
+    queryFn: async ({ signal }) => {
+      if (!isValidDepartmentId(mainDepartment)) {
+        return [];
+      }
+      const response = await apiClient.get<ApiResponse<Employee[]>>(
+        "/employees/main-karigers",
+        {
+          signal, params: {
+            departmentId: Number(mainDepartment),
+          },
+        }
+      );
+      return response.data.data;
+    },
   });
 
   const filterMainKarigers = useQuery({
     queryKey: ["employees", "filter-main-karigers", department],
-    enabled: !!department,
-    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<Employee[]>>(
-      "/employees/main-karigers", { signal, params: { departmentId: department } },
-    )).data.data,
+    enabled: isValidDepartmentId(department),
+    queryFn: async ({ signal }) => {
+      if (!isValidDepartmentId(department)) {
+        return [];
+      }
+      const response = await apiClient.get<ApiResponse<Employee[]>>(
+        "/employees/main-karigers",
+        {
+          signal, params: {
+            departmentId: Number(department),
+
+          },
+        }
+      );
+      return response.data.data;
+    },
   });
 
   const filterEmployees = useQuery({
-    queryKey: ["employees", "filter-options", department, mainKarigerFilter],
-    enabled: !!department,
-    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EmployeeFilterOption[]>>(
-      "/employees/filter-options", { signal, params: {
-        departmentId: department,
-        mainKarigerId: mainKarigerFilter || undefined,
-      } },
-    )).data.data,
+    queryKey: ["employees", "filter-options", department, mainKarigerFilter,],
+    enabled: isValidDepartmentId(department),
+    queryFn: async ({ signal }) => {
+      if (!isValidDepartmentId(department)) {
+        return [];
+      }
+      const response = await apiClient.get<
+        ApiResponse<EmployeeFilterOption[]>
+      >("/employees/filter-options", {
+        signal, params: {
+          departmentId: Number(department),
+          mainKarigerId: mainKarigerFilter || undefined,
+        },
+      });
+      return response.data.data;
+    },
   });
+
 
   const importEmployees = useMutation({
     mutationFn: async () => {
@@ -193,6 +236,14 @@ export default function EmployeesPage() {
   function open(operation: Editor) {
     save.reset();
     setMessage("");
+    const departmentId = operation.mode == "edit" ? operation.employee.departmentId : null;
+    if (
+      (operation.mode === "create" ||
+        operation.mode === "transfer") &&
+      isValidDepartmentId(departmentId)
+    ) {
+      throw new Error("please select a valid department.");
+    }
     setMainDepartment(operation.mode === "create" ? "" : String(operation.employee.departmentId));
     setIsMainKariger(operation.mode === "create" ? false : operation.employee.mainKariger);
     setEditor(operation);
@@ -209,16 +260,24 @@ export default function EmployeesPage() {
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 160 },
     { field: "designation", headerName: "Designation", width: 145 },
     { field: "joiningDate", headerName: "Joining Date", width: 125 },
-    { field: "shiftName", headerName: "Shift", width: 175,
-      valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})` },
+    {
+      field: "shiftName", headerName: "Shift", width: 175,
+      valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})`
+    },
     { field: "overtimeGraceMinutes", headerName: "OT Grace (min)", width: 140 },
-    { field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
+    {
+      field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
       valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
-        new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) },
-    { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
-      valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
-    { field: "active", headerName: "Status", width: 100,
-      valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
+        new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value)
+    },
+    {
+      field: "mainKarigerName", headerName: "Main Kariger", width: 175,
+      valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned"
+    },
+    {
+      field: "active", headerName: "Status", width: 100,
+      valueFormatter: (active: boolean) => active ? "Active" : "Inactive"
+    },
   ];
   if (canManage) columns.push({
     field: "actions", headerName: "Actions", width: 235,
@@ -267,41 +326,43 @@ export default function EmployeesPage() {
             <TextField label="Search by code, name, or designation" size="small" value={search}
               fullWidth sx={{ minWidth: 0 }}
               onChange={(event) => { setSearch(event.target.value); resetPage(); }} />
-            <Box sx={{ display: "grid", gridTemplateColumns: {
-              xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(4, minmax(0, 1fr))",
-            }, gap: 2 }}>
-            <TextField select label="Department" size="small" value={department} fullWidth
-              onChange={(event) => {
-                setDepartment(event.target.value);
-                setMainKarigerFilter("");
-                setEmployeeFilter("");
-                resetPage();
-              }}>
-              <MenuItem value="">All departments</MenuItem>
-              {(departments.data ?? []).map((option) =>
-                <MenuItem key={option.id} value={String(option.id)}>{option.name} ({option.code})</MenuItem>)}
-            </TextField>
-            <TextField select label="Main Kariger" size="small" value={mainKarigerFilter} fullWidth
-              disabled={!department || filterMainKarigers.isFetching}
-              onChange={(event) => { setMainKarigerFilter(event.target.value); setEmployeeFilter(""); resetPage(); }}>
-              <MenuItem value="">All Main Karigers</MenuItem>
-              {(filterMainKarigers.data ?? []).map((item) =>
-                <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-            </TextField>
-            <TextField select label="Employee" size="small" value={employeeFilter} fullWidth
-              disabled={!department || filterEmployees.isFetching}
-              onChange={(event) => { setEmployeeFilter(event.target.value); resetPage(); }}>
-              <MenuItem value="">All employees</MenuItem>
-              {(filterEmployees.data ?? []).map((item) =>
-                <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-            </TextField>
-            <TextField select label="Status" size="small" value={status} fullWidth
-              onChange={(event) => { setStatus(event.target.value); resetPage(); }}>
-              <MenuItem value="">All statuses</MenuItem>
-              <MenuItem value="active">Active</MenuItem>
-              <MenuItem value="inactive">Inactive</MenuItem>
-            </TextField>
+            <Box sx={{
+              display: "grid", gridTemplateColumns: {
+                xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(4, minmax(0, 1fr))",
+              }, gap: 2
+            }}>
+              <TextField select label="Department" size="small" value={department} fullWidth
+                onChange={(event) => {
+                  setDepartment(event.target.value);
+                  setMainKarigerFilter("");
+                  setEmployeeFilter("");
+                  resetPage();
+                }}>
+                <MenuItem value="">All departments</MenuItem>
+                {(departments.data ?? []).map((option) =>
+                  <MenuItem key={option.id} value={String(option.id)}>{option.name} ({option.code})</MenuItem>)}
+              </TextField>
+              <TextField select label="Main Kariger" size="small" value={mainKarigerFilter} fullWidth
+                disabled={!department || filterMainKarigers.isFetching}
+                onChange={(event) => { setMainKarigerFilter(event.target.value); setEmployeeFilter(""); resetPage(); }}>
+                <MenuItem value="">All Main Karigers</MenuItem>
+                {(filterMainKarigers.data ?? []).map((item) =>
+                  <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
+              </TextField>
+              <TextField select label="Employee" size="small" value={employeeFilter} fullWidth
+                disabled={!department || filterEmployees.isFetching}
+                onChange={(event) => { setEmployeeFilter(event.target.value); resetPage(); }}>
+                <MenuItem value="">All employees</MenuItem>
+                {(filterEmployees.data ?? []).map((item) =>
+                  <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
+              </TextField>
+              <TextField select label="Status" size="small" value={status} fullWidth
+                onChange={(event) => { setStatus(event.target.value); resetPage(); }}>
+                <MenuItem value="">All statuses</MenuItem>
+                <MenuItem value="active">Active</MenuItem>
+                <MenuItem value="inactive">Inactive</MenuItem>
+              </TextField>
             </Box>
           </Stack>
           <DataGrid rows={employees.data?.content ?? []} columns={columns}
@@ -333,15 +394,19 @@ export default function EmployeesPage() {
                       slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }} />
                     <TextField select label="Main Kariger status" name="mainKariger" value={isMainKariger ? "true" : "false"}
                       onChange={(event) => setIsMainKariger(event.target.value === "true")}>
+                        disabled = {!isValidDepartmentId(mainDepartment)}
                       <MenuItem value="false">Assigned to a Main Kariger</MenuItem>
                       <MenuItem value="true">Is a Main Kariger</MenuItem>
-                    </TextField>
-                    {!isMainKariger && <TextField select label="Assign to Main Kariger" name="mainKarigerId"
-                      defaultValue={current?.mainKarigerId ?? ""} key={`${current?.id ?? "new"}-${mainDepartment}`}>
+                    </TextField> {!isMainKariger && (<TextField select label="Assign to Main Kariger" name="mainKarigerId"
+                      defaultValue={isValidDepartmentId(mainDepartment) ? current?.mainKarigerId ?? "" : ""}
+                      key={`${current?.id ?? "new"}-${mainDepartment}`}
+                      disabled={!isValidDepartmentId(mainDepartment) || mainKarigers.isFetching}>
                       <MenuItem value="">Unassigned</MenuItem>
-                      {(mainKarigers.data ?? []).filter((item) => item.id !== current?.id).map((item) =>
-                        <MenuItem key={item.id} value={item.id}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-                    </TextField>}
+                      {(mainKarigers.data ?? []).filter((item) => item.id !== current?.id)
+                        .map((item) => (<MenuItem key={item.id} value={item.id}>  {item.fullName} ({item.employeeCode}) </MenuItem>
+                        ))}
+                    </TextField>
+                    )}
                     <Typography variant="body2" color="text.secondary">Default shift: General shift (09:00–19:00)</Typography>
                     <TextField label="OT grace period (minutes)" name="overtimeGraceMinutes" type="number" required
                       defaultValue={current?.overtimeGraceMinutes ?? 60}

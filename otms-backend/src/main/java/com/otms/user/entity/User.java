@@ -2,8 +2,10 @@ package com.otms.user.entity;
 
 import com.otms.common.entity.BaseEntity;
 import com.otms.common.enums.RoleType;
+import com.otms.employee.entity.Employee;
 
 import jakarta.persistence.*;
+
 import java.util.UUID;
 
 import lombok.Getter;
@@ -21,6 +23,13 @@ public class User extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "employee_id",
+            unique = true
+    )
+    private Employee employee;
+
     @Column(
             name = "username",
             nullable = false,
@@ -36,10 +45,16 @@ public class User extends BaseEntity {
     )
     private String passwordHash;
 
-    @Column(name = "password_change_required", nullable = false)
+    @Column(
+            name = "password_change_required",
+            nullable = false
+    )
     private boolean passwordChangeRequired;
 
-    @Column(name = "credential_version", nullable = false)
+    @Column(
+            name = "credential_version",
+            nullable = false
+    )
     private UUID credentialVersion = UUID.randomUUID();
 
     @Column(
@@ -49,17 +64,30 @@ public class User extends BaseEntity {
     )
     private String fullName;
 
-    @Column(name = "email", length = 150)
+    @Column(
+            name = "email",
+            length = 150
+    )
     private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false, length = 30)
+    @Column(
+            name = "role",
+            nullable = false,
+            length = 30
+    )
     private RoleType role;
 
-    @Column(name = "active", nullable = false)
+    @Column(
+            name = "active",
+            nullable = false
+    )
     private boolean active = true;
 
     @Version
-    @Column(name = "version", nullable = false)
+    @Column(
+            name = "version",
+            nullable = false
+    )
     private Long version;
 }

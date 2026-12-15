@@ -3,8 +3,8 @@ spring:
     name: otms-backend
 
   datasource:
-    # url: jdbc:postgresql://localhost:5432/intranetovertime
-    url: jdbc:postgresql://localhost:5432/overtime
+    url: jdbc:postgresql://localhost:5432/intranetovertime
+    # url: jdbc:postgresql://localhost:5432/overtime
     username: postgres
     password: root123
 

@@ -138,28 +138,55 @@ public class EmployeeService {
 
                 employee.setActive(true);
 
+                employee.setProfileCompleted(true);
+
                 return employee;
         }
 
         private void setMainKariger(Employee employee, Boolean isMainKariger, Long mainKarigerId) {
+
                 boolean leader = Boolean.TRUE.equals(isMainKariger);
+
                 if (leader && mainKarigerId != null) {
-                        throw new BusinessException("A Main Kariger cannot be assigned to another Main Kariger");
+                        throw new BusinessException(
+                                        "A Main Kariger cannot be assigned to another Main Kariger");
                 }
+
+                if ((leader || mainKarigerId != null)
+                                && employee.getDepartment() == null) {
+
+                        throw new BusinessException(
+                                        "Assign a department before configuring Main Kariger");
+                }
+
                 if (!leader && employee.getId() != null
-                                && employeeRepository.existsByMainKarigerEmployee_Id(employee.getId())) {
-                        throw new ConflictException("Reassign workers before removing Main Kariger status");
+                                && employeeRepository
+                                                .existsByMainKarigerEmployee_Id(employee.getId())) {
+
+                        throw new ConflictException(
+                                        "Reassign workers before removing Main Kariger status");
                 }
+
                 Employee parent = null;
+
                 if (mainKarigerId != null) {
+
                         parent = employeeRepository.findById(mainKarigerId)
-                                        .orElseThrow(() -> new ResourceNotFoundException("Main Kariger not found"));
-                        if (!parent.isActive() || !parent.isMainKariger()
-                                        || !parent.getDepartment().getId().equals(employee.getDepartment().getId())
+                                        .orElseThrow(() -> new ResourceNotFoundException(
+                                                        "Main Kariger not found"));
+
+                        if (!parent.isActive()
+                                        || !parent.isMainKariger()
+                                        || parent.getDepartment() == null
+                                        || !parent.getDepartment().getId()
+                                                        .equals(employee.getDepartment().getId())
                                         || parent.getId().equals(employee.getId())) {
-                                throw new BusinessException("Main Kariger must be an active employee in the same department");
+
+                                throw new BusinessException(
+                                                "Main Kariger must be an active employee in the same department");
                         }
                 }
+
                 employee.setMainKariger(leader);
                 employee.setMainKarigerEmployee(parent);
         }
@@ -209,7 +236,8 @@ public class EmployeeService {
                                 .filter(employee -> mainKarigerId == null
                                                 || employee.getId().equals(mainKarigerId)
                                                 || (employee.getMainKarigerEmployee() != null
-                                                        && employee.getMainKarigerEmployee().getId().equals(mainKarigerId)))
+                                                                && employee.getMainKarigerEmployee().getId()
+                                                                                .equals(mainKarigerId)))
                                 .map(employee -> new EmployeeFilterOption(
                                                 employee.getId(), employee.getEmployeeCode(), employee.getFullName(),
                                                 employee.isMainKariger(),
@@ -223,23 +251,35 @@ public class EmployeeService {
                         Long id,
                         UpdateEmployeeRequest request) {
 
+                masterDataLock.acquire();
+
                 Employee employee = findEmployee(id);
 
                 employee.setFullName(
                                 request.fullName().trim());
 
-                employee.setDesignation(normalizeOptionalValue(request.designation()));
+                employee.setDesignation(
+                                normalizeOptionalValue(request.designation()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
 
                 if (request.overtimeGraceMinutes() != null) {
-                        employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
-                }
-                employee.setMonthlySalaryInr(request.monthlySalaryInr());
 
-                if (request.mainKariger() != null || request.mainKarigerId() != null) {
-                        setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
+                        employee.setOvertimeGraceMinutes(
+                                        request.overtimeGraceMinutes());
+                }
+
+                employee.setMonthlySalaryInr(
+                                request.monthlySalaryInr());
+
+                if (request.mainKariger() != null
+                                || request.mainKarigerId() != null) {
+
+                        setMainKariger(
+                                        employee,
+                                        request.mainKariger(),
+                                        request.mainKarigerId());
                 }
 
                 employee.setPhoneNumber(
@@ -257,10 +297,15 @@ public class EmployeeService {
                         Long id,
                         UpdateEmployeeStatusRequest request) {
 
+                masterDataLock.acquire();
+
                 Employee employee = findEmployee(id);
 
+                Department department = employee.getDepartment();
+
                 if (request.active()
-                                && !employee.getDepartment().isActive()) {
+                                && department != null
+                                && !department.isActive()) {
 
                         throw new BusinessException(
                                         "Employee cannot be activated because "
@@ -287,27 +332,32 @@ public class EmployeeService {
 
                 Employee employee = findEmployee(id);
 
-                if (employee.getDepartment()
-                                .getId()
-                                .equals(request.departmentId())) {
+                Department currentDepartment = employee.getDepartment();
+
+                if (currentDepartment != null
+                                && currentDepartment.getId()
+                                                .equals(request.departmentId())) {
 
                         throw new BusinessException(
                                         "Employee already belongs to this department");
                 }
 
-                Department department = findActiveDepartment(request.departmentId());
-
-                // Remove the existing supervisor assignment.
-                assignmentRepository.removeEmployeeAssignment(id);
+                Department newDepartment = findActiveDepartment(request.departmentId());
 
                 if (employee.isMainKariger()
-                                && employeeRepository.existsByMainKarigerEmployee_Id(id)) {
-                        throw new ConflictException("Reassign workers before transferring a Main Kariger");
+                                && employeeRepository
+                                                .existsByMainKarigerEmployee_Id(id)) {
+                        throw new ConflictException(
+                                        "Reassign workers before transferring a Main Kariger");
                 }
+                // Remove previous supervisor assignment
+                assignmentRepository.removeEmployeeAssignment(id);
 
+                // Remove previous Main Kariger assignment
                 employee.setMainKarigerEmployee(null);
 
-                employee.setDepartment(department);
+                // Assign or transfer department
+                employee.setDepartment(newDepartment);
 
                 return employeeMapper.toResponseWithSalary(
                                 employeeRepository.saveAndFlush(employee));
@@ -355,7 +405,12 @@ public class EmployeeService {
                 var authentication = SecurityContextHolder.getContext()
                                 .getAuthentication();
 
-                var specification = EmployeeSpecification.filter(search, departmentId, null, null, active);
+                var specification = EmployeeSpecification.filter
+                (search, departmentId, null, null, active).and(
+                        (root,query,builder)->
+                        builder.isTrue(root.get("ProfileCompleted"))
+                )
+                ;
                 if (authentication.getAuthorities().stream()
                                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
                         return employeeRepository.findAll(specification.and(

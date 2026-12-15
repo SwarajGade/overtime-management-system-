@@ -27,7 +27,6 @@ public class Employee extends BaseEntity {
             name = "employee_code",
             nullable = false,
             unique = true,
-            updatable = false,
             length = 30
     )
     private String employeeCode;
@@ -39,14 +38,8 @@ public class Employee extends BaseEntity {
     )
     private String fullName;
 
-    @ManyToOne(
-            fetch = FetchType.LAZY,
-            optional = false
-    )
-    @JoinColumn(
-            name = "department_id",
-            nullable = false
-    )
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
     private Department department;
 
     @Column(
@@ -55,22 +48,36 @@ public class Employee extends BaseEntity {
     )
     private String designation;
 
-    @Column(
-            name = "joining_date"
-    )
+    @Column(name = "joining_date")
     private LocalDate joiningDate;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "shift_id", nullable = false)
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            optional = false
+    )
+    @JoinColumn(
+            name = "shift_id",
+            nullable = false
+    )
     private Shift shift;
 
-    @Column(name = "overtime_grace_minutes", nullable = false)
+    @Column(
+            name = "overtime_grace_minutes",
+            nullable = false
+    )
     private int overtimeGraceMinutes = 60;
 
-    @Column(name = "monthly_salary_inr", precision = 12, scale = 2)
+    @Column(
+            name = "monthly_salary_inr",
+            precision = 12,
+            scale = 2
+    )
     private BigDecimal monthlySalaryInr;
 
-    @Column(name = "is_main_kariger", nullable = false)
+    @Column(
+            name = "is_main_kariger",
+            nullable = false
+    )
     private boolean mainKariger;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -88,6 +95,12 @@ public class Employee extends BaseEntity {
             length = 150
     )
     private String email;
+
+    @Column(
+            name = "profile_completed",
+            nullable = false
+    )
+    private boolean profileCompleted = false;
 
     @Column(
             name = "active",

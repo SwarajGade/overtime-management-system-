@@ -4,7 +4,9 @@ import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
-
+import com.otms.employee.entity.Employee;
+import com.otms.employee.service.EmployeeMasterService;
+import com.otms.common.service.MasterDataLock;
 import com.otms.user.dto.*;
 import com.otms.user.entity.User;
 import com.otms.user.mapper.UserMapper;
@@ -34,35 +36,65 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
+    private final EmployeeMasterService employeeMasterService;
+    private final MasterDataLock masterDataLock;
+
+
     @Transactional
-    public UserResponse createUser(CreateUserRequest request) {
+public UserResponse createUser(CreateUserRequest request) {
 
-        String username = request.username()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+    masterDataLock.acquire();
 
-        if (userRepository.existsByUsername(username)) {
-            throw new ConflictException(
-                    "Username already exists"
-            );
-        }
+    String username = request.username()
+            .trim()
+            .toLowerCase(Locale.ROOT);
 
-        User user = new User();
+    if (userRepository.existsByUsername(username)) {
 
-        user.setUsername(username);
-        user.setPasswordHash(
-                encodePassword(request.password())
+        throw new ConflictException(
+                "Username already exists"
         );
-        user.setFullName(request.fullName().trim());
-        user.setEmail(normalizeEmail(request.email()));
-        user.setRole(request.role());
-        user.setActive(true);
-        user.setPasswordChangeRequired(true);
-
-        User savedUser = userRepository.saveAndFlush(user);
-
-        return userMapper.toResponse(savedUser);
     }
+
+    String fullName = request.fullName().trim();
+
+    String email = normalizeEmail(request.email());
+
+    String passwordHash = encodePassword(
+            request.password()
+    );
+
+    // Step 1: Create employee master record
+
+    Employee employee =
+            employeeMasterService.createEmployeeForUser(
+                    fullName,
+                    email
+            );
+
+    // Step 2: Create user account
+
+    User user = new User();
+
+    user.setUsername(username);
+    user.setPasswordHash(passwordHash);
+    user.setFullName(fullName);
+    user.setEmail(email);
+    user.setRole(request.role());
+
+    // Step 3: Link employee
+
+    user.setEmployee(employee);
+
+    user.setActive(true);
+    user.setPasswordChangeRequired(true);
+
+    // Step 4: Save user
+
+    User savedUser = userRepository.saveAndFlush(user);
+
+    return userMapper.toResponse(savedUser);
+}
 
     public Page<UserResponse> getAllUsers(
             String search, RoleType role, Boolean active, Pageable pageable) {
@@ -110,7 +142,7 @@ public class UserService {
 
         return userMapper.toResponse(
                 userRepository.saveAndFlush(user)
-        );
+            );
     }
 
     @Transactional
@@ -128,7 +160,7 @@ public class UserService {
 
         return userMapper.toResponse(
                 userRepository.saveAndFlush(user)
-        );
+            );
     }
 
     @Transactional
@@ -137,10 +169,8 @@ public class UserService {
             ResetPasswordRequest request) {
 
         User user = findUser(id);
-
         user.setPasswordHash(
-                encodePassword(request.newPassword())
-        );
+             encodePassword(request.newPassword()));
         user.setPasswordChangeRequired(true);
         user.setCredentialVersion(UUID.randomUUID());
 
@@ -173,11 +203,8 @@ public class UserService {
     private User findUser(Long id) {
 
         return userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "User not found with ID: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with ID: " + id));
     }
 
     private void validateAdminRemoval(User user) {
@@ -185,12 +212,10 @@ public class UserService {
         if (user.isActive()
                 && user.getRole() == RoleType.ADMIN
                 && userRepository.countByRoleAndActiveTrue(
-                RoleType.ADMIN
-        ) <= 1) {
+                        RoleType.ADMIN) <= 1) {
 
             throw new BusinessException(
-                    "The last active administrator cannot be removed"
-            );
+                    "The last active administrator cannot be removed");
         }
     }
 
@@ -201,15 +226,13 @@ public class UserService {
                 || password.codePoints().noneMatch(Character::isDigit)
                 || !PASSWORD_SYMBOL.matcher(password).find()) {
             throw new BusinessException(
-                    "Use at least 8 characters with a letter, a number, and a special character"
-            );
+                    "Use at least 8 characters with a letter, a number, and a special character");
         }
 
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             throw new BusinessException(
-                    "Password must not exceed 72 UTF-8 bytes"
-            );
+                    "Password must not exceed 72 UTF-8 bytes");
         }
 
         return passwordEncoder.encode(password);

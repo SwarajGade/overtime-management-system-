@@ -18,4 +18,8 @@ public interface UserRepository
     boolean existsByUsername(String username);
 
     long countByRoleAndActiveTrue(RoleType role);
+
+    Optional<User> findByEmployee_Id(Long employeeId);
+
+    boolean existsByEmployee_Id(Long employeeId);
 }

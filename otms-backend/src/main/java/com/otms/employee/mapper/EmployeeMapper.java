@@ -19,6 +19,8 @@ public class EmployeeMapper {
     private EmployeeResponse map(Employee employee, boolean includeSalary) {
 
         var department = employee.getDepartment();
+        var shift = employee.getShift();
+        var mainKariger = employee.getMainKarigerEmployee();
 
         return new EmployeeResponse(
 
@@ -28,25 +30,39 @@ public class EmployeeMapper {
 
                 employee.getFullName(),
 
-                department.getId(),
+                department != null
+                        ? department.getId() : null,
 
-                department.getCode(),
+                department != null
+                        ? department.getCode() : null,
 
-                department.getName(),
+                department != null
+                        ? department.getName() : "Unassigned",
 
                 employee.getDesignation(),
 
                 employee.getJoiningDate(),
 
-                employee.getShift().getId(),
-                employee.getShift().getName(),
-                employee.getShift().getStartTime(),
-                employee.getShift().getEndTime(),
+                shift.getId(),
+
+                shift.getName(),
+
+                shift.getStartTime(),
+
+                shift.getEndTime(),
+
                 employee.getOvertimeGraceMinutes(),
-                includeSalary ? employee.getMonthlySalaryInr() : null,
+
+                includeSalary
+                        ? employee.getMonthlySalaryInr() : null,
+
                 employee.isMainKariger(),
-                employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getId(),
-                employee.getMainKarigerEmployee() == null ? null : employee.getMainKarigerEmployee().getFullName(),
+
+                mainKariger != null
+                        ? mainKariger.getId() : null,
+
+                mainKariger != null
+                        ? mainKariger.getFullName() : null,
 
                 employee.getPhoneNumber(),
 
