@@ -5,7 +5,8 @@ import LoadingSpinner from "../components/common/LoadingSpinner";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
-const LAUNCHER_ROUTES = ["/", "/osticket"];
+
+const LAUNCHER_ROUTES = new Set(["/", "/osticket"]);
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
@@ -13,7 +14,7 @@ export default function DashboardLayout() {
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const isApplicationsPage = normalizedPath === "/";
   const isOsTicket = normalizedPath === "/osticket";
-  const isLauncher = LAUNCHER_ROUTES.includes(normalizedPath);
+  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath);
   const isOutpass =
     normalizedPath === "/outpass" ||
     normalizedPath.startsWith("/outpass/");
