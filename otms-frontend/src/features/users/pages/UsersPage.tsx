@@ -23,8 +23,8 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import CreateUserDialog from "../components/CreateUserDialog";
 import EditUserDialog from "../components/EditUserDialog";
 import ResetPasswordDialog from "../components/ResetPasswordDialog";
-import UserFilters from "../components/UserFilters";
-import UserTable from "../components/UserTable";
+import UserFilters from "../../users/components/UserFilters";
+import UserTable from "../../users/components/UserTable";
 
 import {
   useUsers,
