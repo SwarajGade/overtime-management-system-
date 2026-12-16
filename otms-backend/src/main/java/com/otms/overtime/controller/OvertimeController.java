@@ -33,7 +33,7 @@ public class OvertimeController {
         private final OvertimeService overtimeService;
 
         @PostMapping
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
         public ResponseEntity<ApiResponse<OvertimeResponse>> createDraft(
 
                         @Valid @RequestBody CreateOvertimeRequest request) {
@@ -48,7 +48,7 @@ public class OvertimeController {
         }
 
         @PutMapping("/{id}")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
         public ApiResponse<OvertimeResponse> updateDraft(
 
                         @PathVariable Long id,
@@ -63,7 +63,7 @@ public class OvertimeController {
         }
 
         @PostMapping("/{id}/submit")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
         public ApiResponse<OvertimeResponse> submitRequest(
 
                         @PathVariable Long id) {
@@ -76,7 +76,7 @@ public class OvertimeController {
         }
 
         @DeleteMapping("/{id}")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
         public ApiResponse<Void> deleteDraft(
 
                         @PathVariable Long id) {
@@ -90,6 +90,7 @@ public class OvertimeController {
         @GetMapping("/{id}")
         @PreAuthorize("""
                         hasAnyRole(
+                            'SUPER_ADMIN',
                             'ADMIN',
                             'SUPERVISOR',
                             'PRODUCTION_MANAGER',
@@ -109,7 +110,7 @@ public class OvertimeController {
         }
 
         @GetMapping("/my-requests")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'SUPERVISOR')")
         public ApiResponse<Page<OvertimeResponse>> getMyRequests(
 
                         @RequestParam(required = false) OvertimeStatus status,

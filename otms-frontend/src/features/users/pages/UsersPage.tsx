@@ -4,30 +4,18 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   IconButton,
   Paper,
   Snackbar,
   Stack,
-  TextField,
-  MenuItem,
   Tooltip,
   Typography,
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
-import EditIcon from "@mui/icons-material/Edit";
-import LockIcon from "@mui/icons-material/Lock";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import BlockIcon from "@mui/icons-material/Block";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
-import { DataGrid } from "@mui/x-data-grid";
-
-import type {
-  GridColDef,
-  GridPaginationModel,
-} from "@mui/x-data-grid";
+import type { GridPaginationModel } from "@mui/x-data-grid";
 
 import PageHeader from "../../../components/common/PageHeader";
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
@@ -35,7 +23,8 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import CreateUserDialog from "../components/CreateUserDialog";
 import EditUserDialog from "../components/EditUserDialog";
 import ResetPasswordDialog from "../components/ResetPasswordDialog";
-import UserRoleChip from "../components/UserRoleChip";
+import UserFilters from "../../users/components/UserFilters";
+import UserTable from "../../users/components/UserTable";
 
 import {
   useUsers,
@@ -47,38 +36,38 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 
 import type { User } from "../types/user.types";
 import type { RoleType } from "../../../types/common.types";
-import { ROLE_LABELS } from "../../../config/constants";
+
+type Notification = {
+  message: string;
+  severity: "success" | "error";
+};
 
 export default function UsersPage() {
   const { user: currentUser } = useAuth();
+
+  // Filters
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<RoleType | "">("");
   const [status, setStatus] = useState("");
 
+  // Pagination
   const [paginationModel, setPaginationModel] =
     useState<GridPaginationModel>({
       page: 0,
       pageSize: 20,
     });
 
-  const [createOpen, setCreateOpen] =
-    useState(false);
+  // Dialogs
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editUser, setEditUser] = useState<User | null>(null);
+  const [passwordUser, setPasswordUser] = useState<User | null>(null);
+  const [statusUser, setStatusUser] = useState<User | null>(null);
 
-  const [editUser, setEditUser] =
-    useState<User | null>(null);
-
-  const [passwordUser, setPasswordUser] =
-    useState<User | null>(null);
-
-  const [statusUser, setStatusUser] =
-    useState<User | null>(null);
-
+  // Notifications
   const [notification, setNotification] =
-    useState<{
-      message: string;
-      severity: "success" | "error";
-    } | null>(null);
+    useState<Notification | null>(null);
 
+  // API
   const usersQuery = useUsers({
     page: paginationModel.page,
     size: paginationModel.pageSize,
@@ -90,6 +79,42 @@ export default function UsersPage() {
 
   const updateStatus = useUpdateUserStatus();
 
+  const hasFilters = Boolean(
+    search.trim() || role || status
+  );
+
+  // Pagination handlers
+  const resetPagination = () => {
+    setPaginationModel((previous) => ({
+      ...previous,
+      page: 0,
+    }));
+  };
+
+  // Filter handlers
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    resetPagination();
+  };
+
+  const handleRoleChange = (value: RoleType | "") => {
+    setRole(value);
+    resetPagination();
+  };
+
+  const handleStatusFilterChange = (value: string) => {
+    setStatus(value);
+    resetPagination();
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setRole("");
+    setStatus("");
+    resetPagination();
+  };
+
+  // Notification handlers
   const showSuccess = (message: string) => {
     setNotification({
       message,
@@ -104,8 +129,11 @@ export default function UsersPage() {
     });
   };
 
+  // User activation/deactivation
   const handleStatusChange = async () => {
-    if (!statusUser) return;
+    if (!statusUser || updateStatus.isPending) {
+      return;
+    }
 
     try {
       await updateStatus.mutateAsync({
@@ -127,179 +155,10 @@ export default function UsersPage() {
     }
   };
 
-  const columns: GridColDef<User>[] = [
-    {
-      field: "id",
-      headerName: "ID",
-      width: 75,
-      sortable: false,
-    },
-    {
-      field: "fullName",
-      headerName: "Full Name",
-      flex: 1,
-      minWidth: 180,
-      sortable: false,
-    },
-    {
-      field: "username",
-      headerName: "Username",
-      flex: 1,
-      minWidth: 140,
-      sortable: false,
-    },
-    {
-      field: "email",
-      headerName: "Email",
-      flex: 1,
-      minWidth: 200,
-      sortable: false,
-      renderCell: (params) =>
-        params.row.email || "—",
-    },
-    {
-      field: "role",
-      headerName: "Role",
-      minWidth: 185,
-      sortable: false,
-      renderCell: (params) => (
-        <UserRoleChip role={params.row.role} />
-      ),
-    },
-    {
-      field: "active",
-      headerName: "Status",
-      width: 115,
-      sortable: false,
-      renderCell: (params) => (
-        <Chip
-          label={
-            params.row.active
-              ? "Active"
-              : "Inactive"
-          }
-          color={
-            params.row.active
-              ? "success"
-              : "default"
-          }
-          size="small"
-          variant="outlined"
-        />
-      ),
-    },
-    {
-      field: "createdAt",
-      headerName: "Created On",
-      width: 135,
-      sortable: false,
-      renderCell: (params) =>
-        new Date(
-          params.row.createdAt
-        ).toLocaleDateString("en-IN", {
-          timeZone: "Asia/Kolkata",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-    },
-    {
-      field: "actions",
-      headerName: "Actions",
-      width: 150,
-      sortable: false,
-      filterable: false,
-      disableColumnMenu: true,
-
-      renderCell: (params) => {
-        const user = params.row;
-
-        const isCurrentUser =
-          user.id === currentUser?.id;
-
-        return (
-          <Stack
-            direction="row"
-            spacing={0.5}
-            sx={{
-              alignItems: "center",
-              height: "100%",
-            }}
-          >
-            <Tooltip
-              title={
-                isCurrentUser
-                  ? "Self-editing is restricted"
-                  : "Edit user"
-              }
-            >
-              <span>
-                <IconButton
-                  size="small"
-                  color="primary"
-                  aria-label={`Edit ${user.username}`}
-                  disabled={isCurrentUser}
-                  onClick={() => setEditUser(user)}
-                >
-                  <EditIcon fontSize="small" />
-                </IconButton>
-              </span>
-            </Tooltip>
-
-            <Tooltip title="Reset password">
-              <IconButton
-                size="small"
-                color="warning"
-                aria-label={
-                  `Reset password for ${user.username}`
-                }
-                onClick={() => setPasswordUser(user)}
-              >
-                <LockIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip
-              title={
-                isCurrentUser
-                  ? "Cannot deactivate your own account here"
-                  : user.active
-                    ? "Deactivate user"
-                    : "Activate user"
-              }
-            >
-              <span>
-                <IconButton
-                  size="small"
-                  color={
-                    user.active
-                      ? "error"
-                      : "success"
-                  }
-                  disabled={isCurrentUser}
-                  aria-label={
-                    user.active
-                      ? `Deactivate ${user.username}`
-                      : `Activate ${user.username}`
-                  }
-                  onClick={() => setStatusUser(user)}
-                >
-                  {user.active ? (
-                    <BlockIcon fontSize="small" />
-                  ) : (
-                    <CheckCircleIcon fontSize="small" />
-                  )}
-                </IconButton>
-              </span>
-            </Tooltip>
-          </Stack>
-        );
-      },
-    },
-  ];
-
   return (
-    <Box>
+    <Box sx={{ width: "100%", minWidth: 0 }}>
+
+      {/* Page Header */}
       <PageHeader
         title="User Management"
         description="Manage application users and access permissions."
@@ -314,6 +173,7 @@ export default function UsersPage() {
         }
       />
 
+      {/* User Summary */}
       <Paper
         variant="outlined"
         sx={{
@@ -325,7 +185,7 @@ export default function UsersPage() {
           variant="body2"
           color="text.secondary"
         >
-          {search.trim() || role || status
+          {hasFilters
             ? "Matching Users"
             : "Total Registered Users"}
         </Typography>
@@ -341,6 +201,7 @@ export default function UsersPage() {
         </Typography>
       </Paper>
 
+      {/* API Error */}
       {usersQuery.isError && (
         <Alert
           severity="error"
@@ -348,6 +209,7 @@ export default function UsersPage() {
           action={
             <Button
               color="inherit"
+              size="small"
               onClick={() => usersQuery.refetch()}
             >
               Retry
@@ -358,6 +220,7 @@ export default function UsersPage() {
         </Alert>
       )}
 
+      {/* Registered Users */}
       <Paper
         variant="outlined"
         sx={{
@@ -382,91 +245,44 @@ export default function UsersPage() {
           </Typography>
 
           <Tooltip title="Refresh users">
-            <IconButton
-              aria-label="Refresh users"
-              disabled={usersQuery.isFetching}
-              onClick={() => usersQuery.refetch()}
-            >
-              <RefreshIcon />
-            </IconButton>
+            <span>
+              <IconButton
+                aria-label="Refresh users"
+                disabled={usersQuery.isFetching}
+                onClick={() => usersQuery.refetch()}
+              >
+                <RefreshIcon />
+              </IconButton>
+            </span>
           </Tooltip>
         </Stack>
 
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 2 }}>
-          <TextField
-            label="Search name, username or email"
-            size="small"
-            value={search}
-            sx={{ flex: 1 }}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPaginationModel((model) => ({ ...model, page: 0 }));
-            }}
-          />
-          <TextField
-            select
-            label="Role"
-            size="small"
-            value={role}
-            sx={{ minWidth: 180 }}
-            onChange={(event) => {
-              setRole(event.target.value as RoleType | "");
-              setPaginationModel((model) => ({ ...model, page: 0 }));
-            }}
-          >
-            <MenuItem value="">All roles</MenuItem>
-            {Object.entries(ROLE_LABELS).map(([value, label]) => (
-              <MenuItem key={value} value={value}>{label}</MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            select
-            label="Status"
-            size="small"
-            value={status}
-            sx={{ minWidth: 140 }}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPaginationModel((model) => ({ ...model, page: 0 }));
-            }}
-          >
-            <MenuItem value="">All statuses</MenuItem>
-            <MenuItem value="active">Active</MenuItem>
-            <MenuItem value="inactive">Inactive</MenuItem>
-          </TextField>
-        </Stack>
-        <Box sx={{ height: 620, width: "100%" }}>
-          <DataGrid<User>
-            rows={usersQuery.data?.content ?? []}
-            columns={columns}
-            loading={usersQuery.isFetching}
-            rowCount={
-              usersQuery.data?.totalElements ?? 0
-            }
-            paginationMode="server"
-            paginationModel={paginationModel}
-            onPaginationModelChange={
-              setPaginationModel
-            }
-            pageSizeOptions={[10, 20, 50, 100]}
-            disableRowSelectionOnClick
-            disableColumnFilter
-            disableColumnMenu
-            disableColumnSelector
-            rowHeight={60}
-            sx={{
-              border: 0,
-              "& .MuiDataGrid-columnHeaders": {
-                backgroundColor: "#F8FAFC",
-              },
-              "& .MuiDataGrid-columnHeaderTitle": {
-                fontWeight: 600,
-              },
-            }}
-          />
-        </Box>
+        {/* Filters */}
+        <UserFilters
+          search={search}
+          role={role}
+          status={status}
+          onSearchChange={handleSearchChange}
+          onRoleChange={handleRoleChange}
+          onStatusChange={handleStatusFilterChange}
+          onReset={handleResetFilters}
+        />
+
+        {/* User Table */}
+        <UserTable
+          users={usersQuery.data?.content ?? []}
+          totalUsers={usersQuery.data?.totalElements ?? 0}
+          loading={usersQuery.isFetching}
+          currentUserId={currentUser?.id}
+          paginationModel={paginationModel}
+          onPaginationChange={setPaginationModel}
+          onEdit={setEditUser}
+          onResetPassword={setPasswordUser}
+          onStatusChange={setStatusUser}
+        />
       </Paper>
 
+      {/* Create User Dialog */}
       <CreateUserDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -475,6 +291,7 @@ export default function UsersPage() {
         }
       />
 
+      {/* Edit User Dialog */}
       {editUser && (
         <EditUserDialog
           key={editUser.id}
@@ -486,6 +303,7 @@ export default function UsersPage() {
         />
       )}
 
+      {/* Reset Password Dialog */}
       {passwordUser && (
         <ResetPasswordDialog
           key={passwordUser.id}
@@ -497,8 +315,9 @@ export default function UsersPage() {
         />
       )}
 
+      {/* Status Confirmation */}
       <ConfirmDialog
-        open={!!statusUser}
+        open={statusUser !== null}
         title={
           statusUser?.active
             ? "Deactivate User"
@@ -507,7 +326,7 @@ export default function UsersPage() {
         message={
           statusUser?.active
             ? `Deactivate ${statusUser.fullName}? This user will no longer be able to access the application.`
-            : `Activate ${statusUser?.fullName ?? ""}? This user will regain application access.`
+            : `Activate ${statusUser?.fullName ?? ""}? This user will regain application access subject to assigned permissions.`
         }
         confirmLabel={
           statusUser?.active
@@ -516,11 +335,16 @@ export default function UsersPage() {
         }
         loading={updateStatus.isPending}
         onConfirm={handleStatusChange}
-        onCancel={() => setStatusUser(null)}
+        onCancel={() => {
+          if (!updateStatus.isPending) {
+            setStatusUser(null);
+          }
+        }}
       />
 
+      {/* Notifications */}
       <Snackbar
-        open={!!notification}
+        open={notification !== null}
         autoHideDuration={5000}
         onClose={() => setNotification(null)}
         anchorOrigin={{
@@ -529,9 +353,7 @@ export default function UsersPage() {
         }}
       >
         <Alert
-          severity={
-            notification?.severity ?? "success"
-          }
+          severity={notification?.severity ?? "success"}
           variant="filled"
           onClose={() => setNotification(null)}
         >

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const roleSchema = z.enum([
+  "SUPER_ADMIN",
   "ADMIN",
   "SUPERVISOR",
   "PRODUCTION_MANAGER",

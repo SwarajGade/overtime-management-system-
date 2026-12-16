@@ -19,8 +19,9 @@ import com.otms.overtime.dto.OvertimeResponse;
 import com.otms.overtime.entity.OvertimeRequest;
 import com.otms.overtime.mapper.OvertimeMapper;
 import com.otms.overtime.repository.OvertimeRequestRepository;
-import com.otms.user.entity.User;
-import com.otms.user.repository.UserRepository;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
+
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Set;

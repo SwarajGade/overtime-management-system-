@@ -12,6 +12,7 @@ export const DEFAULT_PAGE_SIZE = 20;
 export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 export const ROLE_LABELS: Record<RoleType, string> = {
+  SUPER_ADMIN: "Super Admin",
   ADMIN: "Administrator",
   SUPERVISOR: "Supervisor",
   PRODUCTION_MANAGER: "Production Manager",
@@ -36,6 +37,7 @@ export const OVERTIME_STATUS_LABELS:
 export const ROUTES = {
   LOGIN: "/login",
   DASHBOARD: "/dashboard",
+  Roles: "/roles",
   USERS: "/users",
   DEPARTMENTS: "/departments",
   EMPLOYEES: "/employees",

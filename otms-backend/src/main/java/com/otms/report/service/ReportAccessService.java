@@ -3,8 +3,8 @@ package com.otms.report.service;
 import com.otms.assignment.service.AssignmentAccessService;
 import com.otms.common.enums.RoleType;
 import com.otms.report.dto.ReportScope;
-import com.otms.user.entity.User;
-import com.otms.user.repository.UserRepository;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 

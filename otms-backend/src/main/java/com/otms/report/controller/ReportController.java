@@ -28,6 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @PreAuthorize("""
                 hasAnyRole(
+                    'SUPER_ADMIN',
                     'ADMIN',
                     'SUPERVISOR',
                     'PRODUCTION_MANAGER',

@@ -25,9 +25,8 @@ import com.otms.overtime.repository
 import com.otms.overtime.repository
         .OvertimeRequestItemRepository;
 import com.otms.overtime.service.OvertimeService;
-
-import com.otms.user.entity.User;
-import com.otms.user.repository.UserRepository;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 

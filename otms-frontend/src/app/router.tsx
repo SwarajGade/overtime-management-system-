@@ -17,15 +17,14 @@ import PublicRoute from "../routes/PublicRoute";
 import RoleRoute from "../routes/RoleRoute";
 
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
-import ProfilePage from "../features/auth/pages/ProfilePage";
+import ProfilePage from "../features/profile/pages/ProfilePage";
 
-// import OsTicketPage from "../features/osticket/pages/OsTicketPage";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
 const DashboardLayout = lazy(() => import("../layouts/DashboardLayout"));
 const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardPage"));
-const HomePage = lazy(() => import("../features/home/HomePage"));
+const HomePage = lazy(() => import("../features/applications/pages/ApplicationsPage"));
 const UsersPage = lazy(() => import("../features/users/pages/UsersPage"));
 const DepartmentsPage = lazy(() => import("../features/departments/DepartmentsPage"));
 const EmployeesPage = lazy(() => import("../features/employees/EmployeesPage"));
@@ -34,7 +33,10 @@ const AssignedEmployeesPage = lazy(() => import("../features/overtime/AssignedEm
 const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEditorPage"));
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
-const OsTicketPage = lazy(() => import("../features/osticket/pages/OsTicketPage"));
+const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
+const OutpassDashboardPage = lazy(() => import("../features/outpass/pages/OutpassDashboardPage"));
+const OutpassTypesPage = lazy(() => import("../features/outpass/pages/OutPassTypesPage"));
+const RoleManagementPage = lazy(() => import("../features/roles/pages/RoleManagementPage"));
 
 function NotFoundPage() {
   return (
@@ -105,7 +107,10 @@ export const router = createBrowserRouter([
             path: "dashboard",
             element: <DashboardPage />,
           },
-
+          {
+            path: "outpass/dashboard",
+            element: <OutpassDashboardPage />,
+          },
           {
             path: "profile",
             element: <ProfilePage />,
@@ -119,6 +124,28 @@ export const router = createBrowserRouter([
           {
             path: "reports",
             element: <ReportsPage />,
+          },
+
+          // SUPER ADMIN ROUTES
+          {
+            element: (
+              <RoleRoute allowedRoles={["SUPER_ADMIN"]} />
+            ),
+
+            children: [
+              {
+                path: "roles",
+                element: <RoleManagementPage />,
+              },
+              {
+                path: "users",
+                element: <UsersPage />,
+              },
+              {
+                path: "dashboard",
+                element: <DashboardPage />,
+              },
+            ],
           },
 
           // ADMIN ROUTES
@@ -145,7 +172,14 @@ export const router = createBrowserRouter([
 
           {
             element: <RoleRoute allowedRoles={["ADMIN", "MANAGEMENT"]} />,
-            children: [{ path: "employees", element: <EmployeesPage /> }],
+            children: [{
+              path: "employees", element: <EmployeesPage />,
+
+            }, {
+              path: "outpass/types", element: <OutpassTypesPage />,
+
+            },
+            ],
           },
 
           // SUPERVISOR ROUTES
@@ -202,6 +236,7 @@ export const router = createBrowserRouter([
               element: <OvertimeRequestsPage key="general-manager" mode="general-manager" />,
             }],
           },
+
 
           {
             element: (

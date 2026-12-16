@@ -19,9 +19,8 @@ import com.otms.overtime.entity.*;
 import com.otms.overtime.mapper.OvertimeMapper;
 import com.otms.overtime.repository.*;
 import com.otms.overtime.util.OvertimeTimeUtils;
-
-import com.otms.user.entity.User;
-import com.otms.user.repository.UserRepository;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 

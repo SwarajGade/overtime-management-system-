@@ -25,7 +25,7 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/v1/approvals/management")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+@PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN', 'MANAGEMENT')")
 public class ManagementApprovalController {
 
     private final ManagementApprovalService

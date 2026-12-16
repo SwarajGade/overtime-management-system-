@@ -3,34 +3,26 @@ import {
   Box,
   Drawer,
   Toolbar,
-  Typography,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Divider,
   Collapse,
+  Chip,
 } from "@mui/material";
 
-import AccessTimeIcon from
-  "@mui/icons-material/AccessTime";
-
-import LogoutIcon from
-  "@mui/icons-material/Logout";
+import LogoutIcon from "@mui/icons-material/Logout";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-
 import { NavLink, useLocation } from "react-router-dom";
-
 import { useAuth } from "../features/auth/hooks/useAuth";
-
 import { navigationItems } from "../config/navigation";
+import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
+import CompanyBrand from "../features/applications/components/CompanyBrand";
 
-import { ROLE_LABELS } from "../config/constants";
-
-import { Chip } from "@mui/material";
 
 export const DRAWER_WIDTH = 250;
 
@@ -49,10 +41,17 @@ export default function Sidebar({
     master: false,
     overtime: false,
   });
+  const isOutpass =
+    pathname === "/outpass" ||
+    pathname.startsWith("/outpass/");
 
   const items = navigationItems.filter(
     (item) =>
       user && item.roles.includes(user.role)
+  );
+
+  const outpassItems = outpassNavigationItems.filter(
+    (item) => user && item.roles.includes(user.role)
   );
   const directItems = items.filter((item) => !item.section);
   const masterItems = items.filter((item) => item.section === "master");
@@ -70,12 +69,17 @@ export default function Sidebar({
   }, [pathname, user]);
 
   const itemStyles = {
-    borderRadius: 1,
-    mb: 0.5,
+    borderRadius: 2,
+    mb: 0.75,
+    minHeight: 44,
     color: "#CBD5E1",
-    "&.active": { backgroundColor: "#2563EB", color: "#FFFFFF" },
-    "&:hover": { backgroundColor: "#1E293B" },
-    "&.active:hover": { backgroundColor: "#1D4ED8" },
+    transition: "background-color 0.2s ease",
+    "& .MuiListItemText-primary": { fontSize: "0.875rem", fontWeight: 500, },
+    "& .MuiSvgIcon-root": { fontSize: 21, },
+    "&.active": { backgroundColor: "rgba(212, 183, 122, 0.12)", color: "#D4B77A", boxShadow: "inset 3px 0 0 #D4B77A", },
+    "&.active .MuiListItemText-primary": { fontWeight: 600, },
+    "&:hover": { backgroundColor: "#1E293B", },
+    "&.active:hover": { backgroundColor: "rgba(212, 183, 122, 0.18)", },
   };
 
   function renderItem(item: (typeof navigationItems)[number], nested = false) {
@@ -94,7 +98,7 @@ export default function Sidebar({
             primary={item.label}
             secondary={
               <Chip label="Coming soon" size="small" variant="outlined"
-                sx={{ mt: 0.5, height: 18, fontSize: "10px", fontWeight: 500, color: "#FBBF24", borderColor: "#FBBF24", }}/>
+                sx={{ mt: 0.5, height: 18, fontSize: "10px", fontWeight: 500, color: "#FBBF24", borderColor: "#FBBF24", }} />
             }
             slotProps={{
               secondary: {
@@ -145,46 +149,88 @@ export default function Sidebar({
   }
 
   const drawerContent = (
-    <Box
-      sx={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <Toolbar sx={{ gap: 1.5 }}>
-        <AccessTimeIcon sx={{ color: "#93C5FD" }} />
-
-        <Typography variant="h6">
-          OTMS
-        </Typography>
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden", }}>
+      <Toolbar
+        disableGutters
+        sx={{ px: 2.5, py: 2.5, flexShrink: 0, flexDirection: "column", alignItems: "flex-start", gap: 1.5, }} >
+        <CompanyBrand size="small" darkBackground />
+        {/* <Typography variant="caption" sx={{ color: "#94A3B8", fontWeight: 500, letterSpacing: 1, }}
+        >
+          {isOutpass
+            ? "OUT PASS MANAGEMENT"
+            : "OVERTIME MANAGEMENT"}
+        </Typography> */}
       </Toolbar>
+
 
       <Divider sx={{ borderColor: "#334155" }} />
 
-      <Box sx={{ px: 3, py: 2 }}>
+      {/* Logged-in user role
+      <Box sx={{ px: 3, py: 2, flexShrink: 0 }}>
         <Typography
           variant="caption"
           sx={{ color: "#94A3B8" }}
         >
           {user ? ROLE_LABELS[user.role] : ""}
         </Typography>
-      </Box>
+      </Box> */}
 
-      <List sx={{ px: 1.5, flexGrow: 1, overflowY: "auto" }}>
-        {directItems.map((item) => renderItem(item))}
-        {renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
-        {renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
+      {/* Application-specific navigation */}
+      <List
+        sx={{
+          px: 1.5,
+          flexGrow: 1,
+          overflowY: "auto",
+          overflowX: "hidden",
+          minHeight: 0,
+        }}>
+        {/* <Typography variant="caption" sx={{ display: "block", px: 2, mb: 1.5, color: "#94A3B8", fontSize: "0.65rem", fontWeight: 600, letterSpacing: 1.5, }}>
+          NAVIGATION
+        </Typography> */}
+        {isOutpass ? (
+          <>
+            {outpassItems.map((item) =>
+              renderItem(item)
+            )}
+          </>
+        ) : (
+          <>
+            {directItems.map((item) =>
+              renderItem(item)
+            )}
+
+            {renderSection(
+              "master",
+              "Master",
+              BusinessOutlinedIcon,
+              masterItems
+            )}
+
+            {renderSection(
+              "overtime",
+              "Overtime",
+              AccessTimeOutlinedIcon,
+              overtimeItems
+            )}
+          </>
+        )}
       </List>
 
       <Divider sx={{ borderColor: "#334155" }} />
 
-      <List sx={{ p: 1.5 }}>
+      {/* Logout */}
+      <List sx={{ p: 1.5, flexShrink: 0 }}>
         <ListItemButton
           onClick={logout}
           sx={{
-            borderRadius: 1,
+            borderRadius: 2,
             color: "#CBD5E1",
+            minHeight: 44,
+
+            "&:hover": {
+              backgroundColor: "rgba(239, 68, 68, 0.12)",
+              color: "#FCA5A5",
+            },
           }}
         >
           <ListItemIcon sx={{ color: "inherit" }}>
@@ -193,16 +239,19 @@ export default function Sidebar({
 
           <ListItemText primary="Logout" />
         </ListItemButton>
-
       </List>
+
+
     </Box>
   );
+
 
   const paperStyles = {
     width: DRAWER_WIDTH,
     boxSizing: "border-box",
     backgroundColor: "#0F172A",
     color: "#FFFFFF",
+    borderRight: "1px solid #1E293B",
   };
 
   return (
