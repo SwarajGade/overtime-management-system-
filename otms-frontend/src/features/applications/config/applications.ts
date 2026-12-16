@@ -49,9 +49,10 @@ export const applications: ApplicationConfig[] = [
     backgroundColor: "#D1FAE5",
   },
   {
-    name: "Performance Reports",
+    name: "Performance Reports", // costing and employee performance reports
     description: "Monitor employee and department performance.",
     icon: AssessmentOutlinedIcon,
+    path: "/osticket",  //"/performance",
     roles: allRoles,
     color: "#EA580C",
     backgroundColor: "#FFEDD5",
@@ -96,4 +97,21 @@ export const applications: ApplicationConfig[] = [
     color: "#475569",
     backgroundColor: "#E2E8F0",
   },
+  {
+    name: "Metal Outstanding",
+    description: "Manage and track metal inventory and outstanding orders.",
+    icon: PrecisionManufacturingOutlinedIcon,
+    roles: allRoles,
+    color: "#475569",
+    backgroundColor: "#E2E8F0",
+  },
+  {
+    name: "Audit trail",
+    description: "Manage and track audit logs and activities.",
+    icon: PrecisionManufacturingOutlinedIcon,
+    roles: allRoles,
+    color: "#475569",
+    backgroundColor: "#E2E8F0",
+
+  }
 ];
