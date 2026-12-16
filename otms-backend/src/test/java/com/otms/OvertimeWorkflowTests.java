@@ -76,10 +76,11 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
 
     @Test
     void newlyLoggedInAdminCanCreateOvertimeDraft() throws Exception {
-        mvc.perform(post("/api/v1/users").with(as("qa-admin"))
+        mvc.perform(post("/api/v1/users").with(as("admin"))
                         .contentType(APPLICATION_JSON).content("""
                                 {"username":"qa-ot-admin","fullName":"QA OT Admin","role":"ADMIN",
-                                 "password":"Temporary-123"}
+                                 "password":"Temporary-123","employeeId":301,
+                                 "permissions":["OTMS_OVERTIME_CREATE"],"departmentIds":[201],"employeeIds":[301]}
                                 """))
                 .andExpect(status().isCreated());
         String login = mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON)
@@ -112,14 +113,14 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
 
     @Test
     void adminCanCreateOvertimeForImportedEmployeeWithoutJoiningDate() throws Exception {
-        String created = mvc.perform(post("/api/v1/employees").with(as("qa-admin"))
+        String created = mvc.perform(post("/api/v1/employees").with(as("admin"))
                         .contentType(APPLICATION_JSON).content("""
                                 [{"employeeCode":"QA-IMPORTED","fullName":"Imported Worker","departmentId":201}]
                                 """))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         Number employeeId = JsonPath.read(created, "$.data[0].id");
-        mvc.perform(post(OVERTIME).with(as("qa-admin")).contentType(APPLICATION_JSON)
+        mvc.perform(post(OVERTIME).with(as("admin")).contentType(APPLICATION_JSON)
                         .content("""
                                 {"departmentId":201,"workDate":"2026-01-31","employees":[
                                   {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00"}]}
@@ -256,7 +257,7 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
     @Test
     void removedAssignmentPreventsSubmissionOfAnExistingDraft() throws Exception {
         int id = createDraft(draft(WORK_DATE, EVENING, OVERNIGHT));
-        mvc.perform(delete("/api/v1/assignments/supervisors/102/employees/301").with(as("qa-admin")))
+        mvc.perform(delete("/api/v1/assignments/supervisors/102/employees/301").with(as("admin")))
                 .andExpect(status().isOk());
         submit(id).andExpect(status().isForbidden());
         mvc.perform(get(OVERTIME + "/{id}", id).with(as("qa-supervisor")))
@@ -338,7 +339,7 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
                         .param("fromDate", WORK_DATE).param("toDate", WORK_DATE))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].status").value("APPROVED"))
                 .andExpect(jsonPath("$.data[0].requestCount").value(1));
-        mvc.perform(get(REPORTS + "/departments").with(as("qa-admin")).param("departmentId", "202")
+        mvc.perform(get(REPORTS + "/departments").with(as("admin")).param("departmentId", "202")
                         .param("fromDate", WORK_DATE).param("toDate", WORK_DATE))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
     }

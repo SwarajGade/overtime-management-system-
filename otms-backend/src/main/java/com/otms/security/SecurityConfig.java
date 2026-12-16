@@ -7,7 +7,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,10 +18,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Arrays;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -62,7 +62,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            DaoAuthenticationProvider provider)
+            DaoAuthenticationProvider provider,
+            CorsConfigurationSource corsConfigurationSource)
             throws Exception {
 
         JwtAuthenticationFilter jwtFilter =
@@ -76,9 +77,7 @@ public class SecurityConfig {
 
                 .csrf(csrf -> csrf.disable())
 
-                .cors(cors -> cors.configurationSource(
-                        corsConfigurationSource()
-                ))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
 
                 .formLogin(form -> form.disable())
 
@@ -102,162 +101,59 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-
-                                // Public authentication API
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/v1/auth/login"
-                                ).permitAll()
-
-                                // Application health
-                                .requestMatchers(
-                                        "/actuator/health"
-                                ).permitAll()
-
-                                // Current user profile
-                                .requestMatchers(
-                                        "/api/v1/auth/me"
-                                ).authenticated()
-
-                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
-                                .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
-
-                                // User management
-                                .requestMatchers(
-                                        "/api/v1/users/**"
-                                ).hasRole("ADMIN")
-
-                                // Department read operations
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/departments",
-                                        "/api/v1/departments/**"
-                                ).hasAnyRole("ADMIN", "MANAGEMENT")
-
-                                // Department write operations
-                                .requestMatchers(
-                                        "/api/v1/departments",
-                                        "/api/v1/departments/**"
-                                ).hasRole("ADMIN")
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/employees/me"
-                                ).hasAnyRole("ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
-
-                                // Employee read operations
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/employees",
-                                        "/api/v1/employees/**"
-                                ).hasAnyRole("ADMIN", "MANAGEMENT")
-
-                                // Employee write operations
-                                .requestMatchers(
-                                        "/api/v1/employees",
-                                        "/api/v1/employees/**"
-                                ).hasRole("ADMIN")
-
-                                // Assignment read operations
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/assignments/**"
-                                ).hasAnyRole("ADMIN", "MANAGEMENT")
-
-                                // Assignment write operations
-                                .requestMatchers(
-                                        "/api/v1/assignments/**"
-                                ).hasRole("ADMIN")
-                                // Supervisor-specific listing
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/overtime/my-requests"
-                                ).hasAnyRole("ADMIN", "SUPERVISOR")
-
-// Read overtime details
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/overtime",
-                                        "/api/v1/overtime/**"
-                                ).hasAnyRole(
-                                        "ADMIN",
-                                        "SUPERVISOR",
-                                        "PRODUCTION_MANAGER",
-                                        "GENERAL_MANAGER",
-                                        "MANAGEMENT"
-                                )
-
-// Create, update, delete and submit drafts
-                                .requestMatchers(
-                                        "/api/v1/overtime",
-                                        "/api/v1/overtime/**"
-                                ).hasAnyRole("ADMIN", "SUPERVISOR")
-
-                                // Approval history
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/approvals/history/**"
-                                ).hasAnyRole(
-                                        "ADMIN",
-                                        "SUPERVISOR",
-                                        "PRODUCTION_MANAGER",
-                                        "GENERAL_MANAGER",
-                                        "MANAGEMENT"
-                                )
-
-// Production manager approval APIs
-                                .requestMatchers(
-                                        "/api/v1/approvals/production/**"
-                                ).hasAnyRole("ADMIN", "PRODUCTION_MANAGER")
-                                .requestMatchers(
-                                        "/api/v1/approvals/general-manager/**"
-                                ).hasAnyRole("ADMIN", "GENERAL_MANAGER")
-                                // Management approval APIs
-
-                                .requestMatchers(
-                                        "/api/v1/approvals/management/**"
-                                ).hasAnyRole("ADMIN", "MANAGEMENT")
-                                // Report export - restricted access
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/reports/export/**"
-                                ).hasAnyRole(
-                                        "ADMIN",
-                                        "MANAGEMENT"
-                                )
-
-// Common dashboard
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/dashboard",
-                                        "/api/v1/dashboard/**"
-                                ).hasAnyRole(
-                                        "ADMIN",
-                                        "SUPERVISOR",
-                                        "PRODUCTION_MANAGER",
-                                        "GENERAL_MANAGER",
-                                        "MANAGEMENT"
-                                )
-
-// Reporting APIs
-
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/v1/reports/**"
-                                ).hasAnyRole(
-                                        "ADMIN",
-                                        "SUPERVISOR",
-                                        "PRODUCTION_MANAGER",
-                                        "GENERAL_MANAGER",
-                                        "MANAGEMENT"
-                                )
-
-                                // Deny unconfigured endpoints
-                                .anyRequest().denyAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
+                        .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users", "/api/v1/users/**")
+                        .hasAuthority("OTMS_USERS_VIEW")
+                        .requestMatchers("/api/v1/users", "/api/v1/users/**")
+                        .hasAuthority("OVERALL_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/departments", "/api/v1/departments/**")
+                        .hasAuthority("OTMS_DEPARTMENTS_VIEW")
+                        .requestMatchers("/api/v1/departments", "/api/v1/departments/**")
+                        .hasAuthority("OTMS_DEPARTMENTS_MANAGE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/employees/me")
+                        .hasAuthority("OTMS_ASSIGNED_EMPLOYEES_VIEW")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/employees", "/api/v1/employees/**")
+                        .hasAuthority("OTMS_EMPLOYEES_VIEW")
+                        .requestMatchers("/api/v1/employees", "/api/v1/employees/**")
+                        .hasAuthority("OTMS_EMPLOYEES_MANAGE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assignments/**")
+                        .hasAuthority("OTMS_ASSIGNMENTS_VIEW")
+                        .requestMatchers("/api/v1/assignments/**")
+                        .hasAuthority("OTMS_ASSIGNMENTS_MANAGE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/outpass/types", "/api/v1/outpass/types/**")
+                        .hasAuthority("OUTPASS_TYPES_VIEW")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/outpass/types")
+                        .hasAuthority("OUTPASS_TYPES_CREATE")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/outpass/types/*")
+                        .hasAuthority("OUTPASS_TYPES_EDIT")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/outpass/types/*/status")
+                        .hasAuthority("OUTPASS_TYPES_STATUS")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/overtime")
+                        .hasAuthority("OTMS_OVERTIME_CREATE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/overtime", "/api/v1/overtime/**")
+                        .hasAuthority("OTMS_OVERTIME_REQUEST_VIEW")
+                        .requestMatchers("/api/v1/overtime", "/api/v1/overtime/**")
+                        .hasAuthority("OTMS_OVERTIME_REQUEST_EDIT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/approvals/history/**")
+                        .hasAuthority("OTMS_OVERTIME_REQUEST_VIEW")
+                        .requestMatchers("/api/v1/approvals/production/**")
+                        .hasAuthority("OTMS_PRODUCTION_APPROVE")
+                        .requestMatchers("/api/v1/approvals/general-manager/**")
+                        .hasAuthority("OTMS_GENERAL_MANAGER_APPROVE")
+                        .requestMatchers("/api/v1/approvals/management/**")
+                        .hasAuthority("OTMS_FINAL_APPROVE")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/export/**", "/api/v1/reports/export")
+                        .hasAuthority("OTMS_REPORTS_EXPORT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reports/**")
+                        .hasAuthority("OTMS_REPORTS_VIEW")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/dashboard", "/api/v1/dashboard/**")
+                        .hasAuthority("OTMS_DASHBOARD_VIEW")
+                        .anyRequest().denyAll()
                 )
-
                 .authenticationProvider(provider)
 
                 .addFilterBefore(
@@ -270,14 +166,14 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource
-    corsConfigurationSource() {
+    corsConfigurationSource(
+            @Value("${otms.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
 
         CorsConfiguration configuration =
                 new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173","http://192.168.4.211:5173")
-        );
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isEmpty()).toList());
 
         configuration.setAllowedMethods(
                 List.of(

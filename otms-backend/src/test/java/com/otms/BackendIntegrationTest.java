@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest(properties = {
+        "spring.liquibase.change-log=classpath:db/changelog/db.changelog-development.yaml",
         "logging.level.org.springframework.web=WARN",
         "logging.level.org.springframework.security=WARN"
 })

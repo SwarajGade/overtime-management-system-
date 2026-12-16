@@ -8,6 +8,7 @@ import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { hasPermission } from "../../config/access";
 
 interface Employee {
   id: number;
@@ -52,7 +53,7 @@ const pageSizes = [10, 20, 50, 100];
 
 export default function EmployeesPage() {
   const { user } = useAuth();
-  const canManage = user?.role === "ADMIN";
+  const canManage = hasPermission(user, "OTMS_EMPLOYEES_MANAGE");
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [search, setSearch] = useState("");

@@ -51,6 +51,7 @@ import { ROLE_LABELS } from "../../../config/constants";
 
 export default function UsersPage() {
   const { user: currentUser } = useAuth();
+  const canManage = currentUser?.fullAccess === true;
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<RoleType | "">("");
   const [status, setStatus] = useState("");
@@ -217,6 +218,7 @@ export default function UsersPage() {
         const isCurrentUser =
           user.id === currentUser?.id;
 
+        if (!canManage) return null;
         return (
           <Stack
             direction="row"
@@ -303,7 +305,7 @@ export default function UsersPage() {
       <PageHeader
         title="User Management"
         description="Manage application users and access permissions."
-        actions={
+        actions={canManage ?
           <Button
             variant="contained"
             startIcon={<AddIcon />}
@@ -311,7 +313,7 @@ export default function UsersPage() {
           >
             Add User
           </Button>
-        }
+        : undefined}
       />
 
       <Paper
@@ -467,13 +469,13 @@ export default function UsersPage() {
         </Box>
       </Paper>
 
-      <CreateUserDialog
+      {canManage && <CreateUserDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() =>
           showSuccess("User created successfully")
         }
-      />
+      />}
 
       {editUser && (
         <EditUserDialog

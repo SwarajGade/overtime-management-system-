@@ -30,10 +30,11 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
 
     @Test
     void temporarySessionsHaveLimitedAccessAndBothPasswordChangesInvalidateOldTokens() throws Exception {
-        String created = mvc.perform(post("/api/v1/users").with(as("qa-admin"))
+        String created = mvc.perform(post("/api/v1/users").with(as("admin"))
                         .contentType(APPLICATION_JSON).content("""
                                 {"username":"qa-login","fullName":"QA Login","role":"SUPERVISOR",
-                                 "password":"Temporary-123"}
+                                 "password":"Temporary-123","employeeId":301,
+                                 "permissions":[],"departmentIds":[],"employeeIds":[]}
                                 """))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -52,8 +53,8 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
                 .andExpect(status().isUnauthorized());
 
         String active = login("Replacement-456", false);
-        mvc.perform(get("/api/v1/dashboard").header(AUTHORIZATION, active)).andExpect(status().isOk());
-        mvc.perform(patch("/api/v1/users/{id}/password", id).with(as("qa-admin"))
+        mvc.perform(get("/api/v1/dashboard").header(AUTHORIZATION, active)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/users/{id}/password", id).with(as("admin"))
                         .contentType(APPLICATION_JSON).content("""
                                 {"newPassword":"Reset-789"}
                                 """))
@@ -67,7 +68,7 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
 
     @Test
     void userSearchAppliesRoleAndStatusBeforePagination() throws Exception {
-        var admin = as("qa-admin");
+        var admin = as("admin");
         mvc.perform(get("/api/v1/users").with(admin).param("size", "2").param("sort", "id,asc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalPages").value(4))
@@ -87,9 +88,9 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
     }
 
     @Test
-    void deactivationBlocksExistingSessionsAndProtectsTheLastAdmin() throws Exception {
+    void deactivationBlocksExistingSessionsAndProtectsOverallAdmin() throws Exception {
         var supervisor = as("qa-supervisor");
-        var admin = as("qa-admin");
+        var admin = as("admin");
         mvc.perform(get("/api/v1/dashboard").with(supervisor)).andExpect(status().isOk());
         mvc.perform(patch("/api/v1/users/102/status").with(admin).contentType(APPLICATION_JSON)
                         .content("{\"active\":false}"))
@@ -104,7 +105,7 @@ class AccountAndAssignmentTests extends BackendIntegrationTest {
 
     @Test
     void departmentAccessAndExclusiveEmployeeAssignmentsAreEnforcedDuringTransfer() throws Exception {
-        var admin = as("qa-admin");
+        var admin = as("admin");
         String assignment = """
                 {"supervisorId":105,"employeeIds":[301]}
                 """;

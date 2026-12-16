@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { PERMISSION_GROUPS } from "../types/permissions";
+
+const permissionCodes = Object.values(PERMISSION_GROUPS).flat();
+const accessSchema = {
+  employeeId: z.number().int().positive("Select an employee"),
+  permissions: z.array(z.enum(permissionCodes)),
+  departmentIds: z.array(z.number().int().positive()),
+  employeeIds: z.array(z.number().int().positive()),
+};
 
 export const roleSchema = z.enum([
   "ADMIN",
@@ -57,6 +66,7 @@ export const createUserSchema = z
     role: roleSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
+    ...accessSchema,
   })
   .refine(
     (data) => data.password === data.confirmPassword,
@@ -70,6 +80,7 @@ export const updateUserSchema = z.object({
   fullName: fullNameSchema,
   email: emailSchema,
   role: roleSchema,
+  ...accessSchema,
 });
 
 export const resetPasswordSchema = z

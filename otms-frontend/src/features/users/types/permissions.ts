@@ -1,0 +1,23 @@
+export const PERMISSION_GROUPS = {
+  "OTMS · Master data": [
+    "OTMS_USERS_VIEW", "OTMS_USERS_MANAGE", "OTMS_DEPARTMENTS_VIEW",
+    "OTMS_DEPARTMENTS_MANAGE", "OTMS_EMPLOYEES_VIEW", "OTMS_EMPLOYEES_MANAGE",
+    "OTMS_ASSIGNMENTS_VIEW", "OTMS_ASSIGNMENTS_MANAGE", "OTMS_ASSIGNED_EMPLOYEES_VIEW",
+  ],
+  "OTMS · Overtime": [
+    "OTMS_DASHBOARD_VIEW", "OTMS_OVERTIME_CREATE", "OTMS_OVERTIME_REQUEST_VIEW",
+    "OTMS_OVERTIME_REQUEST_EDIT", "OTMS_PRODUCTION_APPROVE",
+    "OTMS_GENERAL_MANAGER_APPROVE", "OTMS_FINAL_APPROVE",
+    "OTMS_REPORTS_VIEW", "OTMS_REPORTS_EXPORT",
+  ],
+  "Out Pass": [
+    "OUTPASS_DASHBOARD_VIEW", "OUTPASS_TYPES_VIEW", "OUTPASS_TYPES_CREATE",
+    "OUTPASS_TYPES_EDIT", "OUTPASS_TYPES_STATUS",
+  ],
+} as const;
+
+export type PermissionCode = (typeof PERMISSION_GROUPS)[keyof typeof PERMISSION_GROUPS][number];
+
+export const permissionLabel = (code: PermissionCode) =>
+  code.replace(/^OTMS_|^OUTPASS_/, "").replaceAll("_", " ").toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());

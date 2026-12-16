@@ -16,6 +16,7 @@ import { useAuth } from
 
 import LoadingSpinner from
   "../components/common/LoadingSpinner";
+import { canAccessPath } from "../config/access";
 
 export default function ProtectedRoute() {
   const {
@@ -74,6 +75,9 @@ export default function ProtectedRoute() {
   }
   if (!user?.passwordChangeRequired && location.pathname === changePath) {
     return <Navigate to="/" replace />;
+  }
+  if (!canAccessPath(user, location.pathname)) {
+    return <Navigate to="/403" replace />;
   }
   return <Outlet />;
 }

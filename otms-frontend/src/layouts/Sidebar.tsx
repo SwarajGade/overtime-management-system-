@@ -3,7 +3,6 @@ import {
   Box,
   Drawer,
   Toolbar,
-  Typography,
   List,
   ListItemButton,
   ListItemIcon,
@@ -21,6 +20,15 @@ import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+<<<<<<< Updated upstream
+=======
+import { NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import { navigationItems } from "../config/navigation";
+import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
+import CompanyBrand from "../features/applications/components/CompanyBrand";
+import { canAccessPath } from "../config/access";
+>>>>>>> Stashed changes
 
 import { NavLink, useLocation } from "react-router-dom";
 
@@ -52,15 +60,22 @@ export default function Sidebar({
 
   const items = navigationItems.filter(
     (item) =>
-      user && item.roles.includes(user.role)
+      user && canAccessPath(user, item.path)
   );
+<<<<<<< Updated upstream
+=======
+
+  const outpassItems = outpassNavigationItems.filter(
+    (item) => user && canAccessPath(user, item.path)
+  );
+>>>>>>> Stashed changes
   const directItems = items.filter((item) => !item.section);
   const masterItems = items.filter((item) => item.section === "master");
   const overtimeItems = items.filter((item) => item.section === "overtime");
 
   useEffect(() => {
     const current = navigationItems.find((item) => item.path === pathname &&
-      user && item.roles.includes(user.role));
+      user && canAccessPath(user, item.path));
     const section = current?.section ||
       (pathname.startsWith("/overtime/") || pathname.startsWith("/approvals/")
         ? "overtime" : undefined);

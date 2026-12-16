@@ -22,6 +22,7 @@ import com.otms.overtime.util.OvertimeTimeUtils;
 
 import com.otms.user.entity.User;
 import com.otms.user.repository.UserRepository;
+import com.otms.security.AccessScopeService;
 
 import org.springframework.beans.factory.annotation.Value;
 
@@ -55,6 +56,7 @@ public class OvertimeService {
     private final UserRepository userRepository;
 
     private final AssignmentAccessService assignmentAccessService;
+    private final AccessScopeService accessScopeService;
 
     private final AssignmentRepository assignmentRepository;
 
@@ -91,6 +93,7 @@ public class OvertimeService {
 
         Department department =
                 findActiveDepartment(dto.departmentId());
+        accessScopeService.requireDepartment(author, department.getId());
 
         OvertimeRequest request =
                 new OvertimeRequest();
@@ -129,6 +132,7 @@ public class OvertimeService {
 
         Department department =
                 findActiveDepartment(dto.departmentId());
+        accessScopeService.requireDepartment(author, department.getId());
 
         request.setDepartment(department);
 
@@ -294,7 +298,9 @@ public class OvertimeService {
         return requestRepository.findRequestsByScope(
 
                 author.getId(),
-                author.getRole() == RoleType.ADMIN,
+                accessScopeService.isScopeEnforcement()
+                        ? accessScopeService.isOverallAdmin(author)
+                        : author.getRole() == RoleType.ADMIN,
 
                 status,
 
@@ -401,7 +407,8 @@ public class OvertimeService {
             LocalDate workDate,
             User author) {
 
-        if (author.getRole() != RoleType.ADMIN) {
+        accessScopeService.requireEmployee(author, departmentId, employee.getId());
+        if (!accessScopeService.isScopeEnforcement() && author.getRole() != RoleType.ADMIN) {
             assignmentAccessService.requireSupervisorEmployeeAccess(employee.getId());
         }
 
@@ -517,7 +524,8 @@ public class OvertimeService {
 
         User user = getCurrentUser();
 
-        if (user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN) {
+        if (!accessScopeService.isScopeEnforcement()
+                && user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN) {
 
             throw new AccessDeniedException(
                     "Supervisor or admin access required"
@@ -533,7 +541,7 @@ public class OvertimeService {
 
             User author) {
 
-        if (author.getRole() != RoleType.ADMIN
+        if (!accessScopeService.isOverallAdmin(author)
                 && !request.getSupervisor().getId().equals(author.getId())) {
 
             throw new AccessDeniedException(
@@ -547,6 +555,13 @@ public class OvertimeService {
             OvertimeRequest request,
 
             User user) {
+
+        if (accessScopeService.isScopeEnforcement()) {
+            accessScopeService.requireDepartment(user, request.getDepartment().getId());
+            request.getItems().forEach(item -> accessScopeService.requireEmployee(
+                    user, request.getDepartment().getId(), item.getEmployee().getId()));
+            return;
+        }
 
         switch (user.getRole()) {
 

@@ -1,8 +1,9 @@
 package com.otms.security;
 
 import java.io.Serial;
-import java.util.List;
 import java.util.UUID;
+import java.util.Arrays;
+import java.util.stream.Stream;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -27,11 +28,18 @@ public final class OtmsPrincipal extends User {
                 true,
                 true,
                 true,
-                List.of(
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + user.getRole().name()
-                        )
-                )
+                Stream.concat(Stream.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())),
+                ("admin".equals(user.getUsername())
+                        ? Arrays.stream(PermissionCode.values())
+                        : user.getPermissions().stream())
+                        .map(permission -> new SimpleGrantedAuthority(permission.name())))
+                        .collect(java.util.stream.Collectors.collectingAndThen(
+                                java.util.stream.Collectors.toList(), authorities -> {
+                                    if ("admin".equals(user.getUsername())) {
+                                        authorities.add(new SimpleGrantedAuthority("OVERALL_ADMIN"));
+                                    }
+                                    return authorities;
+                                }))
         );
 
         this.credentialVersion = user.getCredentialVersion();

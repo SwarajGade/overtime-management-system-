@@ -9,6 +9,9 @@ import com.otms.user.dto.*;
 import com.otms.user.entity.User;
 import com.otms.user.mapper.UserMapper;
 import com.otms.user.repository.UserRepository;
+import com.otms.employee.repository.EmployeeRepository;
+import com.otms.department.repository.DepartmentRepository;
+import com.otms.security.PermissionCode;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.regex.Pattern;
 
 @Service
@@ -33,6 +38,8 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final EmployeeRepository employeeRepository;
+    private final DepartmentRepository departmentRepository;
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
@@ -46,6 +53,9 @@ public class UserService {
                     "Username already exists"
             );
         }
+        if ("admin".equals(username)) {
+            throw new BusinessException("The overall administrator must be provisioned separately");
+        }
 
         User user = new User();
 
@@ -56,6 +66,7 @@ public class UserService {
         user.setFullName(request.fullName().trim());
         user.setEmail(normalizeEmail(request.email()));
         user.setRole(request.role());
+        applyAccess(user, request.employeeId(), request.permissions(), request.departmentIds(), request.employeeIds());
         user.setActive(true);
         user.setPasswordChangeRequired(true);
 
@@ -100,13 +111,14 @@ public class UserService {
 
         User user = findUser(id);
 
-        if (request.role() != RoleType.ADMIN) {
-            validateAdminRemoval(user);
+        if ("admin".equals(user.getUsername()) && request.role() != RoleType.ADMIN) {
+            throw new BusinessException("The overall administrator designation cannot be changed");
         }
 
         user.setFullName(request.fullName().trim());
         user.setEmail(normalizeEmail(request.email()));
         user.setRole(request.role());
+        applyAccess(user, request.employeeId(), request.permissions(), request.departmentIds(), request.employeeIds());
 
         return userMapper.toResponse(
                 userRepository.saveAndFlush(user)
@@ -180,17 +192,40 @@ public class UserService {
                 );
     }
 
+    private void applyAccess(User user, Long employeeId, Set<PermissionCode> permissions,
+                             Set<Long> departmentIds, Set<Long> employeeIds) {
+        var employee = employeeRepository.findByIdAndActiveTrue(employeeId)
+                .orElseThrow(() -> new BusinessException("Select an active employee for this account"));
+        userRepository.findByEmployee_Id(employeeId).ifPresent(existing -> {
+            if (!existing.getId().equals(user.getId())) {
+                throw new ConflictException("Employee already has a user account");
+            }
+        });
+        var departments = departmentRepository.findAllById(departmentIds);
+        if (departments.size() != departmentIds.size()
+                || departments.stream().anyMatch(department -> !department.isActive())) {
+            throw new BusinessException("Access scope contains an invalid department");
+        }
+        var scopedEmployees = employeeRepository.findAllById(employeeIds);
+        if (scopedEmployees.size() != employeeIds.size()
+                || scopedEmployees.stream().anyMatch(scoped -> !scoped.isActive()
+                        || !departmentIds.contains(scoped.getDepartment().getId()))) {
+            throw new BusinessException("Access scope employees must be active and in selected departments");
+        }
+        var expanded = new HashSet<>(permissions);
+        permissions.forEach(permission -> expanded.add(permission.impliedView()));
+        user.setEmployee(employee);
+        user.getPermissions().clear();
+        user.getPermissions().addAll(expanded);
+        user.getAccessDepartmentIds().clear();
+        user.getAccessDepartmentIds().addAll(departmentIds);
+        user.getAccessEmployeeIds().clear();
+        user.getAccessEmployeeIds().addAll(employeeIds);
+    }
+
     private void validateAdminRemoval(User user) {
-
-        if (user.isActive()
-                && user.getRole() == RoleType.ADMIN
-                && userRepository.countByRoleAndActiveTrue(
-                RoleType.ADMIN
-        ) <= 1) {
-
-            throw new BusinessException(
-                    "The last active administrator cannot be removed"
-            );
+        if ("admin".equals(user.getUsername())) {
+            throw new BusinessException("The overall administrator cannot be deactivated");
         }
     }
 

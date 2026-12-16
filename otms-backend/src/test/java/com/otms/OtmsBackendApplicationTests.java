@@ -15,6 +15,7 @@ import com.otms.common.exception.BusinessException;
 import com.otms.report.dto.ReportDepartmentOption;
 import com.otms.report.dto.ReportScope;
 import com.otms.report.repository.ReportRepository;
+import com.otms.security.PermissionCode;
 import com.otms.user.dto.CreateUserRequest;
 import com.otms.user.dto.ResetPasswordRequest;
 import com.otms.user.service.UserService;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 class OtmsBackendApplicationTests extends BackendIntegrationTest {
 
@@ -40,12 +42,9 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     void adminCanCreateAndApproveOvertimeThroughAllThreeStages() throws Exception {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
-        var admin = userService.createUser(new CreateUserRequest(
-                "qa-admin-" + suffix, "Temporary-123", "Workflow Admin", null, RoleType.ADMIN));
-        var supervisor = userService.createUser(new CreateUserRequest(
-                "qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", null, RoleType.SUPERVISOR));
-        var manager = userService.createUser(new CreateUserRequest(
-                "qa-manager-" + suffix, "Temporary-123", "Workflow Manager", null, RoleType.PRODUCTION_MANAGER));
+        var admin = userService.createUser(request("admin-" + suffix, "Temporary-123", "Workflow Admin", RoleType.ADMIN));
+        var supervisor = userService.createUser(request("qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", RoleType.SUPERVISOR));
+        var manager = userService.createUser(request("qa-manager-" + suffix, "Temporary-123", "Workflow Manager", RoleType.PRODUCTION_MANAGER));
         var departmentId = jdbc.queryForObject(
                 "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
                 Long.class, "OT-" + departmentSuffix, "Overtime Test");
@@ -58,8 +57,15 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
         jdbc.update("INSERT INTO ot_requests (supervisor_id, department_id, work_date) VALUES (?, ?, ?)",
                 supervisor.id(), departmentId, workDate);
 
-        var asAdmin = user(admin.username()).roles("ADMIN");
-        var asSupervisor = user(supervisor.username()).roles("SUPERVISOR");
+        var asAdmin = user(admin.username()).authorities(
+                java.util.stream.Stream.concat(
+                        java.util.stream.Stream.of(new SimpleGrantedAuthority("ROLE_ADMIN")),
+                        java.util.Arrays.stream(PermissionCode.values())
+                                .map(code -> new SimpleGrantedAuthority(code.name())))
+                        .toArray(SimpleGrantedAuthority[]::new));
+        var asSupervisor = user(supervisor.username()).authorities(
+                new SimpleGrantedAuthority("ROLE_SUPERVISOR"),
+                new SimpleGrantedAuthority("OTMS_OVERTIME_REQUEST_VIEW"));
         var asManager = user(manager.username()).roles("PRODUCTION_MANAGER");
         var draft = """
                 {"departmentId":%d,"workDate":"%s","employees":[
@@ -120,10 +126,8 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     void reportDepartmentOptionsRespectRoleScope() {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
-        var manager = userService.createUser(new CreateUserRequest(
-                "qa-manager-" + suffix, "Temporary-123", "Report Manager", null, RoleType.PRODUCTION_MANAGER));
-        var supervisor = userService.createUser(new CreateUserRequest(
-                "qa-supervisor-" + suffix, "Temporary-123", "Report Supervisor", null, RoleType.SUPERVISOR));
+        var manager = userService.createUser(request("qa-manager-" + suffix, "Temporary-123", "Report Manager", RoleType.PRODUCTION_MANAGER));
+        var supervisor = userService.createUser(request("qa-supervisor-" + suffix, "Temporary-123", "Report Supervisor", RoleType.SUPERVISOR));
         var assigned = jdbc.queryForObject(
                 "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
                 Long.class, "FIN-" + departmentSuffix, "Finishing");
@@ -145,8 +149,7 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     @Test
     void temporaryPasswordChangeAndResetRevokePriorTokens() {
         var username = "qa-" + UUID.randomUUID();
-        var user = userService.createUser(new CreateUserRequest(
-                username, "Temporary-123", "Password Change Test", null, RoleType.SUPERVISOR));
+        var user = userService.createUser(request(username, "Temporary-123", "Password Change Test", RoleType.SUPERVISOR));
         var temporaryLogin = authService.login(new LoginRequest(username, "Temporary-123"));
         var temporaryPrincipal = userDetailsService.loadUserByUsername(username);
         var temporaryToken = jwtService.extractClaims(temporaryLogin.accessToken());
@@ -173,13 +176,25 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     @Test
     void newTemporaryPasswordsRequireAllCharacterTypes() {
         for (String password : new String[]{"Short-1", "1234567!", "NoDigits!", "NoSymbol123"}) {
-            assertThrows(BusinessException.class, () -> userService.createUser(new CreateUserRequest(
-                    "qa-" + UUID.randomUUID(), password, "Password Policy Test", null, RoleType.SUPERVISOR)));
+            assertThrows(BusinessException.class, () -> userService.createUser(request(
+                    "qa-" + UUID.randomUUID(), password, "Password Policy Test", RoleType.SUPERVISOR)));
         }
     }
 
 	@Test
 	void contextLoads() {
 	}
+
+    private CreateUserRequest request(String username, String password, String name, RoleType role) {
+        String suffix = UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        Long departmentId = jdbc.queryForObject(
+                "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
+                Long.class, "U-" + suffix, "User test " + suffix);
+        Long employeeId = jdbc.queryForObject(
+                "INSERT INTO employees (employee_code, full_name, department_id) VALUES (?, ?, ?) RETURNING id",
+                Long.class, "U-" + suffix, name, departmentId);
+        return new CreateUserRequest(username, password, name, null, role,
+                employeeId, java.util.Set.of(), java.util.Set.of(), java.util.Set.of());
+    }
 
 }

@@ -12,6 +12,7 @@ import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { hasPermission } from "../../config/access";
 
 interface Department {
   id: number;
@@ -26,7 +27,7 @@ const queryKey = ["departments"];
 
 export default function DepartmentsPage() {
   const { user } = useAuth();
-  const canManage = user?.role === "ADMIN";
+  const canManage = hasPermission(user, "OTMS_DEPARTMENTS_MANAGE");
   const queryClient = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [status, setStatus] = useState("");

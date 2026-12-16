@@ -36,6 +36,7 @@ import type {
 import { useCreateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import UserAccessFields from "./UserAccessFields";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -50,6 +51,10 @@ const defaultValues: CreateUserFormValues = {
   role: "SUPERVISOR",
   password: "",
   confirmPassword: "",
+  employeeId: 0,
+  permissions: [],
+  departmentIds: [],
+  employeeIds: [],
 };
 
 export default function CreateUserDialog({
@@ -69,11 +74,19 @@ export default function CreateUserDialog({
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
     defaultValues,
   });
+  const access = {
+    employeeId: watch("employeeId"),
+    permissions: watch("permissions"),
+    departmentIds: watch("departmentIds"),
+    employeeIds: watch("employeeIds"),
+  };
 
   const closeDialog = () => {
     if (createUser.isPending) return;
@@ -97,6 +110,10 @@ export default function CreateUserDialog({
         email: values.email || null,
         role: values.role,
         password: values.password,
+        employeeId: values.employeeId,
+        permissions: values.permissions,
+        departmentIds: values.departmentIds,
+        employeeIds: values.employeeIds,
       });
 
       reset(defaultValues);
@@ -246,6 +263,14 @@ export default function CreateUserDialog({
                 />
               )}
             />
+
+            <UserAccessFields value={access} employeeError={errors.employeeId?.message}
+              onChange={(next) => {
+                setValue("employeeId", next.employeeId, { shouldValidate: true });
+                setValue("permissions", next.permissions);
+                setValue("departmentIds", next.departmentIds);
+                setValue("employeeIds", next.employeeIds);
+              }} />
 
             <Controller
               name="confirmPassword"

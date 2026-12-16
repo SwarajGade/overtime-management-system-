@@ -1,4 +1,5 @@
 import type { RoleType } from "./common.types";
+import type { PermissionCode } from "../features/users/types/permissions";
 
 export interface LoginRequest {
   username: string;
@@ -11,6 +12,12 @@ export interface AuthUser {
   fullName: string;
   email: string | null;
   role: RoleType;
+  employeeId: number | null;
+  employeeCode: string | null;
+  permissions: PermissionCode[];
+  departmentIds: number[];
+  employeeIds: number[];
+  fullAccess: boolean;
   active: boolean;
   passwordChangeRequired: boolean;
   createdAt: string;

@@ -32,6 +32,7 @@ import type { User } from "../types/user.types";
 import { useUpdateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import UserAccessFields from "./UserAccessFields";
 
 interface EditUserDialogProps {
   user: User;
@@ -52,6 +53,8 @@ export default function EditUserDialog({
   const {
     control,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
@@ -59,8 +62,18 @@ export default function EditUserDialog({
       fullName: user.fullName,
       email: user.email ?? "",
       role: user.role,
+      employeeId: user.employeeId ?? 0,
+      permissions: user.permissions ?? [],
+      departmentIds: user.departmentIds ?? [],
+      employeeIds: user.employeeIds ?? [],
     },
   });
+  const access = {
+    employeeId: watch("employeeId"),
+    permissions: watch("permissions"),
+    departmentIds: watch("departmentIds"),
+    employeeIds: watch("employeeIds"),
+  };
 
   const onSubmit = async (
     values: UpdateUserFormValues
@@ -74,6 +87,10 @@ export default function EditUserDialog({
           fullName: values.fullName,
           email: values.email || null,
           role: values.role,
+          employeeId: values.employeeId,
+          permissions: values.permissions,
+          departmentIds: values.departmentIds,
+          employeeIds: values.employeeIds,
         },
       });
 
@@ -167,6 +184,13 @@ export default function EditUserDialog({
                 </TextField>
               )}
             />
+            <UserAccessFields value={access} employeeError={errors.employeeId?.message}
+              onChange={(next) => {
+                setValue("employeeId", next.employeeId, { shouldValidate: true });
+                setValue("permissions", next.permissions);
+                setValue("departmentIds", next.departmentIds);
+                setValue("employeeIds", next.employeeIds);
+              }} />
           </Stack>
         </DialogContent>
 

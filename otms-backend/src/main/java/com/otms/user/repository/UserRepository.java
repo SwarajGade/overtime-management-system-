@@ -16,6 +16,7 @@ public interface UserRepository
     Optional<User> findByUsername(String username);
 
     boolean existsByUsername(String username);
+    Optional<User> findByEmployee_Id(Long employeeId);
 
     long countByRoleAndActiveTrue(RoleType role);
 }

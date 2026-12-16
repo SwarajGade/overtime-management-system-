@@ -1,0 +1,335 @@
+08:14:32.112 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.otms.AccountAndAssignmentTests]: AccountAndAssignmentTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+08:14:32.264 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.AccountAndAssignmentTests
+08:14:32.426 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-16T08:14:32.856+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.AccountAndAssignmentTests       : Starting AccountAndAssignmentTests using Java 21.0.12.1 with PID 1356 (started by gades in C:\Users\gades\Desktop\overtime-management-system\otms-backend)
+2026-12-16T08:14:32.859+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.AccountAndAssignmentTests       : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T08:14:33.853+05:30  INFO 1356 --- [otms-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T08:14:33.962+05:30  INFO 1356 --- [otms-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 101 ms. Found 8 JPA repository interfaces.
+2026-12-16T08:14:34.727+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-12-16T08:14:34.729+05:30  INFO 1356 --- [otms-backend] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-12-16T08:14:34.731+05:30  INFO 1356 --- [otms-backend] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-12-16T08:14:34.805+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\gades\AppData\Local\Temp\embedded-pg\PG-3942d5a1dcdbfebc27772e9e670d5d85
+2026-12-16T08:14:34.887+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : The files belonging to this database system will be owned by user "gades".
+2026-12-16T08:14:34.887+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : This user must also own the server process.
+2026-12-16T08:14:34.888+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:34.888+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : The database cluster will be initialized with locale "English_United States.1252".
+2026-12-16T08:14:34.889+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : The default text search configuration will be set to "english".
+2026-12-16T08:14:34.889+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:34.889+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : Data page checksums are disabled.
+2026-12-16T08:14:34.889+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:34.890+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : fixing permissions on existing directory C:/Users/gades/AppData/Local/Temp/epg1174208896273106425 ... ok
+2026-12-16T08:14:34.896+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : creating subdirectories ... ok
+2026-12-16T08:14:34.897+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting dynamic shared memory implementation ... windows
+2026-12-16T08:14:34.939+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default max_connections ... 100
+2026-12-16T08:14:34.985+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default shared_buffers ... 128MB
+2026-12-16T08:14:34.985+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default time zone ... Asia/Calcutta
+2026-12-16T08:14:34.988+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : creating configuration files ... ok
+2026-12-16T08:14:35.841+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : running bootstrap script ... ok
+2026-12-16T08:14:37.810+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : performing post-bootstrap initialization ... ok
+2026-12-16T08:14:40.433+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : syncing data to disk ... ok
+2026-12-16T08:14:40.434+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:40.435+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : Success. You can now start the database server using:
+2026-12-16T08:14:40.435+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:40.435+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\gades^\AppData^\Local^\Temp^\embedded^-pg^\PG^-3942d5a1dcdbfebc27772e9e670d5d85^\bin^\pg^_ctl^" -D ^"C^:^\Users^\gades^\AppData^\Local^\Temp^\epg1174208896273106425^" -l logfile start
+2026-12-16T08:14:40.435+05:30  INFO 1356 --- [otms-backend] [itdb:pid(23076)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:40.444+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 0401bf43-ccc2-4d31-8911-4b62c59ed35f initdb completed in 00:00:05.635
+2026-12-16T08:14:40.462+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 0401bf43-ccc2-4d31-8911-4b62c59ed35f postmaster started as Process[pid=4468, exitValue="not exited"] on port 61400.  Waiting up to PT10S for server startup to finish.
+2026-12-16T08:14:40.661+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : waiting for server to start....2026-12-16 08:14:40.661 IST [26352] LOG:  starting PostgreSQL 14.22, compiled by Visual C++ build 1944, 64-bit
+2026-12-16T08:14:40.666+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:40.666 IST [26352] LOG:  listening on IPv6 address "::1", port 61400
+2026-12-16T08:14:40.667+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:40.667 IST [26352] LOG:  listening on IPv4 address "127.0.0.1", port 61400
+2026-12-16T08:14:40.729+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:40.730 IST [23084] LOG:  database system was shut down at 2026-12-16 08:14:37 IST
+2026-12-16T08:14:40.775+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:40.776 IST [26352] LOG:  database system is ready to accept connections
+2026-12-16T08:14:40.798+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      :  done
+2026-12-16T08:14:40.799+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : server started
+2026-12-16T08:14:40.860+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 0401bf43-ccc2-4d31-8911-4b62c59ed35f postmaster startup finished in 00:00:00.408
+2026-12-16T08:14:41.142+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.database                       : Set default schema name to public
+2026-12-16T08:14:42.686+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Creating database changelog table with name: public.databasechangelog
+2026-12-16T08:14:42.724+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-16T08:14:42.786+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:42.786 IST [27696] ERROR:  relation "public.databasechangeloglock" does not exist at character 22
+2026-12-16T08:14:42.787+05:30  INFO 1356 --- [otms-backend] [tgres:pid(4468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:14:42.786 IST [27696] STATEMENT:  SELECT COUNT(*) FROM public.databasechangeloglock
+2026-12-16T08:14:42.795+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.snapshot                       : Creating snapshot
+2026-12-16T08:14:42.855+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.lockservice                    : Successfully acquired change log lock
+2026-12-16T08:14:42.856+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Using deploymentId: 7389080902
+2026-12-16T08:14:42.858+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-16T08:14:42.886+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/001-create-users.sql::001-create-users::otms
+2026-12-16T08:14:42.912+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:42.915+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/001-create-users.sql::001-create-users::otms ran successfully in 26ms
+2026-12-16T08:14:42.928+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/002-create-departments.sql::002-create-departments::otms
+2026-12-16T08:14:42.941+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:42.942+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/002-create-departments.sql::002-create-departments::otms ran successfully in 13ms
+2026-12-16T08:14:42.945+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/003-create-employees.sql::003-create-employees::otms
+2026-12-16T08:14:42.958+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:42.959+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/003-create-employees.sql::003-create-employees::otms ran successfully in 12ms
+2026-12-16T08:14:42.961+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms
+2026-12-16T08:14:42.976+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:42.977+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms ran successfully in 15ms
+2026-12-16T08:14:42.980+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms
+2026-12-16T08:14:42.995+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:42.996+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms ran successfully in 16ms
+2026-12-16T08:14:42.999+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms
+2026-12-16T08:14:43.020+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.022+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms ran successfully in 21ms
+2026-12-16T08:14:43.025+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms
+2026-12-16T08:14:43.050+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.051+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms ran successfully in 26ms
+2026-12-16T08:14:43.053+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms
+2026-12-16T08:14:43.061+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.062+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms ran successfully in 8ms
+2026-12-16T08:14:43.064+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms
+2026-12-16T08:14:43.067+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.068+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms ran successfully in 4ms
+2026-12-16T08:14:43.070+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms
+2026-12-16T08:14:43.073+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.074+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms ran successfully in 4ms
+2026-12-16T08:14:43.076+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms
+2026-12-16T08:14:43.097+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.098+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms ran successfully in 21ms
+2026-12-16T08:14:43.100+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms
+2026-12-16T08:14:43.116+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.116+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms ran successfully in 16ms
+2026-12-16T08:14:43.118+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms
+2026-12-16T08:14:43.122+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.122+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms ran successfully in 3ms
+2026-12-16T08:14:43.125+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms
+2026-12-16T08:14:43.127+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.128+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms ran successfully in 3ms
+2026-12-16T08:14:43.130+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/015-create-outpass-tables.sql::015-create-outpass-types::otms
+2026-12-16T08:14:43.141+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.142+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/015-create-outpass-tables.sql::015-create-outpass-types::otms ran successfully in 12ms
+2026-12-16T08:14:43.144+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/016-user-employee-access.sql::016-user-employee-access::otms
+2026-12-16T08:14:43.162+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:14:43.163+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/016-user-employee-access.sql::016-user-employee-access::otms ran successfully in 18ms
+2026-12-16T08:14:43.171+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : UPDATE SUMMARY
+2026-12-16T08:14:43.171+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Run:                         16
+2026-12-16T08:14:43.172+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Previously run:               0
+2026-12-16T08:14:43.172+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Filtered out:                 0
+2026-12-16T08:14:43.172+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : -------------------------------
+2026-12-16T08:14:43.172+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Total change sets:           16
+2026-12-16T08:14:43.173+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Update summary generated
+2026-12-16T08:14:43.176+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Update command completed successfully.
+2026-12-16T08:14:43.177+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Liquibase: Update has been successful. Rows affected: 1
+2026-12-16T08:14:43.179+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.lockservice                    : Successfully released change log lock
+2026-12-16T08:14:43.181+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Command execution complete
+2026-12-16T08:14:43.302+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T08:14:43.386+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-16T08:14:43.807+05:30  INFO 1356 --- [otms-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T08:14:43.944+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:61400/postgres]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 14.22
+	Default catalog/schema: postgres/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T08:14:45.060+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T08:14:45.140+05:30  INFO 1356 --- [otms-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T08:14:45.216+05:30  INFO 1356 --- [otms-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-16T08:14:46.665+05:30  WARN 1356 --- [otms-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-16T08:14:47.400+05:30  INFO 1356 --- [otms-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T08:14:47.400+05:30  INFO 1356 --- [otms-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T08:14:47.417+05:30  INFO 1356 --- [otms-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-16T08:14:47.426+05:30  INFO 1356 --- [otms-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 25 ms
+2026-12-16T08:14:47.590+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.AccountAndAssignmentTests       : Started AccountAndAssignmentTests in 15.177 seconds (process running for 16.428)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\gades\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-16T08:14:48.485+05:30  WARN 1356 --- [otms-backend] [           main] ration$PageModule$WarningLoggingModifier : Serializing PageImpl instances as-is is not supported, meaning that there is no guarantee about the stability of the resulting JSON structure!
+	For a stable JSON structure, please use Spring Data's PagedModel (globally via @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO))
+	or Spring HATEOAS and Spring Data's PagedResourcesAssembler as documented in https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.pageables.
+
+2026-12-16T08:14:48.836+05:30  WARN 1356 --- [otms-backend] [           main] c.otms.security.JwtAuthenticationFilter  : JWT authentication failed for GET : BadCredentialsException
+2026-12-16T08:14:50.439+05:30  WARN 1356 --- [otms-backend] [           main] c.otms.security.JwtAuthenticationFilter  : JWT authentication failed for GET : BadCredentialsException
+2026-12-16T08:14:50.920+05:30  WARN 1356 --- [otms-backend] [           main] c.otms.security.JwtAuthenticationFilter  : JWT authentication failed for GET : BadCredentialsException
+2026-12-16T08:14:51.370+05:30  INFO 1356 --- [otms-backend] [           main] c.o.a.controller.AssignmentController    : assignDepartment CONTROLLER
+2026-12-16T08:14:51.371+05:30  INFO 1356 --- [otms-backend] [           main] c.o.a.service.AssignmentService          : Processing department assignments for user: 105
+2026-12-16T08:14:51.375+05:30  INFO 1356 --- [otms-backend] [           main] c.o.a.service.AssignmentService          : Successfully assigned 1 departments to user: 105
+2026-12-16T08:14:51.477+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.EmployeeImportTests]: EmployeeImportTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:14:51.481+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.EmployeeImportTests
+2026-12-16T08:14:52.393+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.OtmsBackendApplicationTests]: OtmsBackendApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:14:52.397+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.OtmsBackendApplicationTests
+2026-12-16T08:14:56.394+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.OutpassTypeIntegrationTests]: OutpassTypeIntegrationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:14:56.396+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.OutpassTypeIntegrationTests
+2026-12-16T08:14:56.700+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.OvertimeScopeTests]: OvertimeScopeTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:14:56.705+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.OvertimeScopeTests
+2026-12-16T08:14:56.713+05:30  INFO 1356 --- [otms-backend] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-16T08:14:56.733+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.OvertimeScopeTests              : Starting OvertimeScopeTests using Java 21.0.12.1 with PID 1356 (started by gades in C:\Users\gades\Desktop\overtime-management-system\otms-backend)
+2026-12-16T08:14:56.733+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.OvertimeScopeTests              : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T08:14:56.987+05:30  INFO 1356 --- [otms-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T08:14:57.033+05:30  INFO 1356 --- [otms-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 44 ms. Found 8 JPA repository interfaces.
+2026-12-16T08:14:57.239+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : The files belonging to this database system will be owned by user "gades".
+2026-12-16T08:14:57.240+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : This user must also own the server process.
+2026-12-16T08:14:57.240+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:57.240+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : The database cluster will be initialized with locale "English_United States.1252".
+2026-12-16T08:14:57.240+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : The default text search configuration will be set to "english".
+2026-12-16T08:14:57.241+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:57.241+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : Data page checksums are disabled.
+2026-12-16T08:14:57.241+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:14:57.241+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : fixing permissions on existing directory C:/Users/gades/AppData/Local/Temp/epg1189491486126487102 ... ok
+2026-12-16T08:14:57.252+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : creating subdirectories ... ok
+2026-12-16T08:14:57.253+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting dynamic shared memory implementation ... windows
+2026-12-16T08:14:57.301+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default max_connections ... 100
+2026-12-16T08:14:57.350+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default shared_buffers ... 128MB
+2026-12-16T08:14:57.350+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : selecting default time zone ... Asia/Calcutta
+2026-12-16T08:14:57.354+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : creating configuration files ... ok
+2026-12-16T08:14:58.240+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : running bootstrap script ... ok
+2026-12-16T08:15:00.174+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : performing post-bootstrap initialization ... ok
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : syncing data to disk ... ok
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : Success. You can now start the database server using:
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\gades^\AppData^\Local^\Temp^\embedded^-pg^\PG^-3942d5a1dcdbfebc27772e9e670d5d85^\bin^\pg^_ctl^" -D ^"C^:^\Users^\gades^\AppData^\Local^\Temp^\epg1189491486126487102^" -l logfile start
+2026-12-16T08:15:02.493+05:30  INFO 1356 --- [otms-backend] [itdb:pid(28044)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-12-16T08:15:02.498+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31759517-1d8f-4d00-ba8b-284febd27047 initdb completed in 00:00:05.342
+2026-12-16T08:15:02.504+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31759517-1d8f-4d00-ba8b-284febd27047 postmaster started as Process[pid=23992, exitValue="not exited"] on port 57875.  Waiting up to PT10S for server startup to finish.
+2026-12-16T08:15:02.644+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : waiting for server to start....2026-12-16 08:15:02.644 IST [3316] LOG:  starting PostgreSQL 14.22, compiled by Visual C++ build 1944, 64-bit
+2026-12-16T08:15:02.649+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.649 IST [3316] LOG:  listening on IPv6 address "::1", port 57875
+2026-12-16T08:15:02.649+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.649 IST [3316] LOG:  listening on IPv4 address "127.0.0.1", port 57875
+2026-12-16T08:15:02.696+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.696 IST [33440] LOG:  database system was shut down at 2026-12-16 08:15:00 IST
+2026-12-16T08:15:02.732+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.733 IST [3316] LOG:  database system is ready to accept connections
+2026-12-16T08:15:02.774+05:30  INFO 1356 --- [otms-backend] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31759517-1d8f-4d00-ba8b-284febd27047 postmaster startup finished in 00:00:00.274
+2026-12-16T08:15:02.790+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      :  done
+2026-12-16T08:15:02.790+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : server started
+2026-12-16T08:15:02.845+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.database                       : Set default schema name to public
+2026-12-16T08:15:02.861+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Creating database changelog table with name: public.databasechangelog
+2026-12-16T08:15:02.871+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-16T08:15:02.906+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.906 IST [13736] ERROR:  relation "public.databasechangeloglock" does not exist at character 22
+2026-12-16T08:15:02.906+05:30  INFO 1356 --- [otms-backend] [gres:pid(23992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-12-16 08:15:02.906 IST [13736] STATEMENT:  SELECT COUNT(*) FROM public.databasechangeloglock
+2026-12-16T08:15:02.908+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.snapshot                       : Creating snapshot
+2026-12-16T08:15:02.928+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.lockservice                    : Successfully acquired change log lock
+2026-12-16T08:15:02.929+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Using deploymentId: 7389080902
+2026-12-16T08:15:02.930+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Reading from public.databasechangelog
+2026-12-16T08:15:02.934+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/001-create-users.sql::001-create-users::otms
+2026-12-16T08:15:02.947+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:02.949+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/001-create-users.sql::001-create-users::otms ran successfully in 14ms
+2026-12-16T08:15:02.952+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/002-create-departments.sql::002-create-departments::otms
+2026-12-16T08:15:02.962+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:02.963+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/002-create-departments.sql::002-create-departments::otms ran successfully in 11ms
+2026-12-16T08:15:02.965+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/003-create-employees.sql::003-create-employees::otms
+2026-12-16T08:15:02.975+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:02.976+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/003-create-employees.sql::003-create-employees::otms ran successfully in 10ms
+2026-12-16T08:15:02.978+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms
+2026-12-16T08:15:02.989+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:02.989+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/004-create-assignments.sql::004-create-assignments::otms ran successfully in 11ms
+2026-12-16T08:15:02.991+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms
+2026-12-16T08:15:03.003+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.004+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/005-create-ot-requests.sql::005-create-ot-requests::otms ran successfully in 13ms
+2026-12-16T08:15:03.006+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms
+2026-12-16T08:15:03.018+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.019+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/006-create-ot-request-items.sql::006-create-ot-request-items::otms ran successfully in 13ms
+2026-12-16T08:15:03.021+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms
+2026-12-16T08:15:03.034+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.035+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/007-create-ot-approval-history.sql::007-create-ot-approval-history::otms ran successfully in 14ms
+2026-12-16T08:15:03.037+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms
+2026-12-16T08:15:03.046+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.047+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/008-create-report-indexes.sql::008-create-report-indexes::otms ran successfully in 9ms
+2026-12-16T08:15:03.049+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms
+2026-12-16T08:15:03.052+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.052+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/009-temporary-passwords.sql::009-temporary-passwords::otms ran successfully in 2ms
+2026-12-16T08:15:03.054+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms
+2026-12-16T08:15:03.057+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.057+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/010-optional-ot-reason.sql::010-optional-ot-reason::otms ran successfully in 3ms
+2026-12-16T08:15:03.059+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms
+2026-12-16T08:15:03.081+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.082+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/011-main-kariger-and-general-shift.sql::011-main-kariger-and-general-shift::otms ran successfully in 23ms
+2026-12-16T08:15:03.085+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms
+2026-12-16T08:15:03.095+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.096+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/012-general-manager-approval.sql::012-general-manager-approval::otms ran successfully in 11ms
+2026-12-16T08:15:03.098+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms
+2026-12-16T08:15:03.101+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.101+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/013-employee-overtime-grace.sql::013-employee-overtime-grace::otms ran successfully in 3ms
+2026-12-16T08:15:03.103+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms
+2026-12-16T08:15:03.105+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.106+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/014-employee-monthly-salary.sql::014-employee-monthly-salary::otms ran successfully in 3ms
+2026-12-16T08:15:03.108+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/015-create-outpass-tables.sql::015-create-outpass-types::otms
+2026-12-16T08:15:03.121+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.122+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/015-create-outpass-tables.sql::015-create-outpass-types::otms ran successfully in 14ms
+2026-12-16T08:15:03.124+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Running Changeset: db/changelog/changes/016-user-employee-access.sql::016-user-employee-access::otms
+2026-12-16T08:15:03.143+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : Custom SQL executed
+2026-12-16T08:15:03.144+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.changelog                      : ChangeSet db/changelog/changes/016-user-employee-access.sql::016-user-employee-access::otms ran successfully in 20ms
+2026-12-16T08:15:03.146+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : UPDATE SUMMARY
+2026-12-16T08:15:03.146+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Run:                         16
+2026-12-16T08:15:03.147+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Previously run:               0
+2026-12-16T08:15:03.147+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Filtered out:                 0
+2026-12-16T08:15:03.147+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : -------------------------------
+2026-12-16T08:15:03.147+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Total change sets:           16
+2026-12-16T08:15:03.147+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.util                           : Update summary generated
+2026-12-16T08:15:03.148+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Update command completed successfully.
+2026-12-16T08:15:03.148+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.ui                             : Liquibase: Update has been successful. Rows affected: 1
+2026-12-16T08:15:03.150+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.lockservice                    : Successfully released change log lock
+2026-12-16T08:15:03.151+05:30  INFO 1356 --- [otms-backend] [           main] liquibase.command                        : Command execution complete
+2026-12-16T08:15:03.191+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T08:15:03.213+05:30  INFO 1356 --- [otms-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T08:15:03.290+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:57875/postgres]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 14.22
+	Default catalog/schema: postgres/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T08:15:03.390+05:30  INFO 1356 --- [otms-backend] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T08:15:03.440+05:30  INFO 1356 --- [otms-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T08:15:03.665+05:30  WARN 1356 --- [otms-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-16T08:15:03.802+05:30  INFO 1356 --- [otms-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T08:15:03.802+05:30  INFO 1356 --- [otms-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T08:15:03.806+05:30  INFO 1356 --- [otms-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-16T08:15:03.809+05:30  INFO 1356 --- [otms-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 7 ms
+2026-12-16T08:15:03.838+05:30  INFO 1356 --- [otms-backend] [           main] com.otms.OvertimeScopeTests              : Started OvertimeScopeTests in 7.126 seconds (process running for 32.675)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.265 s <<< FAILURE! -- in com.otms.OvertimeScopeTests
+[ERROR] com.otms.OvertimeScopeTests.overtimeCreationRequiresBothDepartmentAndEmployeeScope -- Time elapsed: 0.117 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<201> but was:<403>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.otms.OvertimeScopeTests.overtimeCreationRequiresBothDepartmentAndEmployeeScope(OvertimeScopeTests.java:38)
+
+2026-12-16T08:15:03.965+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.OvertimeWorkflowTests]: OvertimeWorkflowTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:15:03.969+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.OvertimeWorkflowTests
+2026-12-16T08:15:07.950+05:30  INFO 1356 --- [otms-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.otms.PermissionAccessTests]: PermissionAccessTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T08:15:07.954+05:30  INFO 1356 --- [otms-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.otms.OtmsBackendApplication for test class com.otms.PermissionAccessTests
+[ERROR] Failures: 
+[ERROR]   OvertimeScopeTests.overtimeCreationRequiresBothDepartmentAndEmployeeScope:38 Status expected:<201> but was:<403>
+[ERROR] Tests run: 39, Failures: 1, Errors: 0, Skipped: 1
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project otms-backend: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\gades\Desktop\overtime-management-system\otms-backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -45,3 +45,9 @@ databaseChangeLog:
   - include:
       file: changes/014-employee-monthly-salary.sql
       relativeToChangelogFile: true
+<<<<<<< Updated upstream
+=======
+  - include:
+      file: changes/015-create-outpass-tables.sql
+      relativeToChangelogFile: true
+>>>>>>> Stashed changes
