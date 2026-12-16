@@ -1,4 +1,4 @@
-package com.otms.sanghi.role;
+package com.otms.sanghi.role.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

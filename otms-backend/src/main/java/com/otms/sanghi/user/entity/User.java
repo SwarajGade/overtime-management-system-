@@ -2,7 +2,7 @@ package com.otms.sanghi.user.entity;
 
 import com.otms.common.entity.BaseEntity;
 import com.otms.common.enums.RoleType;
-import com.otms.sanghi.role.Role;
+import com.otms.sanghi.role.entity.Role;
 
 import jakarta.persistence.*;
 

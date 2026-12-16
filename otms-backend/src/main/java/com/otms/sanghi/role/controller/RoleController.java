@@ -1,4 +1,4 @@
-package com.otms.sanghi.role;
+package com.otms.sanghi.role.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import com.otms.sanghi.role.dto.CreateRoleRequest;
+import com.otms.sanghi.role.dto.RoleResponse;
+import com.otms.sanghi.role.dto.UpdateRoleRequest;
+import com.otms.sanghi.role.dto.UpdateRoleStatusRequest;
+import com.otms.sanghi.role.service.RoleService;
 
 import java.util.List;
 

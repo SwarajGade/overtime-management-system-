@@ -1,6 +1,9 @@
-package com.otms.sanghi.role;
+package com.otms.sanghi.role.mapper;
 
 import org.springframework.stereotype.Component;
+
+import com.otms.sanghi.role.dto.RoleResponse;
+import com.otms.sanghi.role.entity.Role;
 
 @Component
 public class RoleMapper {

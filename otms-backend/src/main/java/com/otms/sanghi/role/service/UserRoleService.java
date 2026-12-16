@@ -1,5 +1,8 @@
-package com.otms.sanghi.role;
+package com.otms.sanghi.role.service;
 
+import com.otms.sanghi.role.dto.AssignRolesRequest;
+import com.otms.sanghi.role.entity.Role;
+import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import com.otms.sanghi.user.repository.UserRepository;
@@ -39,7 +42,6 @@ public class UserRoleService {
                         "SUPER_ADMIN".equals(role.getCode()));
 
         if (protectedUser) {
-
             throw new BusinessException(
                     "Super Admin assignments are protected");
         }

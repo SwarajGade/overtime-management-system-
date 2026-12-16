@@ -1,4 +1,4 @@
-package com.otms.sanghi.role;
+package com.otms.sanghi.role.dto;
 
 import jakarta.validation.constraints.*;
 

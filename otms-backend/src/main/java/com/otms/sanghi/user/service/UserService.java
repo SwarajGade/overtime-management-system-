@@ -6,7 +6,8 @@ import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.user.dto.*;
 import com.otms.sanghi.user.entity.User;
-import com.otms.sanghi.role.*;
+import com.otms.sanghi.role.entity.Role;
+import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.mapper.UserMapper;
 import com.otms.sanghi.user.repository.UserRepository;
 

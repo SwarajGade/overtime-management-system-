@@ -2,14 +2,12 @@ package com.otms.sanghi.user.controller;
 
 import com.otms.common.dto.ApiResponse;
 import com.otms.common.enums.RoleType;
-import com.otms.sanghi.role.AssignRolesRequest;
-import com.otms.sanghi.role.UserRoleService;
+import com.otms.sanghi.role.dto.AssignRolesRequest;
+import com.otms.sanghi.role.service.UserRoleService;
 import com.otms.sanghi.user.dto.*;
 import com.otms.sanghi.user.service.UserService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -33,8 +31,7 @@ public class UserController {
 
                 return ResponseEntity
                                 .status(HttpStatus.CREATED)
-                                .body(ApiResponse.success(
-                                                "User created successfully",
+                                .body(ApiResponse.success("User created successfully",
                                                 userService.createUser(request)));
         }
 
