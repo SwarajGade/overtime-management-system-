@@ -48,3 +48,19 @@ databaseChangeLog:
   - include:
       file: changes/015-create-outpass-tables.sql
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/016-alter-tables.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/017-create-roles.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/018-seed-default-roles.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/019-create-user-roles.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/020-migrate-existing-user-roles.sql
+      relativeToChangelogFile: true

@@ -4,7 +4,7 @@ import com.otms.approval.enums.ApprovalDecision;
 import com.otms.approval.enums.ApprovalLevel;
 import com.otms.common.enums.OvertimeStatus;
 import com.otms.overtime.entity.OvertimeRequest;
-import com.otms.user.entity.User;
+import com.otms.sanghi.user.entity.User;
 
 import jakarta.persistence.*;
 

@@ -8,16 +8,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.otms.auth.dto.LoginRequest;
-import com.otms.auth.service.AuthService;
 import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.report.dto.ReportDepartmentOption;
 import com.otms.report.dto.ReportScope;
 import com.otms.report.repository.ReportRepository;
-import com.otms.user.dto.CreateUserRequest;
-import com.otms.user.dto.ResetPasswordRequest;
-import com.otms.user.service.UserService;
+import com.otms.sanghi.auth.dto.LoginRequest;
+import com.otms.sanghi.auth.service.AuthService;
+import com.otms.sanghi.user.dto.CreateUserRequest;
+import com.otms.sanghi.user.dto.ResetPasswordRequest;
+import com.otms.sanghi.user.service.UserService;
+
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;

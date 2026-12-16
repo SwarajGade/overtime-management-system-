@@ -1,0 +1,134 @@
+package com.otms.sanghi.role;
+
+import com.otms.common.exception.BusinessException;
+import com.otms.common.exception.ConflictException;
+import com.otms.common.exception.ResourceNotFoundException;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+@PreAuthorize("hasRole('SUPER_ADMIN')")
+public class RoleService {
+
+    private final RoleRepository roleRepository;
+    private final RoleMapper roleMapper;
+
+    @Transactional
+    public RoleResponse createRole(
+            CreateRoleRequest request) {
+
+        String code = request.code()
+                .trim()
+                .toUpperCase(Locale.ROOT);
+
+        if (roleRepository.existsByCode(code)) {
+
+            throw new ConflictException(
+                    "Role code already exists");
+        }
+
+        Role role = new Role();
+
+        role.setCode(code);
+        role.setName(request.name().trim());
+        role.setDescription(request.description());
+        role.setSystemRole(false);
+        role.setActive(true);
+
+        return roleMapper.toResponse(
+                roleRepository.saveAndFlush(role));
+    }
+
+    public List<RoleResponse> getAllRoles(
+            String search,
+            Boolean active) {
+
+        String normalizedSearch =
+                search == null ? "" : search.trim();
+
+        return roleRepository
+                .searchRoles(normalizedSearch, active)
+                .stream()
+                .map(roleMapper::toResponse)
+                .toList();
+    }
+
+    public RoleResponse getRoleById(Long id) {
+
+        return roleMapper.toResponse(findRole(id));
+    }
+
+    @Transactional
+    public RoleResponse updateRole(
+            Long id,
+            UpdateRoleRequest request) {
+
+        Role role = findRole(id);
+
+        validateVersion(role, request.version());
+
+        if ("SUPER_ADMIN".equals(role.getCode())) {
+
+            throw new BusinessException(
+                    "Super Admin role cannot be modified");
+        }
+
+        role.setName(request.name().trim());
+        role.setDescription(request.description());
+
+        return roleMapper.toResponse(
+                roleRepository.saveAndFlush(role));
+    }
+
+    @Transactional
+    public RoleResponse updateRoleStatus(
+            Long id,
+            UpdateRoleStatusRequest request) {
+
+        Role role = findRole(id);
+
+        validateVersion(role, request.version());
+
+        if (role.isSystemRole()) {
+
+            throw new BusinessException(
+                    "System roles cannot be deactivated "
+                    + "during authorization migration");
+        }
+
+        role.setActive(request.active());
+
+        return roleMapper.toResponse(
+                roleRepository.saveAndFlush(role));
+    }
+
+    private Role findRole(Long id) {
+
+        return roleRepository.findById(id)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                        "Role not found: " + id));
+    }
+
+    private void validateVersion(
+            Role role,
+            Long version) {
+
+        if (!Objects.equals(role.getVersion(), version)) {
+
+            throw new ConflictException(
+                    "Role was modified by another request. "
+                    + "Refresh and try again.");
+        }
+    }
+}

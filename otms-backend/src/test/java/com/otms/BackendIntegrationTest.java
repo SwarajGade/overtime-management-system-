@@ -1,7 +1,5 @@
 package com.otms;
 
-import com.otms.security.CustomUserDetailsService;
-import com.otms.security.JwtService;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -19,6 +17,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.otms.sanghi.security.CustomUserDetailsService;
+import com.otms.sanghi.security.JwtService;
 
 @SpringBootTest(properties = {
         "logging.level.org.springframework.web=WARN",

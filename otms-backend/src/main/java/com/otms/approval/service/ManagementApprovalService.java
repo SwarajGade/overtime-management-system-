@@ -20,10 +20,9 @@ import com.otms.overtime.dto.OvertimeResponse;
 import com.otms.overtime.entity.OvertimeRequest;
 import com.otms.overtime.mapper.OvertimeMapper;
 import com.otms.overtime.repository.OvertimeRequestRepository;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.overtime.repository.OvertimeRequestItemRepository;
-
-import com.otms.user.entity.User;
-import com.otms.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 

@@ -3,7 +3,7 @@ spring:
     name: otms-backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/overtime
+    url: jdbc:postgresql://localhost:5432/developement
     username: postgres
     password: root123
 
@@ -18,8 +18,8 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
 server:
-  port: 8080
-  address: 127.0.0.1
+  port: 8082
+  # address: 127.0.0.1
 
 management:
   endpoints:
