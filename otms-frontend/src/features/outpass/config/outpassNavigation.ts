@@ -22,6 +22,7 @@ interface OutpassNavigationItem {
 }
 
 const ALL_ROLES: RoleType[] = [
+  "SUPER_ADMIN",
   "ADMIN",
   "SUPERVISOR",
   "PRODUCTION_MANAGER",
@@ -47,7 +48,7 @@ export const outpassNavigationItems:
       label: "Create Outpass",
       path: "/outpass/create",
       icon: AddCircleOutlineIcon,
-      roles: ["ADMIN", "SUPERVISOR"],
+      roles: ["ADMIN","SUPER_ADMIN", "SUPERVISOR"],
       comingSoon: true,
     },
     {
@@ -63,6 +64,7 @@ export const outpassNavigationItems:
       icon: FactCheckOutlinedIcon,
       roles: [
         "ADMIN",
+        "SUPER_ADMIN",
         "PRODUCTION_MANAGER",
         "GENERAL_MANAGER",
         "MANAGEMENT",
@@ -73,41 +75,41 @@ export const outpassNavigationItems:
       label: "Checking Centre",
       path: "/outpass/verification",
       icon: VerifiedOutlinedIcon,
-      roles: ["ADMIN"],
+      roles: ["ADMIN","SUPER_ADMIN"],
       comingSoon: true,
     },
     {
       label: "Gate Entry / Exit",
       path: "/outpass/gate",
       icon: QrCodeScannerOutlinedIcon,
-      roles: ["ADMIN"],
+      roles: ["ADMIN","SUPER_ADMIN"],
       comingSoon: true,
     },
     {
       label: "Currently Outside",
       path: "/outpass/outside",
       icon: PeopleOutlinedIcon,
-      roles: ["ADMIN", "MANAGEMENT"],
+      roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
       comingSoon: true,
     },
     {
       label: "Reports",
       path: "/outpass/reports",
       icon: AssessmentOutlinedIcon,
-      roles: ["ADMIN", "MANAGEMENT"],
+      roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
       comingSoon: true,
     },
     {
       label: "Pass Type Management",
       path: "/outpass/types",
       icon: SettingsOutlinedIcon,
-      roles: ["ADMIN", "MANAGEMENT"],
+      roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
     },
     {
       label: "Audit Logs",
       path: "/outpass/audit",
       icon: HistoryOutlinedIcon,
-      roles: ["ADMIN"],
+      roles: ["ADMIN","SUPER_ADMIN"],
       comingSoon: true,
     },
   ];

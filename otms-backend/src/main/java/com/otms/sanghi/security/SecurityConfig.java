@@ -86,42 +86,46 @@ public class SecurityConfig {
                                                 .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
 
                                                 // User management
-                                                .requestMatchers("/api/v1/users/**")
-                                                .hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/users", "/api/v1/users/**")
+                                                .hasAnyRole("SUPER_ADMIN", "ADMIN")
+
+                                                // role management
+                                                .requestMatchers("/api/v1/roles", "/api/v1/roles/**")
+                                                .hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                                                 // Department read operations
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/departments", "/api/v1/departments/**")
-                                                .hasAnyRole("ADMIN", "MANAGEMENT")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")
 
                                                 // Department write operations
                                                 .requestMatchers("/api/v1/departments", "/api/v1/departments/**")
-                                                .hasRole("ADMIN")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN")
 
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/employees/me")
-                                                .hasAnyRole("ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
 
                                                 // Employee read operations
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/employees", "/api/v1/employees/**")
-                                                .hasAnyRole("ADMIN", "MANAGEMENT")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")
 
                                                 // Employee write operations
                                                 .requestMatchers(
                                                                 "/api/v1/employees",
                                                                 "/api/v1/employees/**")
-                                                .hasRole("ADMIN")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN")
 
                                                 // Assignment read operations
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/v1/assignments/**")
-                                                .hasAnyRole("ADMIN", "MANAGEMENT")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")
 
                                                 // Assignment write operations
                                                 .requestMatchers(
                                                                 "/api/v1/assignments/**")
-                                                .hasRole("ADMIN")
+                                                .hasAnyRole("ADMIN","SUPER_ADMIN")
                                                 // Supervisor-specific listing
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
@@ -134,6 +138,7 @@ public class SecurityConfig {
                                                                 "/api/v1/overtime",
                                                                 "/api/v1/overtime/**")
                                                 .hasAnyRole(
+                                                                "SUPER_ADMIN",
                                                                 "ADMIN",
                                                                 "SUPERVISOR",
                                                                 "PRODUCTION_MANAGER",
@@ -144,13 +149,14 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/v1/overtime",
                                                                 "/api/v1/overtime/**")
-                                                .hasAnyRole("ADMIN", "SUPERVISOR")
+                                                .hasAnyRole("ADMIN", "SUPER_ADMIN", "SUPERVISOR")
 
                                                 // Approval history
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/v1/approvals/history/**")
                                                 .hasAnyRole(
+                                                                "SUPER_ADMIN",
                                                                 "ADMIN",
                                                                 "SUPERVISOR",
                                                                 "PRODUCTION_MANAGER",
@@ -185,6 +191,7 @@ public class SecurityConfig {
                                                                 "/api/v1/dashboard",
                                                                 "/api/v1/dashboard/**")
                                                 .hasAnyRole(
+                                                                "SUPER_ADMIN",
                                                                 "ADMIN",
                                                                 "SUPERVISOR",
                                                                 "PRODUCTION_MANAGER",
@@ -197,6 +204,7 @@ public class SecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/api/v1/reports/**")
                                                 .hasAnyRole(
+                                                                "SUPER_ADMIN",
                                                                 "ADMIN",
                                                                 "SUPERVISOR",
                                                                 "PRODUCTION_MANAGER",

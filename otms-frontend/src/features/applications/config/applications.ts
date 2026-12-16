@@ -13,6 +13,7 @@ import type { RoleType } from "../../../types/common.types";
 import type { ApplicationConfig } from "../types/Application.types";
 
 const allRoles: RoleType[] = [
+  "SUPER_ADMIN",
   "ADMIN",
   "SUPERVISOR",
   "PRODUCTION_MANAGER",

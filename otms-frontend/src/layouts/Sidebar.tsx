@@ -3,7 +3,6 @@ import {
   Box,
   Drawer,
   Toolbar,
-  Typography,
   List,
   ListItemButton,
   ListItemIcon,
@@ -148,7 +147,6 @@ export default function Sidebar({
       </Collapse>
     </Box>;
   }
-
 
   const drawerContent = (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden", }}>

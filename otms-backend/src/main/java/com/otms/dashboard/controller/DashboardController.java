@@ -17,52 +17,44 @@ import java.time.LocalDate;
 @RequestMapping("/api/v1/dashboard")
 @RequiredArgsConstructor
 @PreAuthorize("""
-        hasAnyRole(
-            'ADMIN',
-            'SUPERVISOR',
-            'PRODUCTION_MANAGER',
-            'GENERAL_MANAGER',
-            'MANAGEMENT'
-        )
-        """)
+                hasAnyRole(
+                    'SUPER_ADMIN',
+                    'ADMIN',
+                    'SUPERVISOR',
+                    'PRODUCTION_MANAGER',
+                    'GENERAL_MANAGER',
+                    'MANAGEMENT'
+                )
+                """)
 public class DashboardController {
 
-    private final DashboardService dashboardService;
+        private final DashboardService dashboardService;
 
-    @GetMapping
-    public ApiResponse<DashboardResponse> getDashboard(
+        @GetMapping
+        public ApiResponse<DashboardResponse> getDashboard(
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fromDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate toDate,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
 
-            @RequestParam(required = false)
-            Long departmentId,
+                        @RequestParam(required = false) Long departmentId,
 
-            @RequestParam(required = false)
-            Long employeeId) {
+                        @RequestParam(required = false) Long employeeId) {
 
-        return ApiResponse.success(
+                return ApiResponse.success(
 
-                "Dashboard retrieved successfully",
+                                "Dashboard retrieved successfully",
 
-                dashboardService.getDashboard(
+                                dashboardService.getDashboard(
 
-                        new ReportFilter(
+                                                new ReportFilter(
 
-                                fromDate,
+                                                                fromDate,
 
-                                toDate,
+                                                                toDate,
 
-                                departmentId,
+                                                                departmentId,
 
-                                employeeId
-                        )
-                )
-        );
-    }
+                                                                employeeId)));
+        }
 }
