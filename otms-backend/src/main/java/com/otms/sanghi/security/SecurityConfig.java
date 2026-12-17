@@ -32,7 +32,7 @@ public class SecurityConfig {
         private final PasswordEncoder passwordEncoder;
         private final CustomAuthenticationEntryPoint authenticationEntryPoint;
         private final CustomAccessDeniedHandler accessDeniedHandler;
-        @Value("${app.cors.allowed-origins:http://localhost:5173}")
+        @Value("${app.cors.allowed-origins:http://192.168.4.211:5173}")
         private String allowedOrigins;
 
         @Bean
@@ -132,7 +132,7 @@ public class SecurityConfig {
                                                 .hasAnyAuthority("OUTPASS_APPROVE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/verify", "/api/v1/outpass/requests/*/verify-reject")
                                                 .hasAnyAuthority("OUTPASS_VERIFY", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
-                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/out", "/api/v1/outpass/requests/*/in")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/out", "/api/v1/outpass/requests/*/in","/api/v1/outpass/gate/scan")
                                                 .hasAnyAuthority("OUTPASS_GATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/cancel")
                                                 .hasAnyAuthority("OUTPASS_REQUEST_CREATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
@@ -270,12 +270,27 @@ public class SecurityConfig {
                                 .build();
         }
 
-        @Bean
+        // @Bean
+        // public CorsConfigurationSource corsConfigurationSource() {
+
+        //         CorsConfiguration configuration = new CorsConfiguration();
+        //         configuration.setAllowedOrigins(java.util.Arrays.stream(allowedOrigins.split(","))
+        //                         .map(String::trim).filter(origin -> !origin.isBlank()).toList());
+        //         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        //         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        //         configuration.setAllowCredentials(false);
+        //         configuration.setMaxAge(3600L);
+        //         configuration.setExposedHeaders(List.of("Content-Disposition"));
+        //         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+        //         source.registerCorsConfiguration("/api/**", configuration);
+        //         return source;
+        // }
+         @Bean
         public CorsConfigurationSource corsConfigurationSource() {
 
                 CorsConfiguration configuration = new CorsConfiguration();
-                configuration.setAllowedOrigins(java.util.Arrays.stream(allowedOrigins.split(","))
-                                .map(String::trim).filter(origin -> !origin.isBlank()).toList());
+                configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://192.168.4.211:5173"));
                 configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
                 configuration.setAllowCredentials(false);

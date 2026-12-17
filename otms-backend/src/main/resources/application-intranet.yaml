@@ -3,9 +3,13 @@ spring:
     name: otms-backend
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    # url: ${SPRING_DATASOURCE_URL}
+    # username: ${SPRING_DATASOURCE_USERNAME}
+    # password: ${SPRING_DATASOURCE_PASSWORD}
+    url: jdbc:postgresql://localhost:5432/development
+    username: postgres
+    password: ${SPRING_DATASOURCE_PASSWORD:root123}
+
 
   jpa:
     hibernate:
@@ -28,19 +32,18 @@ management:
         include: health,info
 app:
   jwt:
-    secret: ${APP_JWT_SECRET}
+    secret: ${APP_JWT_SECRET:mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==}
     expiration-ms: 3600000
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
   bootstrap:
     super-admin:
-      enabled: ${BOOTSTRAP_SUPER_ADMIN_ENABLED:false}
-      username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:}
-      password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:}
+      enabled: ${BOOTSTRAP_SUPER_ADMIN_ENABLED:true}
+      username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:superadmin}
+      password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:superadmin@123}
   users:
     require-employee-link: true
     restrict-admin-creation: true
-
 otms:
   organization:
     time-zone: Asia/Kolkata

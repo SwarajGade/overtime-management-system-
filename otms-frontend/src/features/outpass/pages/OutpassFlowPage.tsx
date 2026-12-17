@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
-  MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
+import {
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
+  MenuItem, Paper, Stack, TextField, Typography
+} from "@mui/material";
 import { useAccess } from "../../auth/hooks/useAccess";
 import { useActiveOutpassTypes } from "../hooks/useOutPassTypes";
 import { flowApi, type OutpassRequest } from "../flowApi";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import OutpassPrintDialog from "../components/OutpassPrintDialog";
+import OutpassGateScanner from "../components/OutpassGateScanner";
 
 type Mode = "create" | "requests" | "approvals" | "verification" | "gate" | "outside" | "reports";
 const labels: Record<Mode, string> = {
@@ -15,7 +19,7 @@ const labels: Record<Mode, string> = {
 const formatTime = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
 const dateInput = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export default function OutpassFlowPage({ mode }: { mode: Mode }) {
+function OutpassFlowContent({ mode }: { mode: Mode }) {
   const access = useAccess();
   const permissions = access.data?.permissions ?? [];
   const has = (code: string) => permissions.includes(code);
@@ -31,26 +35,58 @@ export default function OutpassFlowPage({ mode }: { mode: Mode }) {
   const [minutes, setMinutes] = useState("");
   const [reason, setReason] = useState("");
   const [selected, setSelected] = useState<OutpassRequest | null>(null);
+  const [printData, setPrintData] = useState<OutpassRequest | null>(null);
   const [checkpointId, setCheckpointId] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const employees = useQuery({ queryKey: ["outpass", "employees", search], queryFn: () => flowApi.employees(search), enabled: mode === "create" });
   const types = useActiveOutpassTypes(mode === "create");
-  const checkpoints = useQuery({ queryKey: ["outpass", "checkpoints"], queryFn: flowApi.checkpoints,
-    enabled: has("OUTPASS_VERIFY") || has("OUTPASS_GATE") });
+  const checkpoints = useQuery({
+    queryKey: ["outpass", "checkpoints"], queryFn: flowApi.checkpoints,
+    enabled: has("OUTPASS_VERIFY") || has("OUTPASS_GATE")
+  });
   const forcedStatus = mode === "approvals" ? "PENDING_APPROVAL" : mode === "verification" ? "APPROVED"
     : mode === "outside" ? "EXITED" : status || undefined;
-  const requests = useQuery({ queryKey: ["outpass", "requests", forcedStatus, page, mode === "reports" ? fromDate : "", mode === "reports" ? toDate : "", mode === "reports" ? employeeCode : ""],
-    queryFn: () => flowApi.requests(forcedStatus, page, mode === "reports" ? fromDate : undefined, mode === "reports" ? toDate : undefined, mode === "reports" ? employeeCode : undefined), enabled: mode !== "create" });
-  const issue = useMutation({ mutationFn: flowApi.issue, onSuccess: async (pass) => {
-    await client.invalidateQueries({ queryKey: ["outpass"] });
-    setMessage(`Outpass ${pass.passNumber} issued`); setSelected(pass);
-  }});
-  const action = useMutation({ mutationFn: ({ id, name, remarks, checkpoint }: { id: number; name: "approve" | "reject" | "verify" | "verify-reject" | "out" | "in" | "cancel"; remarks: string; checkpoint?: number }) => flowApi.act(id, name, remarks, checkpoint),
-    onSuccess: async (pass) => { await client.invalidateQueries({ queryKey: ["outpass"] }); setSelected(pass); setMessage("Outpass updated"); } });
-  const exportReport = useMutation({ mutationFn: () => flowApi.export(fromDate, toDate, employeeCode), onSuccess: blob => {
-    const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "outpass-report.xlsx"; link.click(); URL.revokeObjectURL(url);
-  }});
+  const requests = useQuery({
+    queryKey: ["outpass", "requests", forcedStatus, page, mode === "reports" ? fromDate : "", mode === "reports" ? toDate : "", mode === "reports" ? employeeCode : ""],
+    queryFn: () => flowApi.requests(forcedStatus, page, mode === "reports" ? fromDate : undefined, mode === "reports" ? toDate : undefined, mode === "reports" ? employeeCode : undefined), enabled: mode !== "create"
+  });
+  // const issue = useMutation({
+  //   mutationFn: flowApi.issue, onSuccess: async (pass) => {
+  //     await client.invalidateQueries({ queryKey: ["outpass"] });
+  //     setMessage(`Outpass ${pass.passNumber} issued`); setSelected(pass);
+  //   }
+  // });
+  const issue = useMutation({
+    mutationFn: flowApi.issue, onSuccess: (pass) => {
+      setMessage(
+        `Outpass ${pass.passNumber} issued successfully`,
+      );
+      if (pass.status === "APPROVED") {
+        setSelected(null);
+        setPrintData(pass);
+      } else {
+        setSelected(pass);
+      }
+      setEmployeeId("");
+      setTypeId("");
+      setMinutes("");
+      setReason("");
+      setSearch("");
+      void client.invalidateQueries({
+        queryKey: ["outpass"],
+      });
+    },
+  });
+  const action = useMutation({
+    mutationFn: ({ id, name, remarks, checkpoint }: { id: number; name: "approve" | "reject" | "verify" | "verify-reject" | "out" | "in" | "cancel"; remarks: string; checkpoint?: number }) => flowApi.act(id, name, remarks, checkpoint),
+    onSuccess: async (pass) => { await client.invalidateQueries({ queryKey: ["outpass"] }); setSelected(pass); setMessage("Outpass updated"); }
+  });
+  const exportReport = useMutation({
+    mutationFn: () => flowApi.export(fromDate, toDate, employeeCode), onSuccess: blob => {
+      const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "outpass-report.xlsx"; link.click(); URL.revokeObjectURL(url);
+    }
+  });
 
   async function open(pass: OutpassRequest) {
     setError("");
@@ -72,24 +108,14 @@ export default function OutpassFlowPage({ mode }: { mode: Mode }) {
     try { await action.mutateAsync({ id: selected.id, name, remarks, checkpoint: checkpointId ? Number(checkpointId) : undefined }); } catch (e) { setError(getErrorMessage(e)); }
   }
 
-  async function printPass() {
-    if (!selected) return;
-    const pass = selected;
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) { setError("Allow the print window in your browser"); return; }
-    try {
-      const image = URL.createObjectURL(await flowApi.qr(pass.id));
-      printWindow.document.write("<html><head><title>Outpass</title><style>body{font:16px Arial;padding:18px;max-width:360px}img{width:230px;height:230px}p{margin:8px 0}</style></head><body><h2>Outpass</h2><div id='details'></div><img id='qr' alt='Outpass QR'></body></html>");
-      const details = printWindow.document.getElementById("details")!;
-      for (const [label, value] of [["Pass number", pass.passNumber], ["Employee", `${pass.employeeCode} — ${pass.employeeName}`],
-        ["Department", pass.departmentName], ["Type", pass.passTypeName], ["Issued", formatTime(pass.issuedAt)],
-        ["Allowed", pass.allowedMinutes == null ? "Unspecified" : `${pass.allowedMinutes} minutes`]]) {
-        const line = printWindow.document.createElement("p"); line.textContent = `${label}: ${value}`; details.appendChild(line);
-      }
-      const qr = printWindow.document.getElementById("qr") as HTMLImageElement;
-      qr.onload = () => { printWindow.print(); URL.revokeObjectURL(image); };
-      qr.src = image;
-    } catch (e) { printWindow.close(); setError(getErrorMessage(e)); }
+  function printPass() {
+
+    if (!selected) {
+      return;
+    }
+
+    setPrintData(selected);
+    setSelected(null);
   }
 
   const rows = requests.data ?? [];
@@ -98,9 +124,11 @@ export default function OutpassFlowPage({ mode }: { mode: Mode }) {
     {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
     {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
     {mode === "create" ? <Paper variant="outlined" sx={{ p: 3, maxWidth: 680 }}>
-      <Stack spacing={2} component="form" onSubmit={async (e) => { e.preventDefault(); setError("");
+      <Stack spacing={2} component="form" onSubmit={async (e) => {
+        e.preventDefault(); setError("");
         try { await issue.mutateAsync({ employeeId: Number(employeeId), passTypeId: Number(typeId), allowedMinutes: minutes ? Number(minutes) : null, reason }); }
-        catch (err) { setError(getErrorMessage(err)); } }}>
+        catch (err) { setError(getErrorMessage(err)); }
+      }}>
         <TextField label="Search employee" value={search} onChange={e => setSearch(e.target.value)} />
         <TextField select required label="Employee" value={employeeId} onChange={e => setEmployeeId(e.target.value)}>
           {(employees.data ?? []).map(e => <MenuItem key={e.id} value={e.id}>{e.employeeCode} — {e.fullName} ({e.departmentName})</MenuItem>)}
@@ -152,14 +180,45 @@ export default function OutpassFlowPage({ mode }: { mode: Mode }) {
         <Typography variant="h6" sx={{ pt: 1 }}>History</Typography>
         {(selected.events ?? []).map((ev, i) => <Typography key={i}>{formatTime(ev.eventAt)} — {ev.eventType} by {ev.actorName}{ev.checkpointName ? ` at ${ev.checkpointName}` : ""}{ev.remarks ? `: ${ev.remarks}` : ""}</Typography>)}
         {selected && (has("OUTPASS_VERIFY") || has("OUTPASS_GATE")) && <TextField select label="Checking centre / gate" value={checkpointId} onChange={e => setCheckpointId(e.target.value)} sx={{ mt: 2 }}>
-          {(checkpoints.data ?? []).filter(cp => cp.active && (selected.status === "APPROVED" && selected.verificationRequired ? cp.checkpointType === "CHECKING_CENTRE"
-            : selected.movementType === "INTERNAL" ? ["INTERNAL_GATE", "ENTRY_EXIT_GATE"].includes(cp.checkpointType)
-              : selected.status === "EXITED" ? ["ENTRY_GATE", "ENTRY_EXIT_GATE"].includes(cp.checkpointType)
-                : ["EXIT_GATE", "ENTRY_EXIT_GATE"].includes(cp.checkpointType))).map(cp => <MenuItem key={cp.id} value={cp.id}>{cp.name}</MenuItem>)}
-        </TextField>}
+          {(checkpoints.data ?? [])
+            .filter(cp => {
+
+              if (!cp.active) {
+                return false;
+              }
+
+              if (selected.movementType === "INTERNAL") {
+
+                return [
+                  "INTERNAL_GATE",
+                  "ENTRY_EXIT_GATE",
+                ].includes(cp.checkpointType);
+              }
+
+              if (selected.status === "EXITED") {
+
+                return [
+                  "ENTRY_GATE",
+                  "ENTRY_EXIT_GATE",
+                ].includes(cp.checkpointType);
+              }
+
+              return [
+                "EXIT_GATE",
+                "ENTRY_EXIT_GATE",
+              ].includes(cp.checkpointType);
+            })
+            .map(cp => (
+              <MenuItem
+                key={cp.id}
+                value={cp.id}
+              >
+                {cp.name}
+              </MenuItem>
+            ))}        </TextField>}
       </Stack></DialogContent>}
       <DialogActions sx={{ flexWrap: "wrap" }}>
-        {selected && has("OUTPASS_REQUEST_VIEW") && <Button onClick={() => void printPass()}>Print pass</Button>}
+        {selected && has("OUTPASS_REQUEST_VIEW") && ["APPROVED", "VERIFIED"].includes(selected.status,) && (<Button onClick={printPass}> Print Pass </Button>)}
         {selected?.status === "PENDING_APPROVAL" && has("OUTPASS_APPROVE") && <><Button onClick={() => void act("approve")}>Approve</Button><Button color="error" onClick={() => void act("reject")}>Reject</Button></>}
         {selected?.status === "APPROVED" && selected.verificationRequired && has("OUTPASS_VERIFY") && <><Button onClick={() => void act("verify")}>Security check complete</Button><Button color="error" onClick={() => void act("verify-reject")}>Reject check</Button></>}
         {selected && (selected.status === "VERIFIED" || selected.status === "APPROVED" && !selected.verificationRequired) && has("OUTPASS_GATE") && <Button onClick={() => void act("out")}>Record OUT</Button>}
@@ -168,5 +227,24 @@ export default function OutpassFlowPage({ mode }: { mode: Mode }) {
         <Button onClick={() => setSelected(null)}>Close</Button>
       </DialogActions>
     </Dialog>
+    <OutpassPrintDialog
+      key={printData?.id ?? "closed"}
+      open={printData !== null}
+      data={printData}
+      onClose={() => setPrintData(null)}
+    />
   </Stack>;
+}
+
+export default function OutpassFlowPage({
+  mode,
+}: {
+  mode: Mode;
+}) {
+
+  if (mode === "gate") {
+    return <OutpassGateScanner />;
+  }
+
+  return <OutpassFlowContent mode={mode} />;
 }

@@ -28,6 +28,9 @@ export interface OutpassRequest {
   actualMinutes: number | null;
   overdueMinutes: number | null;
   events?: OutpassEvent[];
+  designation?: string | null;
+  issuedByName: string;
+  issuedByDesignation?: string | null;
 }
 
 export interface OutpassDashboard {
@@ -37,6 +40,14 @@ export interface OutpassDashboard {
   outside: number;
   completed: number;
   overdue: number;
+}
+export type GateScanAction = "OUT" | "IN";
+
+export interface GateScanRequest {
+  passNumber: string;
+  action: GateScanAction;
+  checkpointId: number;
+  stampVerified?: boolean;
 }
 
 export const flowApi = {
@@ -49,8 +60,10 @@ export const flowApi = {
   async request(id: number) {
     return (await apiClient.get<Result<OutpassRequest>>(`/outpass/requests/${id}`)).data.data;
   },
-  async qr(id: number) {
-    return (await apiClient.get<Blob>(`/outpass/requests/${id}/qr`, { responseType: "blob" })).data;
+  async qr(id: number, signal?: AbortSignal,): Promise<Blob> {
+    const response = await apiClient.get<Blob>(
+      `/outpass/requests/${id}/qr`, { responseType: "blob", signal, },);
+    return response.data;
   },
   async lookup(passNumber: string) {
     return (await apiClient.get<Result<OutpassRequest>>("/outpass/lookup", { params: { passNumber } })).data.data;
@@ -75,5 +88,9 @@ export const flowApi = {
   },
   async dashboard() {
     return (await apiClient.get<Result<OutpassDashboard>>("/outpass/dashboard")).data.data;
+  },
+  async scanGate(request: GateScanRequest,): Promise<OutpassRequest> {
+    const response = await apiClient.post<Result<OutpassRequest>>("/outpass/gate/scan", request,);
+    return response.data.data;
   },
 };

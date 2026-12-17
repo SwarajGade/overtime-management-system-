@@ -32,6 +32,9 @@ public class SuperAdminInitializer implements ApplicationRunner {
     @Value("${app.bootstrap.super-admin.password:}")
     private String password;
 
+    // private final String username = "superadmin";
+    // private final String password = "superadmin@123";
+
     @Override
     @Transactional
     public void run(org.springframework.boot.ApplicationArguments args) {
