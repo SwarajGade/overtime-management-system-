@@ -16,6 +16,7 @@ public record OvertimeItemRequest(
         @NotNull
         LocalTime otEndTime,
 
+        @NotBlank(message = "Overtime reason is required")
         @Size(max = 500)
         String reason
 

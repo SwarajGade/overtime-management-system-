@@ -27,6 +27,7 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 import RoleSummaryCards from "../components/RoleSummaryCard";
 import RoleFilters from "../components/RoleFilters";
 import RoleTable from "../components/RoleTable";
+import RolePermissionsDialog from "../components/RolePermissionsDialog";
 
 import RoleFormDialog, {
     type RoleFormSubmission,
@@ -81,6 +82,7 @@ export default function RoleManagementPage() {
 
     const [statusTarget, setStatusTarget] =
         useState<Role | null>(null);
+    const [permissionsTarget, setPermissionsTarget] = useState<Role | null>(null);
 
     const [successMessage, setSuccessMessage] =
         useState("");
@@ -400,7 +402,9 @@ export default function RoleManagementPage() {
                 statusUpdating={statusUpdating}
                 onEdit={handleEdit}
                 onStatusChange={handleStatusChange}
+                onPermissions={setPermissionsTarget}
             />
+            {permissionsTarget && <RolePermissionsDialog role={permissionsTarget} onClose={() => setPermissionsTarget(null)} onSaved={() => { setPermissionsTarget(null); setSuccessMessage("Role permissions updated successfully."); }} />}
 
             {/* Create/Edit role dialog */}
 

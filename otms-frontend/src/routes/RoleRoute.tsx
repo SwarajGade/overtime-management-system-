@@ -23,7 +23,7 @@ export default function RoleRoute({
     return <Navigate to="/login" replace />;
   }
 
-  if (!allowedRoles.includes(user.role)) {
+  if (user.role !== "SUPER_ADMIN" && !allowedRoles.includes(user.role)) {
     return <Navigate to="/403" replace />;
   }
 

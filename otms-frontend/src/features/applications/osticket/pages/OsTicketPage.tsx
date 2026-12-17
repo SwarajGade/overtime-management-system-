@@ -14,8 +14,11 @@ import OsTicketCard from
 
 import { osTicketOptions } from
   "../config/osTicketConfig";
+import { useAccess } from "../../../auth/hooks/useAccess";
 
 export default function OsTicketPage() {
+  const access = useAccess();
+  const visibleOptions = osTicketOptions.filter(option => access.data?.permissions.includes(option.permission));
 
   return (
     <Box>
@@ -55,7 +58,7 @@ export default function OsTicketPage() {
           gap: 2
         }}
       >
-        {osTicketOptions.map((option) => (
+        {visibleOptions.map((option) => (
           <OsTicketCard
             key={option.id}
             name={option.name}

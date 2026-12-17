@@ -19,7 +19,8 @@ public class UserMapper {
                 user.isActive(),
                 user.isPasswordChangeRequired(),
                 user.getCreatedAt(),
-                user.getUpdatedAt()
+                user.getUpdatedAt(),
+                user.getEmployee() == null ? null : user.getEmployee().getId()
         );
     }
 }

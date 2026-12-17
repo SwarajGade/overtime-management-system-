@@ -33,7 +33,7 @@ public class EmployeeController {
         private final EmployeeImportService employeeImportService;
 
         @PostMapping(path = "/import", consumes = "multipart/form-data")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_IMPORT') or hasRole('ADMIN')")
         public ApiResponse<EmployeeImportResult> importEmployees(
                 @RequestParam Long departmentId,
                 @RequestPart("file") MultipartFile file) {
@@ -42,14 +42,14 @@ public class EmployeeController {
         }
 
         @GetMapping("/main-karigers")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<EmployeeResponse>> getMainKarigers(@RequestParam Long departmentId) {
             return ApiResponse.success("Main Karigers retrieved",
                     employeeService.getMainKarigers(departmentId));
         }
 
         @GetMapping("/filter-options")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<EmployeeFilterOption>> getFilterOptions(
                 @RequestParam Long departmentId,
                 @RequestParam(required = false) Long mainKarigerId) {
@@ -58,7 +58,7 @@ public class EmployeeController {
         }
 
       @PostMapping
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('EMPLOYEE_CREATE') or hasRole('ADMIN')")
 public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         @RequestBody
         @NotEmpty(message = "Employee list cannot be empty")
@@ -73,7 +73,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
 }
 
         @GetMapping
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
         public ApiResponse<Page<EmployeeResponse>> getAllEmployees(
 
                         @RequestParam(required = false) String search,
@@ -102,7 +102,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @GetMapping("/{id}")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
         public ApiResponse<EmployeeResponse> getEmployeeById(@PathVariable Long id) {
 
                 return ApiResponse.success(
@@ -113,7 +113,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PutMapping("/{id}")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasRole('ADMIN')")
         public ApiResponse<EmployeeResponse> updateEmployee(
 
                         @PathVariable Long id,
@@ -128,7 +128,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PatchMapping("/{id}/status")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_STATUS_UPDATE') or hasRole('ADMIN')")
         public ApiResponse<EmployeeResponse> updateEmployeeStatus(
 
                         @PathVariable Long id,
@@ -145,7 +145,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PatchMapping("/{id}/department")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_TRANSFER') or hasRole('ADMIN')")
         public ApiResponse<EmployeeResponse> transferDepartment(
 
                         @PathVariable Long id,

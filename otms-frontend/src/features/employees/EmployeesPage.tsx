@@ -8,6 +8,7 @@ import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { useAccess } from "../auth/hooks/useAccess";
 
 interface Employee {
   id: number;
@@ -52,7 +53,13 @@ const pageSizes = [10, 20, 50, 100];
 
 export default function EmployeesPage() {
   const { user } = useAuth();
-  const canManage = user?.role === "ADMIN";
+  const access = useAccess();
+  const has = (permission: string) => user?.role === "ADMIN" || !!access.data?.permissions.includes(permission);
+  const canCreate = has("EMPLOYEE_CREATE");
+  const canUpdate = has("EMPLOYEE_UPDATE");
+  const canTransfer = has("EMPLOYEE_TRANSFER");
+  const canStatus = has("EMPLOYEE_STATUS_UPDATE");
+  const canImport = has("EMPLOYEE_IMPORT");
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [search, setSearch] = useState("");
@@ -220,17 +227,17 @@ export default function EmployeesPage() {
     { field: "active", headerName: "Status", width: 100,
       valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
   ];
-  if (canManage) columns.push({
+  if (canUpdate || canTransfer || canStatus) columns.push({
     field: "actions", headerName: "Actions", width: 235,
     renderCell: ({ row }) => (
       <>
-        <Button size="small" onClick={() => open({ mode: "edit", employee: row })}>Edit</Button>
-        <Button size="small" onClick={() => open({ mode: "transfer", employee: row })}>Transfer</Button>
-        <Button size="small" onClick={() => {
+        {canUpdate && <Button size="small" onClick={() => open({ mode: "edit", employee: row })}>Edit</Button>}
+        {canTransfer && <Button size="small" onClick={() => open({ mode: "transfer", employee: row })}>Transfer</Button>}
+        {canStatus && <Button size="small" onClick={() => {
           changeStatus.reset();
           setMessage("");
           setTarget(row);
-        }}>{row.active ? "Deactivate" : "Activate"}</Button>
+        }}>{row.active ? "Deactivate" : "Activate"}</Button>}
       </>
     ),
   });
@@ -243,9 +250,9 @@ export default function EmployeesPage() {
 
   return (
     <>
-      <PageHeader title="Employees" actions={canManage && <Stack direction="row" spacing={1}>
-        <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>
-        <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>
+      <PageHeader title="Employees" actions={(canCreate || canImport) && <Stack direction="row" spacing={1}>
+        {canImport && <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>}
+        {canCreate && <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>}
       </Stack>} />
       <Stack spacing={2}>
         {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}

@@ -21,7 +21,6 @@ public record CreateUserRequest(
         )
         String password,
 
-        @NotBlank(message = "Full name is required")
         @Size(max = 150)
         String fullName,
 
@@ -30,6 +29,11 @@ public record CreateUserRequest(
         String email,
 
         @NotNull(message = "Role is required")
-        RoleType role
+        RoleType role,
+        Long employeeId
 
-) {}
+) {
+    public CreateUserRequest(String username, String password, String fullName, String email, RoleType role) {
+        this(username, password, fullName, email, role, null);
+    }
+}

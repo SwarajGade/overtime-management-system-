@@ -19,6 +19,7 @@ interface OutpassNavigationItem {
   icon: SvgIconComponent;
   roles: RoleType[];
   comingSoon?: boolean;
+  permission?: string;
 }
 
 const ALL_ROLES: RoleType[] = [
@@ -28,6 +29,7 @@ const ALL_ROLES: RoleType[] = [
   "PRODUCTION_MANAGER",
   "GENERAL_MANAGER",
   "MANAGEMENT",
+  "EMPLOYEE",
 ];
 
 export const outpassNavigationItems:
@@ -43,20 +45,21 @@ export const outpassNavigationItems:
       path: "/outpass/dashboard",
       icon: DashboardOutlinedIcon,
       roles: ALL_ROLES,
+      permission: "OUTPASS_PASS_TYPE_VIEW",
     },
     {
       label: "Create Outpass",
       path: "/outpass/create",
       icon: AddCircleOutlineIcon,
       roles: ["ADMIN","SUPER_ADMIN", "SUPERVISOR"],
-      comingSoon: true,
+      permission: "OUTPASS_REQUEST_CREATE",
     },
     {
       label: "Outpass Requests",
       path: "/outpass/requests",
       icon: AssignmentOutlinedIcon,
       roles: ALL_ROLES,
-      comingSoon: true,
+      permission: "OUTPASS_REQUEST_VIEW",
     },
     {
       label: "Approvals",
@@ -69,41 +72,49 @@ export const outpassNavigationItems:
         "GENERAL_MANAGER",
         "MANAGEMENT",
       ],
-      comingSoon: true,
+      permission: "OUTPASS_APPROVE",
     },
     {
       label: "Checking Centre",
       path: "/outpass/verification",
       icon: VerifiedOutlinedIcon,
       roles: ["ADMIN","SUPER_ADMIN"],
-      comingSoon: true,
+      permission: "OUTPASS_VERIFY",
     },
     {
       label: "Gate Entry / Exit",
       path: "/outpass/gate",
       icon: QrCodeScannerOutlinedIcon,
       roles: ["ADMIN","SUPER_ADMIN"],
-      comingSoon: true,
+      permission: "OUTPASS_GATE",
     },
     {
       label: "Currently Outside",
       path: "/outpass/outside",
       icon: PeopleOutlinedIcon,
       roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
-      comingSoon: true,
+      permission: "OUTPASS_REQUEST_VIEW",
     },
     {
       label: "Reports",
       path: "/outpass/reports",
       icon: AssessmentOutlinedIcon,
       roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
-      comingSoon: true,
+      permission: "OUTPASS_REQUEST_VIEW",
     },
     {
       label: "Pass Type Management",
       path: "/outpass/types",
       icon: SettingsOutlinedIcon,
       roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
+      permission: "OUTPASS_PASS_TYPE_VIEW",
+    },
+    {
+      label: "Checkpoints",
+      path: "/outpass/checkpoints",
+      icon: SettingsOutlinedIcon,
+      roles: ["ADMIN", "SUPER_ADMIN"],
+      permission: "OUTPASS_PASS_TYPE_CREATE",
     },
     {
       label: "Audit Logs",

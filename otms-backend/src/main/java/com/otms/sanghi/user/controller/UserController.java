@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -24,6 +25,17 @@ public class UserController {
 
         private final UserService userService;
         private final UserRoleService userRoleService;
+
+        @GetMapping("/available-employees")
+        public ApiResponse<List<AvailableEmployeeResponse>> availableEmployees() {
+                return ApiResponse.success("Available employees retrieved", userService.availableEmployees());
+        }
+
+        @PutMapping("/{id}/employee")
+        @PreAuthorize("hasRole('SUPER_ADMIN')")
+        public ApiResponse<UserResponse> linkEmployee(@PathVariable Long id, @Valid @RequestBody LinkEmployeeRequest request) {
+                return ApiResponse.success("Employee linked successfully", userService.linkEmployee(id, request));
+        }
 
         @PostMapping
         public ResponseEntity<ApiResponse<UserResponse>> createUser(
@@ -98,5 +110,11 @@ public class UserController {
                 userRoleService.assignRoles(id, request);
 
                 return ResponseEntity.noContent().build();
+        }
+
+        @GetMapping("/{id}/roles")
+        @PreAuthorize("hasRole('SUPER_ADMIN')")
+        public List<Long> getRoleIds(@PathVariable Long id) {
+                return userRoleService.getRoleIds(id);
         }
 }

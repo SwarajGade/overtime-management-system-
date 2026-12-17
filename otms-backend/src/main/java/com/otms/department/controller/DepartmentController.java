@@ -28,7 +28,7 @@ public class DepartmentController {
     private final DepartmentService departmentService;
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('DEPARTMENT_CREATE') or hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<DepartmentResponse>>
     createDepartment(
             @Valid @RequestBody
@@ -46,7 +46,7 @@ public class DepartmentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAuthority('DEPARTMENT_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
     public ApiResponse<Page<DepartmentResponse>>
     getAllDepartments(
 
@@ -68,7 +68,7 @@ public class DepartmentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAuthority('DEPARTMENT_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
     public ApiResponse<DepartmentResponse>
     getDepartmentById(@PathVariable Long id) {
 
@@ -81,7 +81,7 @@ public class DepartmentController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('DEPARTMENT_UPDATE') or hasRole('ADMIN')")
     public ApiResponse<DepartmentResponse>
     updateDepartment(
 
@@ -102,7 +102,7 @@ public class DepartmentController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('DEPARTMENT_STATUS_UPDATE') or hasRole('ADMIN')")
     public ApiResponse<DepartmentResponse>
     updateDepartmentStatus(
 

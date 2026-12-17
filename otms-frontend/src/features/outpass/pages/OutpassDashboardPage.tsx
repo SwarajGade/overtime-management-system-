@@ -12,43 +12,47 @@ import ExitToAppOutlinedIcon from "@mui/icons-material/ExitToAppOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import OutpassSummaryCard from "../components/OutpassSummaryCard";
+import { useQuery } from "@tanstack/react-query";
+import { flowApi } from "../flowApi";
+import { getErrorMessage } from "../../../utils/errorUtils";
 
 export default function OutpassDashboardPage() {
+  const dashboard = useQuery({ queryKey: ["outpass", "dashboard"], queryFn: flowApi.dashboard });
 
   const summaryCards = [
     {
       title: "Today's Outpasses",
-      value: "—",
+      value: dashboard.data?.todayIssued ?? "—",
       icon: AssignmentOutlinedIcon,
       color: "#2563EB",
     },
     {
       title: "Pending Approvals",
-      value: "—",
+      value: dashboard.data?.pendingApproval ?? "—",
       icon: PendingActionsOutlinedIcon,
       color: "#D97706",
     },
     {
       title: "Approved Passes",
-      value: "—",
+      value: dashboard.data?.ready ?? "—",
       icon: VerifiedOutlinedIcon,
       color: "#16A34A",
     },
     {
       title: "Currently Outside",
-      value: "—",
+      value: dashboard.data?.outside ?? "—",
       icon: ExitToAppOutlinedIcon,
       color: "#9333EA",
     },
     {
       title: "Completed Passes",
-      value: "—",
+      value: dashboard.data?.completed ?? "—",
       icon: CheckCircleOutlineIcon,
       color: "#059669",
     },
     {
       title: "Overdue Returns",
-      value: "—",
+      value: dashboard.data?.overdue ?? "—",
       icon: WarningAmberOutlinedIcon,
       color: "#DC2626",
     },
@@ -89,11 +93,7 @@ export default function OutpassDashboardPage() {
         ))}
       </Box>
 
-      <Alert severity="info">
-        Outpass Management System is under development.
-        Dashboard statistics will be available after
-        backend integration.
-      </Alert>
+      {dashboard.isError && <Alert severity="error">{getErrorMessage(dashboard.error)}</Alert>}
     </Stack>
   );
 }

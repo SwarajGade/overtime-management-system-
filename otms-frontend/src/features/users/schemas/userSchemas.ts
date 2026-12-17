@@ -7,6 +7,7 @@ export const roleSchema = z.enum([
   "PRODUCTION_MANAGER",
   "GENERAL_MANAGER",
   "MANAGEMENT",
+  "EMPLOYEE",
 ]);
 
 const usernameSchema = z
@@ -53,9 +54,8 @@ export const passwordSchema = z
 export const createUserSchema = z
   .object({
     username: usernameSchema,
-    fullName: fullNameSchema,
-    email: emailSchema,
     role: roleSchema,
+    employeeId: z.number().int().positive("Choose an employee"),
     password: passwordSchema,
     confirmPassword: z.string(),
   })

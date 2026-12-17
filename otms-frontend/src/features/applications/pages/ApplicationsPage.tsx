@@ -9,6 +9,9 @@ import {
   InputAdornment,
   Divider,
   IconButton,
+  Alert,
+  Button,
+  CircularProgress,
 } from "@mui/material";
 
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
@@ -19,10 +22,15 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import WelcomeBanner from "../components/WelcomeBanner";
 import ApplicationGrid from "../components/ApplicationGrid";
 
-import { applications } from "../config/applications";
+import { applicationIcons, applicationVisuals } from "../config/applications";
+import { useAccess } from "../../auth/hooks/useAccess";
+import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
+import type { ApplicationConfig } from "../types/Application.types";
+import { getErrorMessage } from "../../../utils/errorUtils";
 
 export default function ApplicationsPage() {
   const { user } = useAuth();
+  const access = useAccess();
 
   const [search, setSearch] = useState("");
 
@@ -33,10 +41,19 @@ export default function ApplicationsPage() {
 
     const searchTerm = search.trim().toLowerCase();
 
-    return applications.filter((application) => {
-      const hasPermission = application.roles.includes(
-        user.role
-      );
+    const registered: ApplicationConfig[] = (access.data?.applications ?? []).map((app) => {
+      const visual = applicationVisuals[app.code];
+      return {
+        name: app.name,
+        description: app.description ?? "",
+        icon: applicationIcons[app.iconIdentifier ?? ""] ?? visual?.icon ?? AppsOutlinedIcon,
+        path: app.availability === "ACTIVE" ? app.internalRoute ?? undefined : undefined,
+        externalUrl: app.availability === "ACTIVE" ? app.externalUrl ?? undefined : undefined,
+        color: visual?.color ?? "#475569",
+        backgroundColor: visual?.backgroundColor ?? "#E2E8F0",
+      };
+    });
+    return registered.filter((application) => {
 
       const matchesSearch =
         application.name.toLowerCase().includes(searchTerm) ||
@@ -44,9 +61,9 @@ export default function ApplicationsPage() {
           .toLowerCase()
           .includes(searchTerm);
 
-      return hasPermission && matchesSearch;
+      return matchesSearch;
     });
-  }, [user, search]);
+  }, [user, search, access.data]);
 
   const activeApps = visibleApps.filter(
     (application) =>
@@ -71,6 +88,8 @@ export default function ApplicationsPage() {
       }}
     >
       <Stack spacing={4}>
+        {access.isPending && <CircularProgress size={24} />}
+        {access.isError && <Alert severity="error" action={<Button onClick={() => void access.refetch()}>Retry</Button>}>{getErrorMessage(access.error)}</Alert>}
         {/* Welcome Section */}
         <WelcomeBanner
           fullName={user.fullName}

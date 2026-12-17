@@ -293,7 +293,7 @@ public class OvertimeService {
         return requestRepository.findRequestsByScope(
 
                 author.getId(),
-                author.getRole() == RoleType.ADMIN,
+                author.getRole() == RoleType.ADMIN || author.getRole() == RoleType.SUPER_ADMIN,
 
                 status,
 
@@ -382,8 +382,7 @@ public class OvertimeService {
 
             item.setOtMinutes(period.minutes());
 
-            item.setReason(dto.reason() == null || dto.reason().isBlank()
-                    ? null : dto.reason().trim());
+            item.setReason(dto.reason().trim());
 
             request.addItem(item);
         }
@@ -400,7 +399,7 @@ public class OvertimeService {
             LocalDate workDate,
             User author) {
 
-        if (author.getRole() != RoleType.ADMIN) {
+        if (author.getRole() != RoleType.ADMIN && author.getRole() != RoleType.SUPER_ADMIN) {
             assignmentAccessService.requireSupervisorEmployeeAccess(employee.getId());
         }
 
@@ -516,7 +515,8 @@ public class OvertimeService {
 
         User user = getCurrentUser();
 
-        if (user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN) {
+        if (user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN
+                && user.getRole() != RoleType.SUPER_ADMIN) {
 
             throw new AccessDeniedException(
                     "Supervisor or admin access required"
@@ -532,7 +532,7 @@ public class OvertimeService {
 
             User author) {
 
-        if (author.getRole() != RoleType.ADMIN
+        if (author.getRole() != RoleType.ADMIN && author.getRole() != RoleType.SUPER_ADMIN
                 && !request.getSupervisor().getId().equals(author.getId())) {
 
             throw new AccessDeniedException(
@@ -549,7 +549,7 @@ public class OvertimeService {
 
         switch (user.getRole()) {
 
-            case ADMIN -> {
+            case ADMIN, SUPER_ADMIN -> {
                 return;
             }
 

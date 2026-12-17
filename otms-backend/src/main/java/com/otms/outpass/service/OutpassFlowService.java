@@ -1,0 +1,366 @@
+package com.otms.outpass.service;
+
+import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.common.exception.BusinessException;
+import com.otms.common.exception.ConflictException;
+import com.otms.common.exception.ResourceNotFoundException;
+import com.otms.outpass.controller.OutpassFlowController.IssueRequest;
+import com.otms.outpass.controller.OutpassFlowController.CheckpointRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.Set;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.sql.Timestamp;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+
+@Service
+@RequiredArgsConstructor
+public class OutpassFlowService {
+    private final JdbcTemplate jdbc;
+    private final AssignmentAccessService access;
+
+    private static final String DETAIL = """
+            select r.id, r.pass_number as "passNumber", r.employee_id as "employeeId",
+              e.employee_code as "employeeCode", e.full_name as "employeeName",
+              r.department_id as "departmentId", d.name as "departmentName",
+              r.pass_type_name as "passTypeName", r.movement_type as "movementType",
+              r.color_code as "colorCode", r.allowed_minutes as "allowedMinutes",
+              r.approval_required as "approvalRequired", r.verification_required as "verificationRequired",
+              r.return_required as "returnRequired", r.reason, r.status,
+              r.issued_at as "issuedAt", r.approved_at as "approvedAt",
+              r.checked_at as "checkedAt", r.out_at as "outAt", r.in_at as "inAt",
+              r.expected_return_at as "expectedReturnAt",
+              case when r.out_at is not null and r.in_at is not null
+                then floor(extract(epoch from (r.in_at-r.out_at))/60)::integer end as "actualMinutes",
+              case when r.expected_return_at is not null and r.out_at is not null
+                then greatest(0, floor(extract(epoch from (coalesce(r.in_at, current_timestamp)-r.expected_return_at))/60)::integer)
+                end as "overdueMinutes"
+            from outpass_requests r join employees e on e.id=r.employee_id
+            join departments d on d.id=r.department_id
+            """;
+
+    public List<Map<String, Object>> employees(String search) {
+        Long actor = access.getCurrentUserId();
+        String term = "%" + search.trim() + "%";
+        return jdbc.queryForList("""
+                select e.id, e.employee_code as "employeeCode", e.full_name as "fullName",
+                    d.name as "departmentName"
+                from employees e join departments d on d.id=e.department_id
+                where e.active and (e.employee_code ilike ? or e.full_name ilike ?)
+                  and (? or exists (select 1 from supervisor_employees s
+                      where s.supervisor_id=? and s.employee_id=e.id)
+                    or exists (select 1 from user_departments ud
+                      where ud.user_id=? and ud.department_id=e.department_id))
+                order by e.full_name, e.id limit 50
+                """, term, term, isGlobal(), actor, actor);
+    }
+
+    public List<Map<String, Object>> requests(String status, int page, LocalDate fromDate, LocalDate toDate, String employeeCode) {
+        if (page < 0) throw new BusinessException("Page must be zero or greater");
+        if (fromDate != null && toDate != null && (fromDate.isAfter(toDate) || ChronoUnit.DAYS.between(fromDate, toDate) > 365))
+            throw new BusinessException("Invalid report date range");
+        Long actor = access.getCurrentUserId();
+        return jdbc.queryForList(DETAIL + """
+                where (?::varchar is null or r.status=?)
+                  and (?::date is null or (r.out_at at time zone 'Asia/Kolkata')::date >= ?::date)
+                  and (?::date is null or (r.out_at at time zone 'Asia/Kolkata')::date <= ?::date)
+                  and (?::varchar is null or e.employee_code ilike ?)
+                  and
+                  (? or exists (select 1 from user_departments ud where ud.user_id=? and ud.department_id=r.department_id)
+                    or exists (select 1 from supervisor_employees s where s.supervisor_id=? and s.employee_id=r.employee_id))
+                order by r.issued_at desc, r.id desc limit 50 offset ?
+                """, status, status, fromDate, fromDate, toDate, toDate,
+                employeeCode == null || employeeCode.isBlank() ? null : employeeCode,
+                employeeCode == null || employeeCode.isBlank() ? null : employeeCode,
+                isGlobal(), actor, actor, page * 50);
+    }
+
+    public byte[] export(LocalDate fromDate, LocalDate toDate, String employeeCode) {
+        if (fromDate == null || toDate == null) throw new BusinessException("Report dates are required");
+        try (var book = new XSSFWorkbook(); var output = new ByteArrayOutputStream()) {
+            var sheet = book.createSheet("Outpass movements");
+            String[] columns = {"Pass Number", "Employee Code", "Employee Name", "Department", "Pass Type",
+                    "Movement", "Allowed Minutes", "OUT", "IN", "Expected Return", "Actual Minutes",
+                    "Overdue Minutes", "Status", "Reason"};
+            var header = sheet.createRow(0);
+            for (int i = 0; i < columns.length; i++) header.createCell(i).setCellValue(columns[i]);
+            String[] fields = {"passNumber", "employeeCode", "employeeName", "departmentName", "passTypeName",
+                    "movementType", "allowedMinutes", "outAt", "inAt", "expectedReturnAt", "actualMinutes",
+                    "overdueMinutes", "status", "reason"};
+            int rowIndex = 1;
+            for (int page = 0; page < 200; page++) {
+                var items = requests(null, page, fromDate, toDate, employeeCode);
+                for (var item : items) {
+                    var row = sheet.createRow(rowIndex++);
+                    for (int i = 0; i < fields.length; i++) {
+                        Object value = item.get(fields[i]);
+                        row.createCell(i).setCellValue(value == null ? "" : value instanceof Timestamp timestamp
+                                ? timestamp.toInstant().atZone(ZoneId.of("Asia/Kolkata")).format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss"))
+                                : value.toString());
+                    }
+                }
+                if (items.size() < 50) break;
+                if (page == 199) throw new BusinessException("Report exceeds 10,000 rows. Narrow the date range.");
+            }
+            book.write(output);
+            return output.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not create outpass report", e);
+        }
+    }
+
+    public Map<String, Object> request(Long id) {
+        Map<String, Object> row = find(DETAIL + " where r.id=?", id);
+        requireDepartment(((Number) row.get("departmentId")).longValue(),
+                ((Number) row.get("employeeId")).longValue());
+        row.put("events", jdbc.queryForList("""
+                select ev.event_type as "eventType", u.full_name as "actorName",
+                  ev.event_at as "eventAt", ev.remarks, cp.name as "checkpointName"
+                from outpass_events ev join users u on u.id=ev.actor_id
+                left join outpass_checkpoints cp on cp.id=ev.checkpoint_id
+                where ev.request_id=? order by ev.id
+                """, id));
+        return row;
+    }
+
+    public Map<String, Object> lookup(String passNumber) {
+        Long id = jdbc.query("select id from outpass_requests where pass_number=?",
+                rs -> rs.next() ? rs.getLong(1) : null, passNumber.trim());
+        if (id == null) throw new ResourceNotFoundException("Outpass not found");
+        return request(id);
+    }
+
+    @Transactional
+    public Map<String, Object> issue(IssueRequest body) {
+        Long actor = access.getCurrentUserId();
+        Map<String, Object> employee = find("select id, department_id as \"departmentId\" from employees where id=? and active", body.employeeId());
+        long departmentId = ((Number) employee.get("departmentId")).longValue();
+        requireDepartment(departmentId, body.employeeId());
+        Map<String, Object> type = find("""
+                select id, name, movement_type as "movementType", color_code as "colorCode",
+                  default_duration_minutes as "defaultMinutes", max_duration_minutes as "maxMinutes",
+                  approval_required as "approvalRequired", verification_required as "verificationRequired",
+                  return_required as "returnRequired", reason_required as "reasonRequired"
+                from outpass_types where id=? and active
+                """, body.passTypeId());
+        Integer allowed = body.allowedMinutes() == null ? (Integer) type.get("defaultMinutes") : body.allowedMinutes();
+        Integer max = (Integer) type.get("maxMinutes");
+        if (allowed != null && (allowed <= 0 || max != null && allowed > max))
+            throw new BusinessException("Allowed duration is outside the pass type limit");
+        String reason = body.reason() == null ? null : body.reason().trim();
+        if (Boolean.TRUE.equals(type.get("reasonRequired")) && (reason == null || reason.isBlank()))
+            throw new BusinessException("Reason is required for this pass type");
+        if (reason != null && reason.length() > 500) throw new BusinessException("Reason is too long");
+        boolean approval = (boolean) type.get("approvalRequired");
+        String initialStatus = approval ? "PENDING_APPROVAL" : "APPROVED";
+        String number = UUID.randomUUID().toString().replace("-", "").toUpperCase();
+        Long id = jdbc.queryForObject("""
+                insert into outpass_requests(pass_number,employee_id,department_id,pass_type_id,pass_type_name,
+                  movement_type,color_code,allowed_minutes,approval_required,verification_required,return_required,
+                  reason,status,issued_by)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id
+                """, Long.class, number, body.employeeId(), departmentId, body.passTypeId(), type.get("name"),
+                type.get("movementType"), type.get("colorCode"), allowed, approval,
+                type.get("verificationRequired"), type.get("returnRequired"), reason, initialStatus, actor);
+        event(id, "ISSUED", actor, null);
+        return request(id);
+    }
+
+    @Transactional
+    public Map<String, Object> transition(Long id, String action, String remarks, Long checkpointId) {
+        Long actor = access.getCurrentUserId();
+        Map<String, Object> row = find("select id, employee_id as \"employeeId\", department_id as \"departmentId\", status, verification_required as \"verificationRequired\", return_required as \"returnRequired\", allowed_minutes as \"allowedMinutes\", issued_by as \"issuedBy\" from outpass_requests where id=? for update", id);
+        long departmentId = ((Number) row.get("departmentId")).longValue();
+        long employeeId = ((Number) row.get("employeeId")).longValue();
+        requireDepartment(departmentId, employeeId);
+        String status = (String) row.get("status");
+        String movementType = jdbc.queryForObject("select movement_type from outpass_requests where id=?", String.class, id);
+        if (List.of("VERIFY", "VERIFY_REJECT", "OUT", "IN").contains(action))
+            requireCheckpoint(checkpointId, action, movementType);
+        String next;
+        String sql;
+        switch (action) {
+            case "APPROVE" -> {
+                require(status, "PENDING_APPROVAL");
+                if (!isGlobal() && ((Number) row.get("issuedBy")).longValue() == actor)
+                    throw new AccessDeniedException("Issuer cannot approve their own outpass");
+                next = "APPROVED";
+                sql = "update outpass_requests set status=?, approved_by=?, approved_at=current_timestamp, version=version+1 where id=?";
+            }
+            case "REJECT" -> {
+                require(status, "PENDING_APPROVAL");
+                if (remarks == null || remarks.isBlank()) throw new BusinessException("Rejection reason is required");
+                next = "REJECTED";
+                sql = "update outpass_requests set status=?, approved_by=?, approved_at=current_timestamp, version=version+1 where id=?";
+            }
+            case "VERIFY" -> {
+                require(status, "APPROVED");
+                if (!Boolean.TRUE.equals(row.get("verificationRequired")))
+                    throw new ConflictException("Checking is not required for this pass");
+                next = "VERIFIED";
+                sql = "update outpass_requests set status=?, checked_by=?, checked_at=current_timestamp, version=version+1 where id=?";
+            }
+            case "VERIFY_REJECT" -> {
+                require(status, "APPROVED");
+                if (remarks == null || remarks.isBlank()) throw new BusinessException("Rejection reason is required");
+                next = "REJECTED";
+                sql = "update outpass_requests set status=?, checked_by=?, checked_at=current_timestamp, version=version+1 where id=?";
+            }
+            case "OUT" -> {
+                String ready = Boolean.TRUE.equals(row.get("verificationRequired")) ? "VERIFIED" : "APPROVED";
+                require(status, ready);
+                next = Boolean.TRUE.equals(row.get("returnRequired")) ? "EXITED" : "COMPLETED";
+                sql = """
+                        update outpass_requests set status=?, out_by=?, out_at=current_timestamp,
+                          expected_return_at=case when ?::integer is null or not return_required then null
+                            else current_timestamp + (? * interval '1 minute') end,
+                          version=version+1 where id=?
+                        """;
+            }
+            case "IN" -> {
+                require(status, "EXITED");
+                next = "COMPLETED";
+                sql = "update outpass_requests set status=?, in_by=?, in_at=current_timestamp, version=version+1 where id=?";
+            }
+            case "CANCEL" -> {
+                if (!List.of("PENDING_APPROVAL", "APPROVED", "VERIFIED").contains(status))
+                    throw new ConflictException("This outpass cannot be cancelled");
+                if (!isGlobal() && ((Number) row.get("issuedBy")).longValue() != actor)
+                    throw new AccessDeniedException("Only the issuer can cancel this outpass");
+                next = "CANCELLED";
+                sql = "update outpass_requests set status=?, version=version+1 where id=?";
+            }
+            default -> throw new BusinessException("Unknown outpass action");
+        }
+        if (action.equals("OUT")) jdbc.update(sql, next, actor, row.get("allowedMinutes"), row.get("allowedMinutes"), id);
+        else if (action.equals("CANCEL")) jdbc.update(sql, next, id);
+        else jdbc.update(sql, next, actor, id);
+        event(id, action, actor, remarks, checkpointId);
+        return request(id);
+    }
+
+    public List<Map<String, Object>> checkpoints() {
+        return jdbc.queryForList("select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints order by name");
+    }
+
+    @Transactional
+    public Map<String, Object> createCheckpoint(CheckpointRequest body) {
+        if (body.code() == null || !body.code().matches("[A-Z0-9_]{1,40}") || body.name() == null || body.name().isBlank() || body.name().length() > 120)
+            throw new BusinessException("Valid checkpoint code and name are required");
+        if (body.checkpointType() == null || !Set.of("CHECKING_CENTRE", "INTERNAL_GATE", "EXIT_GATE", "ENTRY_GATE", "ENTRY_EXIT_GATE").contains(body.checkpointType()))
+            throw new BusinessException("Invalid checkpoint type");
+        Long id = jdbc.queryForObject("insert into outpass_checkpoints(code,name,checkpoint_type) values (?,?,?) returning id",
+                Long.class, body.code(), body.name().trim(), body.checkpointType());
+        return find("select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?", id);
+    }
+
+    @Transactional
+    public Map<String, Object> checkpointStatus(Long id, CheckpointRequest body) {
+        if (body.active() == null || body.version() == null) throw new BusinessException("Active status and version are required");
+        int updated = jdbc.update("update outpass_checkpoints set active=?, version=version+1 where id=? and version=?",
+                body.active(), id, body.version());
+        if (updated == 0) throw new ConflictException("Checkpoint changed. Refresh and try again.");
+        return find("select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?", id);
+    }
+
+    private void requireCheckpoint(Long id, String action, String movementType) {
+        if (id == null) throw new BusinessException("Checkpoint is required");
+        Map<String, Object> cp = find("select checkpoint_type as \"checkpointType\" from outpass_checkpoints where id=? and active", id);
+        String type = (String) cp.get("checkpointType");
+        boolean valid = switch (action) {
+            case "VERIFY", "VERIFY_REJECT" -> type.equals("CHECKING_CENTRE");
+            case "OUT" -> movementType.equals("INTERNAL")
+                    ? Set.of("INTERNAL_GATE", "ENTRY_EXIT_GATE").contains(type)
+                    : Set.of("EXIT_GATE", "ENTRY_EXIT_GATE").contains(type);
+            case "IN" -> movementType.equals("INTERNAL")
+                    ? Set.of("INTERNAL_GATE", "ENTRY_EXIT_GATE").contains(type)
+                    : Set.of("ENTRY_GATE", "ENTRY_EXIT_GATE").contains(type);
+            default -> false;
+        };
+        if (!valid) throw new BusinessException("Wrong checkpoint for this action");
+    }
+
+    public Map<String, Object> dashboard() {
+        Long actor = access.getCurrentUserId();
+        return jdbc.queryForMap("""
+                select count(*) filter (where issued_at::date=current_date) as "todayIssued",
+                  count(*) filter (where status='PENDING_APPROVAL') as "pendingApproval",
+                  count(*) filter (where status in ('APPROVED','VERIFIED')) as "ready",
+                  count(*) filter (where status='EXITED') as "outside",
+                  count(*) filter (where status='COMPLETED') as "completed",
+                  count(*) filter (where status='EXITED' and expected_return_at<current_timestamp) as "overdue"
+                from outpass_requests r where
+                  (? or exists (select 1 from user_departments ud where ud.user_id=? and ud.department_id=r.department_id)
+                    or exists (select 1 from supervisor_employees s where s.supervisor_id=? and s.employee_id=r.employee_id))
+                """, isGlobal(), actor, actor);
+    }
+
+    public byte[] qr(Long id) {
+        String passNumber = (String) request(id).get("passNumber");
+        try (var output = new ByteArrayOutputStream()) {
+            BitMatrix matrix = new MultiFormatWriter().encode(passNumber, BarcodeFormat.QR_CODE, 280, 280);
+            BufferedImage image = new BufferedImage(matrix.getWidth(), matrix.getHeight(), BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < matrix.getHeight(); y++)
+                for (int x = 0; x < matrix.getWidth(); x++)
+                    image.setRGB(x, y, matrix.get(x, y) ? 0xFF000000 : 0xFFFFFFFF);
+            ImageIO.write(image, "png", output);
+            return output.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not generate outpass QR", e);
+        }
+    }
+
+    private void require(String current, String expected) {
+        if (!current.equals(expected)) throw new ConflictException("Outpass is " + current + "; expected " + expected);
+    }
+
+    private void requireDepartment(long departmentId, long employeeId) {
+        if (isGlobal()) return;
+        Long actor = access.getCurrentUserId();
+        Boolean allowed = jdbc.queryForObject("""
+                select exists(select 1 from user_departments where user_id=? and department_id=?)
+                    or exists(select 1 from supervisor_employees where supervisor_id=? and employee_id=?)
+                """, Boolean.class, actor, departmentId, actor, employeeId);
+        if (!Boolean.TRUE.equals(allowed)) throw new AccessDeniedException("No access to this employee's department");
+    }
+
+    private boolean isGlobal() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_SUPER_ADMIN"));
+    }
+
+    private Map<String, Object> find(String sql, Object... args) {
+        List<Map<String, Object>> rows = jdbc.queryForList(sql, args);
+        if (rows.isEmpty()) throw new ResourceNotFoundException("Outpass record not found");
+        return rows.getFirst();
+    }
+
+    private void event(Long id, String type, Long actor, String remarks) {
+        event(id, type, actor, remarks, null);
+    }
+
+    private void event(Long id, String type, Long actor, String remarks, Long checkpointId) {
+        jdbc.update("insert into outpass_events(request_id,event_type,actor_id,remarks,checkpoint_id) values (?,?,?,?,?)",
+                id, type, actor, remarks == null ? null : remarks.trim(), checkpointId);
+    }
+}

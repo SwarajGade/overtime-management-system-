@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+import com.otms.sanghi.permission.entity.Permission;
 
 @Entity
 @Table(name = "roles")
@@ -39,6 +42,10 @@ public class Role {
 
     @Version
     private Long version;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "role_permissions", joinColumns = @JoinColumn(name = "role_id"), inverseJoinColumns = @JoinColumn(name = "permission_id"))
+    private Set<Permission> permissions = new HashSet<>();
 
     @PrePersist
     protected void onCreate() {

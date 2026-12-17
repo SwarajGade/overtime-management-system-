@@ -55,10 +55,11 @@ export interface CreateOutpassTypeRequest {
 }
 
 export type UpdateOutpassTypeRequest =
-  Omit<CreateOutpassTypeRequest, "code">;
+  Omit<CreateOutpassTypeRequest, "code"> & { version: number };
 
 export interface UpdateOutpassTypeStatusRequest {
   active: boolean;
+  version: number;
 }
 
 export interface OutpassTypeFormValues {

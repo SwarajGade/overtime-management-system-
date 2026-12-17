@@ -115,6 +115,11 @@ public class AssignmentService {
 
                 List<Long> employeeIds = request.employeeIds();
 
+                if (assignmentRepository.findEmployeeIdForUser(request.supervisorId())
+                                .filter(employeeIds::contains).isPresent()) {
+                        throw new BusinessException("A supervisor cannot be assigned as their own employee");
+                }
+
                 if (new HashSet<>(employeeIds).size() != employeeIds.size()) {
 
                         throw new BusinessException(

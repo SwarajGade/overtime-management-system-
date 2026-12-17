@@ -35,12 +35,14 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 
 interface EditUserDialogProps {
   user: User;
+  canChangeRole: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
 export default function EditUserDialog({
   user,
+  canChangeRole,
   onClose,
   onSuccess,
 }: EditUserDialogProps) {
@@ -150,9 +152,10 @@ export default function EditUserDialog({
                   {...field}
                   label="Role"
                   select
+                  disabled={!canChangeRole}
                   required
                   error={!!errors.role}
-                  helperText={errors.role?.message}
+                  helperText={errors.role?.message ?? (!canChangeRole ? "Only Super Admin can change roles" : undefined)}
                 >
                   {Object.entries(ROLE_LABELS).map(
                     ([value, label]) => (

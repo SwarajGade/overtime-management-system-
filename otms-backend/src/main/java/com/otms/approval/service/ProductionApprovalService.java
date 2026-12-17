@@ -1,4 +1,5 @@
 package com.otms.approval.service;
+import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.approval.dto.*;
 import com.otms.approval.entity.OvertimeApprovalHistory;
@@ -48,6 +49,7 @@ import java.util.*;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductionApprovalService {
+    private final AuditService audit;
 
     private final OvertimeRequestRepository
             requestRepository;
@@ -294,6 +296,8 @@ public class ProductionApprovalService {
                 approvalRepository
                         .saveAndFlush(history);
 
+        audit.record("OT_PRODUCTION_" + dto.decision(), "OVERTIME_REQUEST", request.getId(), null);
+
         return new ApprovalResponse(
 
                 overtimeMapper.toResponse(request),
@@ -476,7 +480,7 @@ public class ProductionApprovalService {
                 );
 
         if (!user.isActive() || (user.getRole() != RoleType.PRODUCTION_MANAGER
-                && user.getRole() != RoleType.ADMIN)) {
+                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
 
             throw new AccessDeniedException(
                     "Production manager access required"
@@ -492,7 +496,7 @@ public class ProductionApprovalService {
 
             Long departmentId) {
 
-        if (manager.getRole() != RoleType.ADMIN && !assignmentRepository.hasDepartment(
+        if (manager.getRole() != RoleType.ADMIN && manager.getRole() != RoleType.SUPER_ADMIN && !assignmentRepository.hasDepartment(
 
                 manager.getId(),
 
@@ -521,7 +525,7 @@ public class ProductionApprovalService {
             return List.of(departmentId);
         }
 
-        if (manager.getRole() == RoleType.ADMIN) {
+        if (manager.getRole() == RoleType.ADMIN || manager.getRole() == RoleType.SUPER_ADMIN) {
             return departmentRepository.findAllIds();
         }
         return assignmentRepository

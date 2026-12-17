@@ -141,6 +141,7 @@ public class OutpassTypeService {
             UpdateOutpassTypeRequest request) {
 
         OutpassType outpassType = findOutpassType(id);
+        requireCurrentVersion(outpassType, request.version());
 
         String name = request.name().trim();
 
@@ -195,12 +196,19 @@ public class OutpassTypeService {
             UpdateOutpassTypeStatusRequest request) {
 
         OutpassType outpassType = findOutpassType(id);
+        requireCurrentVersion(outpassType, request.version());
 
         outpassType.setActive(request.active());
 
         return outpassTypeMapper.toResponse(
                 outpassTypeRepository.saveAndFlush(
                         outpassType));
+    }
+
+    private void requireCurrentVersion(OutpassType type, Long expectedVersion) {
+        if (!type.getVersion().equals(expectedVersion)) {
+            throw new ConflictException("Pass type changed since it was opened. Refresh and try again.");
+        }
     }
 
     private OutpassType findOutpassType(Long id) {

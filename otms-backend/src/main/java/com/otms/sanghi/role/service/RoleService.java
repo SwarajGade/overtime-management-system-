@@ -10,6 +10,7 @@ import com.otms.sanghi.role.dto.UpdateRoleStatusRequest;
 import com.otms.sanghi.role.entity.Role;
 import com.otms.sanghi.role.mapper.RoleMapper;
 import com.otms.sanghi.role.repository.RoleRepository;
+import com.otms.sanghi.audit.service.AuditService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +30,7 @@ public class RoleService {
 
     private final RoleRepository roleRepository;
     private final RoleMapper roleMapper;
+    private final AuditService audit;
 
     @Transactional
     public RoleResponse createRole(
@@ -52,8 +54,9 @@ public class RoleService {
         role.setSystemRole(false);
         role.setActive(true);
 
-        return roleMapper.toResponse(
-                roleRepository.saveAndFlush(role));
+        Role saved = roleRepository.saveAndFlush(role);
+        audit.record("ROLE_CREATE", "ROLE", saved.getId(), saved.getCode());
+        return roleMapper.toResponse(saved);
     }
 
     public List<RoleResponse> getAllRoles(
@@ -93,8 +96,9 @@ public class RoleService {
         role.setName(request.name().trim());
         role.setDescription(request.description());
 
-        return roleMapper.toResponse(
-                roleRepository.saveAndFlush(role));
+        Role saved = roleRepository.saveAndFlush(role);
+        audit.record("ROLE_UPDATE", "ROLE", saved.getId(), saved.getCode());
+        return roleMapper.toResponse(saved);
     }
 
     @Transactional
@@ -115,8 +119,9 @@ public class RoleService {
 
         role.setActive(request.active());
 
-        return roleMapper.toResponse(
-                roleRepository.saveAndFlush(role));
+        Role saved = roleRepository.saveAndFlush(role);
+        audit.record("ROLE_STATUS_UPDATE", "ROLE", saved.getId(), "Active: " + saved.isActive());
+        return roleMapper.toResponse(saved);
     }
 
     private Role findRole(Long id) {

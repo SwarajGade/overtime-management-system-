@@ -6,6 +6,9 @@ import com.otms.sanghi.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
@@ -15,7 +18,13 @@ public interface UserRepository
 
     Optional<User> findByUsername(String username);
 
+    @EntityGraph(attributePaths = {"roles", "roles.permissions"})
+    @Query("select u from User u where u.username = :username")
+    Optional<User> findWithRolesByUsername(@Param("username") String username);
+
     boolean existsByUsername(String username);
+
+    boolean existsByEmployee_Id(Long employeeId);
 
     long countByRoleAndActiveTrue(RoleType role);
 

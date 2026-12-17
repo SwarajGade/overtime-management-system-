@@ -12,6 +12,7 @@ import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { useAccess } from "../auth/hooks/useAccess";
 
 interface Department {
   id: number;
@@ -26,7 +27,10 @@ const queryKey = ["departments"];
 
 export default function DepartmentsPage() {
   const { user } = useAuth();
-  const canManage = user?.role === "ADMIN";
+  const access = useAccess();
+  const canCreate = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_CREATE");
+  const canUpdate = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_UPDATE");
+  const canStatus = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_STATUS_UPDATE");
   const queryClient = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [status, setStatus] = useState("");
@@ -102,17 +106,17 @@ export default function DepartmentsPage() {
     { field: "active", headerName: "Status", width: 110,
       valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
   ];
-  if (canManage) {
+  if (canUpdate || canStatus) {
     columns.push({
       field: "actions", headerName: "Actions", width: 190,
       renderCell: ({ row }) => (
         <>
-          <Button size="small" onClick={() => openEditor(row)}>Edit</Button>
-          <Button size="small" onClick={() => {
+          {canUpdate && <Button size="small" onClick={() => openEditor(row)}>Edit</Button>}
+          {canStatus && <Button size="small" onClick={() => {
             setMessage("");
             updateStatus.reset();
             setStatusTarget(row);
-          }}>{row.active ? "Deactivate" : "Activate"}</Button>
+          }}>{row.active ? "Deactivate" : "Activate"}</Button>}
         </>
       ),
     });
@@ -123,7 +127,7 @@ export default function DepartmentsPage() {
 
   return (
     <>
-      <PageHeader title="Departments" actions={canManage && (
+      <PageHeader title="Departments" actions={canCreate && (
         <Button variant="contained" onClick={() => openEditor("new")}>Add Department</Button>
       )} />
       <Stack spacing={2}>

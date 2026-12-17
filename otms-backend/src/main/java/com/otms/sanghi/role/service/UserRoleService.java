@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ResourceNotFoundException;
+import com.otms.sanghi.audit.service.AuditService;
 
 
 import java.util.HashSet;
@@ -24,6 +25,14 @@ public class UserRoleService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final AuditService audit;
+
+    @Transactional(readOnly = true)
+    public List<Long> getRoleIds(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return user.getRoles().stream().map(Role::getId).sorted().toList();
+    }
 
     @Transactional
     public void assignRoles(
@@ -85,5 +94,6 @@ public class UserRoleService {
         user.setCredentialVersion(UUID.randomUUID());
 
         userRepository.saveAndFlush(user);
+        audit.record("USER_ROLE_ASSIGN", "USER", user.getId(), "Role IDs: " + request.roleIds());
     }
 }

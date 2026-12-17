@@ -1,4 +1,5 @@
 package com.otms.employee.service;
+import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
@@ -40,6 +41,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EmployeeService {
+        private final AuditService audit;
 
         private final EmployeeRepository employeeRepository;
 
@@ -309,8 +311,9 @@ public class EmployeeService {
 
                 employee.setDepartment(department);
 
-                return employeeMapper.toResponseWithSalary(
-                                employeeRepository.saveAndFlush(employee));
+                Employee saved = employeeRepository.saveAndFlush(employee);
+                audit.record("EMPLOYEE_TRANSFER", "EMPLOYEE", saved.getId(), "Department ID: " + request.departmentId());
+                return employeeMapper.toResponseWithSalary(saved);
         }
 
         private Employee findEmployee(Long id) {

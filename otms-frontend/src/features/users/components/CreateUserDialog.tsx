@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import {
   Alert,
+  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -36,6 +37,9 @@ import type {
 import { useCreateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
+import { userApi } from "../api/userApi";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -45,9 +49,8 @@ interface CreateUserDialogProps {
 
 const defaultValues: CreateUserFormValues = {
   username: "",
-  fullName: "",
-  email: "",
   role: "SUPERVISOR",
+  employeeId: 0,
   password: "",
   confirmPassword: "",
 };
@@ -58,6 +61,12 @@ export default function CreateUserDialog({
   onSuccess,
 }: CreateUserDialogProps) {
   const createUser = useCreateUser();
+  const { user: currentUser } = useAuth();
+  const availableEmployees = useQuery({
+    queryKey: ["available-employees"],
+    queryFn: userApi.getAvailableEmployees,
+    enabled: open,
+  });
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -69,6 +78,8 @@ export default function CreateUserDialog({
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
@@ -93,9 +104,10 @@ export default function CreateUserDialog({
     try {
       await createUser.mutateAsync({
         username: values.username,
-        fullName: values.fullName,
-        email: values.email || null,
+        fullName: null,
+        email: null,
         role: values.role,
+        employeeId: values.employeeId,
         password: values.password,
       });
 
@@ -132,18 +144,28 @@ export default function CreateUserDialog({
             )}
 
             <Controller
-              name="fullName"
+              name="employeeId"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Full Name"
-                  required
-                  error={!!errors.fullName}
-                  helperText={errors.fullName?.message}
+                <Autocomplete
+                  options={availableEmployees.data ?? []}
+                  loading={availableEmployees.isPending}
+                  value={(availableEmployees.data ?? []).find(e => e.id === field.value) ?? null}
+                  onChange={(_, employee) => {
+                    field.onChange(employee?.id ?? 0);
+                    if (employee) setValue("username", employee.employeeCode.toLowerCase().replace(/[^a-z0-9._-]/g, "-"));
+                  }}
+                  getOptionLabel={employee => `${employee.fullName} (${employee.employeeCode})`}
+                  renderInput={params => <TextField {...params} label="Employee" required
+                    error={!!errors.employeeId || availableEmployees.isError}
+                    helperText={errors.employeeId?.message ?? (availableEmployees.isError ? getErrorMessage(availableEmployees.error) : "Select an employee without a user account")} />}
                 />
               )}
             />
+            {watch("employeeId") > 0 && <Alert severity="info">
+              {(() => { const employee = availableEmployees.data?.find(e => e.id === watch("employeeId"));
+                return employee ? `${employee.fullName} · ${employee.departmentName}${employee.designation ? ` · ${employee.designation}` : ""}${employee.email ? ` · ${employee.email}` : ""}` : ""; })()}
+            </Alert>}
 
             <Controller
               name="username"
@@ -161,20 +183,6 @@ export default function CreateUserDialog({
             />
 
             <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Email Address"
-                  type="email"
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                />
-              )}
-            />
-
-            <Controller
               name="role"
               control={control}
               render={({ field }) => (
@@ -186,7 +194,7 @@ export default function CreateUserDialog({
                   error={!!errors.role}
                   helperText={errors.role?.message}
                 >
-                  {Object.entries(ROLE_LABELS).map(
+                  {Object.entries(ROLE_LABELS).filter(([value]) => value !== "SUPER_ADMIN" && (value !== "ADMIN" || currentUser?.role === "SUPER_ADMIN")).map(
                     ([value, label]) => (
                       <MenuItem
                         key={value}
