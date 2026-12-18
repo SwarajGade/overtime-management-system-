@@ -51,6 +51,7 @@ export default function ApplicationsPage() {
         externalUrl: app.availability === "ACTIVE" ? app.externalUrl ?? undefined : undefined,
         color: visual?.color ?? "#475569",
         backgroundColor: visual?.backgroundColor ?? "#E2E8F0",
+        exclusiveLabel: visual?.exclusiveLabel,
       };
     });
     return registered.filter((application) => {

@@ -8,4 +8,5 @@ export interface ApplicationConfig {
   externalUrl?: string;
   color: string;
   backgroundColor: string;
+  exclusiveLabel?: string;
 }

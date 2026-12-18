@@ -1,4 +1,3 @@
-
 import {
   Box,
   Card,
@@ -14,6 +13,7 @@ import { Link } from "react-router-dom";
 
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 import type { ApplicationConfig } from "../types/Application.types";
 
@@ -32,6 +32,7 @@ export default function ApplicationCard({
     externalUrl,
     color,
     backgroundColor,
+    exclusiveLabel,
   } = application;
 
   const isAvailable = Boolean(path || externalUrl);
@@ -50,21 +51,58 @@ export default function ApplicationCard({
       }}
     >
       <Stack spacing={2} sx={{ flex: 1 }}>
-        {/* Application Icon */}
-        <Box
+        {/* Application Icon and Exclusive Badge */}
+        <Stack
+          direction="row"
           sx={{
-            width: 52,
-            height: 52,
-            borderRadius: 3,
-            backgroundColor,
-            color,
-            display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: "space-between",
+            gap: 1,
+            flexWrap: "wrap",
           }}
         >
-          <Icon sx={{ fontSize: 28 }} />
-        </Box>
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: 3,
+              backgroundColor,
+              color,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <Icon sx={{ fontSize: 28 }} />
+          </Box>
+
+          {exclusiveLabel && (
+            <Chip
+              icon={<LockOutlinedIcon />}
+              label={exclusiveLabel}
+              size="small"
+              sx={{
+                height: 24,
+                backgroundColor: "#F3E8FF",
+                color: "#7E22CE",
+                fontSize: "0.65rem",
+                fontWeight: 600,
+                borderRadius: 1.5,
+                maxWidth: "100%",
+
+                "& .MuiChip-icon": {
+                  color: "inherit",
+                  fontSize: 13,
+                },
+
+                "& .MuiChip-label": {
+                  px: 1,
+                },
+              }}
+            />
+          )}
+        </Stack>
 
         {/* Application Information */}
         <Box>

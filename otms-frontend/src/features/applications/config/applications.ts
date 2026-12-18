@@ -26,6 +26,7 @@ interface ApplicationVisual {
   icon: ApplicationIcon;
   color: string;
   backgroundColor: string;
+  exclusiveLabel?: string;
 }
 
 export const applicationVisuals: Record<string, ApplicationVisual> = {
@@ -40,7 +41,7 @@ export const applicationVisuals: Record<string, ApplicationVisual> = {
   DAILY_PRODUCTIVITY: { icon: InsightsOutlinedIcon, color: "#0D9488", backgroundColor: "#CCFBF1" },
   PPC: { icon: AccountTreeOutlinedIcon, color: "#7C3AED", backgroundColor: "#EDE9FE" },
   METAL_OUTSTANDING: { icon: GoldBarsIcon, color: "#B45309", backgroundColor: "#FEF3C7" },
-  AUDIT_TRAIL: { icon: HistoryOutlinedIcon, color: "#475569", backgroundColor: "#E2E8F0" },
+  AUDIT_TRAIL: { icon: HistoryOutlinedIcon, color: "#475569", backgroundColor: "#E2E8F0" , exclusiveLabel: "Management Exclusive",},
   MALABAR: { icon: StorefrontOutlinedIcon, color: "#0891B2", backgroundColor: "#CFFAFE" },
   AUDIT_MANAGEMENT: { icon: FactCheckOutlinedIcon, color: "#475569", backgroundColor: "#E2E8F0" },
   VEHICLE_MANAGEMENT: { icon: DirectionsCarOutlinedIcon, color: "#2563EB", backgroundColor: "#DBEAFE" },
