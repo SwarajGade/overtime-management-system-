@@ -3,6 +3,7 @@ package com.otms.sanghi.user.entity;
 import com.otms.common.entity.BaseEntity;
 import com.otms.common.enums.RoleType;
 import com.otms.sanghi.role.entity.Role;
+import com.otms.employee.entity.Employee;
 
 import jakarta.persistence.*;
 
@@ -61,4 +62,8 @@ public class User extends BaseEntity {
                 inverseJoinColumns = @JoinColumn(name = "role_id")
         )
         private Set<Role> roles = new HashSet<>();
+
+        @OneToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "employee_id", unique = true)
+        private Employee employee;
 }

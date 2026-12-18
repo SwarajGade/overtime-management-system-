@@ -8,6 +8,7 @@ import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAuth } from "../auth/hooks/useAuth";
+import { useAccess } from "../auth/hooks/useAccess";
 
 interface Employee {
   id: number;
@@ -61,7 +62,13 @@ const employeeSelectMenuProps = {
 
 export default function EmployeesPage() {
   const { user } = useAuth();
-  const canManage = user?.role === "ADMIN";
+  const access = useAccess();
+  const has = (permission: string) => user?.role === "ADMIN" || !!access.data?.permissions.includes(permission);
+  const canCreate = has("EMPLOYEE_CREATE");
+  const canUpdate = has("EMPLOYEE_UPDATE");
+  const canTransfer = has("EMPLOYEE_TRANSFER");
+  const canStatus = has("EMPLOYEE_STATUS_UPDATE");
+  const canImport = has("EMPLOYEE_IMPORT");
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [search, setSearch] = useState("");
@@ -291,13 +298,13 @@ export default function EmployeesPage() {
     field: "actions", headerName: "Actions", width: 235,
     renderCell: ({ row }) => (
       <>
-        <Button size="small" onClick={() => open({ mode: "edit", employee: row })}>Edit</Button>
-        <Button size="small" onClick={() => open({ mode: "transfer", employee: row })}>Transfer</Button>
-        <Button size="small" onClick={() => {
+        {canUpdate && <Button size="small" onClick={() => open({ mode: "edit", employee: row })}>Edit</Button>}
+        {canTransfer && <Button size="small" onClick={() => open({ mode: "transfer", employee: row })}>Transfer</Button>}
+        {canStatus && <Button size="small" onClick={() => {
           changeStatus.reset();
           setMessage("");
           setTarget(row);
-        }}>{row.active ? "Deactivate" : "Activate"}</Button>
+        }}>{row.active ? "Deactivate" : "Activate"}</Button>}
       </>
     ),
   });

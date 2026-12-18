@@ -18,6 +18,7 @@ export const ROLE_LABELS: Record<RoleType, string> = {
   PRODUCTION_MANAGER: "Production Manager",
   GENERAL_MANAGER: "General Manager",
   MANAGEMENT: "Management",
+  EMPLOYEE: "Employee",
 };
 
 export const OVERTIME_STATUS_LABELS:

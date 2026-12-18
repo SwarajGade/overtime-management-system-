@@ -14,6 +14,7 @@ public record UserResponse(
         boolean active,
         boolean passwordChangeRequired,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Long employeeId
 
 ) {}

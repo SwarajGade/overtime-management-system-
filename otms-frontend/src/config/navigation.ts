@@ -11,6 +11,8 @@ import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined"
+import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 
 import type {
   RoleType,
@@ -23,6 +25,7 @@ interface NavigationItem {
   roles: RoleType[];
   section?: "master" | "overtime";
   comingSoon?: boolean;
+  permission?: string;
 }
 
 
@@ -33,6 +36,7 @@ const ALL_ROLES: RoleType[] = [
   "PRODUCTION_MANAGER",
   "GENERAL_MANAGER",
   "MANAGEMENT",
+  "EMPLOYEE",
 ];
 
 export const navigationItems: NavigationItem[] = [
@@ -50,10 +54,32 @@ export const navigationItems: NavigationItem[] = [
     section: "master",
   },
   {
+    label: "Permission Management",
+    path: "/permissions",
+    icon: VpnKeyOutlinedIcon,
+    roles: ["SUPER_ADMIN"],
+    section: "master",
+  },
+  {
+    label: "Application Management",
+    path: "/applications/manage",
+    icon: AppsOutlinedIcon,
+    roles: ["SUPER_ADMIN"],
+    section: "master",
+  },
+  {
+    label: "Audit Logs",
+    path: "/audit-logs",
+    icon: HistoryOutlinedIcon,
+    roles: ["SUPER_ADMIN"],
+    section: "master",
+  },
+  {
     label: "Dashboard",
     path: "/dashboard",
     icon: DashboardOutlinedIcon,
     roles: ALL_ROLES,
+    permission: "OT_DASHBOARD_VIEW",
   },
   {
     label: "Users",
@@ -68,6 +94,7 @@ export const navigationItems: NavigationItem[] = [
     icon: BusinessOutlinedIcon,
     roles: ["ADMIN","SUPER_ADMIN"],
     section: "master",
+    permission: "DEPARTMENT_VIEW",
   },
   {
     label: "Employees",
@@ -75,6 +102,7 @@ export const navigationItems: NavigationItem[] = [
     icon: BadgeOutlinedIcon,
     roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
     section: "master",
+    permission: "EMPLOYEE_VIEW",
   },
   {
     label: "Assignments",
@@ -129,9 +157,8 @@ export const navigationItems: NavigationItem[] = [
     label: "OT Verification",
     path: "/approvals/verification",
     icon: VerifiedOutlinedIcon,
-    roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
+    roles: ["ADMIN","SUPER_ADMIN"],
     section: "overtime",
-    comingSoon: true,
   },
   {
     label: "Reports",

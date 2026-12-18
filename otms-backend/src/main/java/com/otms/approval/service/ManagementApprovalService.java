@@ -1,4 +1,5 @@
 package com.otms.approval.service;
+import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.approval.dto.*;
 import com.otms.approval.entity.OvertimeApprovalHistory;
@@ -41,6 +42,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ManagementApprovalService {
+    private final AuditService audit;
 
     private final OvertimeRequestRepository requestRepository;
 
@@ -314,6 +316,8 @@ public class ManagementApprovalService {
         OvertimeApprovalHistory savedHistory =
                 approvalRepository.saveAndFlush(history);
 
+        audit.record("OT_MANAGEMENT_" + history.getDecision(), "OVERTIME_REQUEST", request.getId(), null);
+
         return new ApprovalResponse(
 
                 overtimeMapper.toResponse(request),
@@ -455,7 +459,7 @@ public class ManagementApprovalService {
                         );
 
         if (!user.isActive() || (user.getRole() != RoleType.MANAGEMENT
-                && user.getRole() != RoleType.ADMIN)) {
+                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
 
             throw new AccessDeniedException(
                     "Management access required"

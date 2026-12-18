@@ -50,7 +50,7 @@ public class ReportAccessService {
 
     public void requireExportAccess(ReportScope scope) {
 
-        if (scope.role() != RoleType.ADMIN
+        if (scope.role() != RoleType.ADMIN && scope.role() != RoleType.SUPER_ADMIN
                 && scope.role() != RoleType.MANAGEMENT) {
 
             throw new AccessDeniedException(

@@ -19,7 +19,8 @@ import type { OutpassType } from "../outpass.types";
 
 interface OutpassTypeCardProps {
   passType: OutpassType;
-  canManage: boolean;
+  canEdit: boolean;
+  canChangeStatus: boolean;
   disabled?: boolean;
   onEdit: (passType: OutpassType) => void;
   onToggleStatus: (passType: OutpassType) => void;
@@ -61,7 +62,8 @@ function PolicyItem({
 
 export default function OutpassTypeCard({
   passType,
-  canManage,
+  canEdit,
+  canChangeStatus,
   disabled = false,
   onEdit,
   onToggleStatus,
@@ -241,7 +243,7 @@ export default function OutpassTypeCard({
         </Stack>
       </CardContent>
 
-      {canManage && (
+      {(canEdit || canChangeStatus) && (
         <>
           <Divider />
 
@@ -260,6 +262,7 @@ export default function OutpassTypeCard({
               startIcon={<PowerSettingsNewOutlinedIcon />}
               disabled={disabled}
               onClick={() => onToggleStatus(passType)}
+              sx={{ display: canChangeStatus ? undefined : "none" }}
             >
               {passType.active ? "Deactivate" : "Activate"}
             </Button>
@@ -270,6 +273,7 @@ export default function OutpassTypeCard({
               startIcon={<EditOutlinedIcon />}
               disabled={disabled}
               onClick={() => onEdit(passType)}
+              sx={{ display: canEdit ? undefined : "none" }}
             >
               Edit
             </Button>

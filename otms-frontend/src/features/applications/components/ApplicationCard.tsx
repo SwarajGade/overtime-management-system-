@@ -56,10 +56,8 @@ export default function ApplicationCard({
             width: 52,
             height: 52,
             borderRadius: 3,
-            backgroundColor: isAvailable
-              ? backgroundColor
-              : "#E2E8F0",
-            color: isAvailable ? color : "#64748B",
+            backgroundColor,
+            color,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

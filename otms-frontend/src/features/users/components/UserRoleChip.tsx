@@ -11,6 +11,7 @@ const roleColors: Record<RoleType, ChipProps["color"]> = {
   PRODUCTION_MANAGER: "warning",
   GENERAL_MANAGER: "success",
   MANAGEMENT: "info",
+  EMPLOYEE: "default",
 };
 
 interface UserRoleChipProps {

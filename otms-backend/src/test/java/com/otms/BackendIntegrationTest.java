@@ -23,7 +23,9 @@ import com.otms.sanghi.security.JwtService;
 
 @SpringBootTest(properties = {
         "logging.level.org.springframework.web=WARN",
-        "logging.level.org.springframework.security=WARN"
+        "logging.level.org.springframework.security=WARN",
+        "app.users.require-employee-link=false",
+        "app.users.restrict-admin-creation=false"
 })
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @Import(BackendIntegrationTest.TestDatabase.class)

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import org.springframework.stereotype.Repository;
@@ -35,6 +36,10 @@ public interface EmployeeRepository
     Optional<Employee> findByIdAndActiveTrue(
             Long id
     );
+
+    @EntityGraph(attributePaths = "department")
+    @Query("select e from Employee e where e.active = true and not exists (select u.id from User u where u.employee = e) order by e.fullName, e.id")
+    java.util.List<Employee> findAvailableForUserAccounts();
 
     boolean existsByDepartment_IdAndActiveTrue(
             Long departmentId

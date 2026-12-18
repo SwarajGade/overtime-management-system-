@@ -17,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -31,6 +32,8 @@ public class SecurityConfig {
         private final PasswordEncoder passwordEncoder;
         private final CustomAuthenticationEntryPoint authenticationEntryPoint;
         private final CustomAccessDeniedHandler accessDeniedHandler;
+        @Value("${app.cors.allowed-origins:http://192.168.4.211:5173}")
+        private String allowedOrigins;
 
         @Bean
         public DaoAuthenticationProvider authenticationProvider() {
@@ -86,6 +89,9 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/v1/auth/me")
                                                 .authenticated()
 
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/auth/access")
+                                                .authenticated()
+
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password")
                                                 .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
 
@@ -99,14 +105,58 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/v1/roles", "/api/v1/roles/**")
                                                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
 
+                                                .requestMatchers("/api/v1/permissions", "/api/v1/permissions/**")
+                                                .hasRole("SUPER_ADMIN")
+
+                                                .requestMatchers("/api/v1/applications", "/api/v1/applications/**")
+                                                .hasRole("SUPER_ADMIN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/audit-logs", "/api/v1/audit-logs/**")
+                                                .hasRole("SUPER_ADMIN")
+
+                                                .requestMatchers("/api/v1/verification", "/api/v1/verification/**")
+                                                .hasAnyRole("ADMIN", "SUPER_ADMIN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/outpass/types", "/api/v1/outpass/types/**")
+                                                .hasAnyAuthority("OUTPASS_PASS_TYPE_VIEW", "ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_MANAGEMENT")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/types")
+                                                .hasAnyAuthority("OUTPASS_PASS_TYPE_CREATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.PUT, "/api/v1/outpass/types/**")
+                                                .hasAnyAuthority("OUTPASS_PASS_TYPE_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/v1/outpass/types/*/status")
+                                                .hasAnyAuthority("OUTPASS_PASS_TYPE_STATUS_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/outpass/employees")
+                                                .hasAnyAuthority("OUTPASS_REQUEST_CREATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/outpass/requests", "/api/v1/outpass/requests/*", "/api/v1/outpass/requests/*/qr", "/api/v1/outpass/lookup", "/api/v1/outpass/dashboard")
+                                                .hasAnyAuthority("OUTPASS_REQUEST_VIEW", "OUTPASS_APPROVE", "OUTPASS_VERIFY", "OUTPASS_GATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/outpass/reports/export")
+                                                .hasAnyAuthority("OUTPASS_REQUEST_VIEW", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests")
+                                                .hasAnyAuthority("OUTPASS_REQUEST_CREATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/approve", "/api/v1/outpass/requests/*/reject")
+                                                .hasAnyAuthority("OUTPASS_APPROVE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/verify", "/api/v1/outpass/requests/*/verify-reject")
+                                                .hasAnyAuthority("OUTPASS_VERIFY", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/out", "/api/v1/outpass/requests/*/in","/api/v1/outpass/gate/scan")
+                                                .hasAnyAuthority("OUTPASS_GATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/requests/*/cancel")
+                                                .hasAnyAuthority("OUTPASS_REQUEST_CREATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/outpass/checkpoints")
+                                                .hasAnyAuthority("OUTPASS_VERIFY", "OUTPASS_GATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/outpass/checkpoints")
+                                                .hasAnyRole("ADMIN", "SUPER_ADMIN")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/v1/outpass/checkpoints/*/status")
+                                                .hasAnyRole("ADMIN", "SUPER_ADMIN")
+
                                                 // Department read operations
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/departments", "/api/v1/departments/**")
-                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")
+                                                .hasAnyAuthority("DEPARTMENT_VIEW", "ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_MANAGEMENT")
 
                                                 // Department write operations
                                                 .requestMatchers("/api/v1/departments", "/api/v1/departments/**")
-                                                .hasAnyRole("ADMIN","SUPER_ADMIN")
+                                                .hasAnyAuthority("DEPARTMENT_CREATE", "DEPARTMENT_UPDATE", "DEPARTMENT_STATUS_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
 
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/employees/me")
                                                 .hasAnyRole("ADMIN","SUPER_ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
@@ -124,13 +174,13 @@ public class SecurityConfig {
 
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/employees", "/api/v1/employees/**")
-                                                .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")
+                                                .hasAnyAuthority("EMPLOYEE_VIEW", "ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_MANAGEMENT")
 
                                                 // Employee write operations
                                                 .requestMatchers(
                                                                 "/api/v1/employees",
                                                                 "/api/v1/employees/**")
-                                                .hasAnyRole("ADMIN","SUPER_ADMIN")
+                                                .hasAnyAuthority("EMPLOYEE_CREATE", "EMPLOYEE_UPDATE", "EMPLOYEE_STATUS_UPDATE", "EMPLOYEE_IMPORT", "EMPLOYEE_TRANSFER", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
 
                                                 // Assignment read operations
                                                 .requestMatchers(
@@ -206,13 +256,10 @@ public class SecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/api/v1/dashboard",
                                                                 "/api/v1/dashboard/**")
-                                                .hasAnyRole(
-                                                                "SUPER_ADMIN",
-                                                                "ADMIN",
-                                                                "SUPERVISOR",
-                                                                "PRODUCTION_MANAGER",
-                                                                "GENERAL_MANAGER",
-                                                                "MANAGEMENT")
+                                                .hasAnyAuthority(
+                                                                "OT_DASHBOARD_VIEW",
+                                                                "ROLE_SUPER_ADMIN", "ROLE_ADMIN", "ROLE_SUPERVISOR",
+                                                                "ROLE_PRODUCTION_MANAGER", "ROLE_GENERAL_MANAGER", "ROLE_MANAGEMENT")
 
                                                 // Reporting APIs
 
@@ -239,7 +286,23 @@ public class SecurityConfig {
                                 .build();
         }
 
-        @Bean
+        // @Bean
+        // public CorsConfigurationSource corsConfigurationSource() {
+
+        //         CorsConfiguration configuration = new CorsConfiguration();
+        //         configuration.setAllowedOrigins(java.util.Arrays.stream(allowedOrigins.split(","))
+        //                         .map(String::trim).filter(origin -> !origin.isBlank()).toList());
+        //         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        //         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        //         configuration.setAllowCredentials(false);
+        //         configuration.setMaxAge(3600L);
+        //         configuration.setExposedHeaders(List.of("Content-Disposition"));
+        //         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+        //         source.registerCorsConfiguration("/api/**", configuration);
+        //         return source;
+        // }
+         @Bean
         public CorsConfigurationSource corsConfigurationSource() {
 
                 CorsConfiguration configuration = new CorsConfiguration();

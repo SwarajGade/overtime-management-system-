@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import {
   Alert,
+  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -83,6 +84,8 @@ export default function CreateUserDialog({
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
@@ -107,9 +110,10 @@ export default function CreateUserDialog({
     try {
       await createUser.mutateAsync({
         username: values.username,
-        fullName: values.fullName,
-        email: values.email || null,
+        fullName: null,
+        email: null,
         role: values.role,
+        employeeId: values.employeeId,
         password: values.password,
       });
 
@@ -147,15 +151,21 @@ export default function CreateUserDialog({
 
 <<<<<<< Updated upstream
             <Controller
-              name="fullName"
+              name="employeeId"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Full Name"
-                  required
-                  error={!!errors.fullName}
-                  helperText={errors.fullName?.message}
+                <Autocomplete
+                  options={availableEmployees.data ?? []}
+                  loading={availableEmployees.isPending}
+                  value={(availableEmployees.data ?? []).find(e => e.id === field.value) ?? null}
+                  onChange={(_, employee) => {
+                    field.onChange(employee?.id ?? 0);
+                    if (employee) setValue("username", employee.employeeCode.toLowerCase().replace(/[^a-z0-9._-]/g, "-"));
+                  }}
+                  getOptionLabel={employee => `${employee.fullName} (${employee.employeeCode})`}
+                  renderInput={params => <TextField {...params} label="Employee" required
+                    error={!!errors.employeeId || availableEmployees.isError}
+                    helperText={errors.employeeId?.message ?? (availableEmployees.isError ? getErrorMessage(availableEmployees.error) : "Select an employee without a user account")} />}
                 />
               )}
             />
@@ -177,20 +187,6 @@ export default function CreateUserDialog({
                   autoComplete="off"
                   error={!!errors.username}
                   helperText={errors.username?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Email Address"
-                  type="email"
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
                 />
               )}
             />

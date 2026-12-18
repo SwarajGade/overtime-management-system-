@@ -43,6 +43,12 @@ public class AssignmentRepository {
         ).stream().findFirst();
     }
 
+    public Optional<Long> findEmployeeIdForUser(Long userId) {
+        return jdbc.query("SELECT employee_id FROM users WHERE id = :userId AND employee_id IS NOT NULL",
+                Map.of("userId", userId), (rs, rowNum) -> rs.getLong("employee_id"))
+                .stream().findFirst();
+    }
+
     public boolean hasDepartment(
             Long userId,
             Long departmentId) {
