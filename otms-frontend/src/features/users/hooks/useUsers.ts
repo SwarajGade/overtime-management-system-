@@ -26,6 +26,9 @@ export const userKeys = {
 
   detail: (id: number) =>
     [...userKeys.all, "detail", id] as const,
+
+  availableEmployees: () =>
+    [...userKeys.all, "available-employees"] as const,
 };
 
 export function useUsers(filters: UserFilters) {
@@ -33,6 +36,14 @@ export function useUsers(filters: UserFilters) {
     queryKey: userKeys.list(filters),
     queryFn: () => userApi.getUsers(filters),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useAvailableEmployees(enabled = true) {
+  return useQuery({
+    queryKey: userKeys.availableEmployees(),
+    queryFn: () => userApi.getAvailableEmployees(),
+    enabled,
   });
 }
 

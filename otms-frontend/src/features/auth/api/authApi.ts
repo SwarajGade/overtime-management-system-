@@ -28,4 +28,11 @@ export const authApi = {
 
     return response.data.data;
   },
+  getUsernames: async (): Promise<string[]> => {
+    const { data } = await apiClient.get<
+      ApiResponse<string[]>
+    >("/auth/usernames");
+
+    return data.data;
+  },
 };

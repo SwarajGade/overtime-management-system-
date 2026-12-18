@@ -13,13 +13,13 @@ export interface User {
   employeeId?: number | null;
 }
 
+
 export interface CreateUserRequest {
   username: string;
-  password: string;
-  fullName: string | null;
+  fullName: string;
   email: string | null;
   role: RoleType;
-  employeeId?: number | null;
+  password: string;
 }
 
 export interface UpdateUserRequest {

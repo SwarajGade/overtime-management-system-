@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import {
   Alert,
-  Autocomplete,
   Button,
   Dialog,
   DialogActions,
@@ -72,8 +71,6 @@ export default function CreateUserDialog({
     control,
     handleSubmit,
     reset,
-    setValue,
-    watch,
     formState: { errors },
   } = useForm<CreateUserFormValues>({
     resolver: zodResolver(createUserSchema),
@@ -97,11 +94,10 @@ export default function CreateUserDialog({
 
     try {
       await createUser.mutateAsync({
-        username: values.username,
-        fullName: null,
-        email: null,
+        username: values.username.trim().toLowerCase(),
+        fullName: values.fullName.trim(),
+        email: values.email.trim() || null,
         role: values.role,
-        employeeId: values.employeeId,
         password: values.password,
       });
 
@@ -136,30 +132,6 @@ export default function CreateUserDialog({
                 {serverError}
               </Alert>
             )}
-
-            <Controller
-              name="employeeId"
-              control={control}
-              render={({ field }) => (
-                <Autocomplete
-                  options={availableEmployees.data ?? []}
-                  loading={availableEmployees.isPending}
-                  value={(availableEmployees.data ?? []).find(e => e.id === field.value) ?? null}
-                  onChange={(_, employee) => {
-                    field.onChange(employee?.id ?? 0);
-                    if (employee) setValue("username", employee.employeeCode.toLowerCase().replace(/[^a-z0-9._-]/g, "-"));
-                  }}
-                  getOptionLabel={employee => `${employee.fullName} (${employee.employeeCode})`}
-                  renderInput={params => <TextField {...params} label="Employee" required
-                    error={!!errors.employeeId || availableEmployees.isError}
-                    helperText={errors.employeeId?.message ?? (availableEmployees.isError ? getErrorMessage(availableEmployees.error) : "Select an employee without a user account")} />}
-                />
-              )}
-            />
-            <Controller name="fullName" control={control} render={({ field }) =>
-              <TextField {...field} label="Full name" required error={!!errors.fullName} helperText={errors.fullName?.message} />} />
-            <Controller name="email" control={control} render={({ field }) =>
-              <TextField {...field} label="Email (optional)" error={!!errors.email} helperText={errors.email?.message} />} />
 
             <Controller
               name="username"
@@ -270,27 +242,56 @@ export default function CreateUserDialog({
                 />
               )}
             />
+
+            <Controller
+              name="fullName"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Full Name"
+                  required
+                  error={!!errors.fullName}
+                  helperText={errors.fullName?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Email (optional)"
+                  type="email"
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                />
+              )}
+            />
+
           </Stack >
         </DialogContent >
 
-    <DialogActions sx={{ p: 2 }}>
-      <Button
-        onClick={closeDialog}
-        disabled={createUser.isPending}
-      >
-        Cancel
-      </Button>
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={closeDialog}
+            disabled={createUser.isPending}
+          >
+            Cancel
+          </Button>
 
-      <Button
-        type="submit"
-        variant="contained"
-        disabled={createUser.isPending}
-      >
-        {createUser.isPending
-          ? "Creating..."
-          : "Create User"}
-      </Button>
-    </DialogActions>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={createUser.isPending}
+          >
+            {createUser.isPending
+              ? "Creating..."
+              : "Create User"}
+          </Button>
+        </DialogActions>
       </form >
     </Dialog >
   );
