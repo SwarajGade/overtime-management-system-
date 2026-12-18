@@ -1,5 +1,5 @@
-import type { SvgIconComponent } from "@mui/icons-material";
-import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+import type { ComponentType } from "react";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ExitToAppOutlinedIcon from "@mui/icons-material/ExitToAppOutlined";
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
@@ -17,9 +17,13 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import GoldBarsIcon from "../../../components/common/icons/GoldBarsIcon";
+
+export type ApplicationIcon = ComponentType<SvgIconProps>;import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+
 
 interface ApplicationVisual {
-  icon: SvgIconComponent;
+  icon: ApplicationIcon;
   color: string;
   backgroundColor: string;
 }
@@ -35,7 +39,7 @@ export const applicationVisuals: Record<string, ApplicationVisual> = {
   STONE_TICKETS: { icon: DiamondOutlinedIcon, color: "#DB2777", backgroundColor: "#FCE7F3" },
   DAILY_PRODUCTIVITY: { icon: InsightsOutlinedIcon, color: "#0D9488", backgroundColor: "#CCFBF1" },
   PPC: { icon: AccountTreeOutlinedIcon, color: "#7C3AED", backgroundColor: "#EDE9FE" },
-  METAL_OUTSTANDING: { icon: Inventory2OutlinedIcon, color: "#B45309", backgroundColor: "#FEF3C7" },
+  METAL_OUTSTANDING: { icon: GoldBarsIcon, color: "#B45309", backgroundColor: "#FEF3C7" },
   AUDIT_TRAIL: { icon: HistoryOutlinedIcon, color: "#475569", backgroundColor: "#E2E8F0" },
   MALABAR: { icon: StorefrontOutlinedIcon, color: "#0891B2", backgroundColor: "#CFFAFE" },
   AUDIT_MANAGEMENT: { icon: FactCheckOutlinedIcon, color: "#475569", backgroundColor: "#E2E8F0" },
@@ -44,7 +48,7 @@ export const applicationVisuals: Record<string, ApplicationVisual> = {
   WST_VERIFICATION: { icon: VerifiedOutlinedIcon, color: "#059669", backgroundColor: "#D1FAE5" },
 };
 
-export const applicationIcons: Record<string, SvgIconComponent> = {
+export const applicationIcons: Record<string, ApplicationIcon> = {
   people: PeopleOutlinedIcon,
   schedule: AccessTimeOutlinedIcon,
   exit: ExitToAppOutlinedIcon,
@@ -65,6 +69,7 @@ export const applicationIcons: Record<string, SvgIconComponent> = {
   verify: VerifiedOutlinedIcon,
   manufacturing: PrecisionManufacturingOutlinedIcon,
   today: TodayOutlinedIcon,
+  gold_bars: GoldBarsIcon,
 };
 
 export const applicationIconOptions = Object.keys(applicationIcons);
