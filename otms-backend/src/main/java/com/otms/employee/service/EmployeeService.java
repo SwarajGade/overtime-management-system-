@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +55,15 @@ public class EmployeeService {
         private final AssignmentAccessService assignmentAccessService;
 
         private final MasterDataLock masterDataLock;
+        private final JdbcTemplate jdbc;
+
+        private void validateDesignation(String designation) {
+                if (designation == null || designation.isBlank()) return;
+                Integer count = jdbc.queryForObject(
+                        "SELECT count(*) FROM employee_designations WHERE lower(name) = lower(?) AND active = true",
+                        Integer.class, designation.trim());
+                if (count == null || count == 0) throw new BusinessException("Select an active designation");
+        }
 
         @Transactional
         public List<EmployeeResponse> createEmployees(
@@ -115,12 +125,16 @@ public class EmployeeService {
                 employee.setDepartment(department);
 
                 employee.setDesignation(normalizeOptionalValue(request.designation()));
+                validateDesignation(employee.getDesignation());
+                employee.setWorkType(normalizeOptionalValue(request.workType()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
 
-                employee.setShift(shiftRepository.findByCode("GENERAL")
-                                .orElseThrow(() -> new BusinessException("General shift is missing")));
+                employee.setShift(request.shiftId() == null
+                                ? shiftRepository.findByCode("GENERAL")
+                                        .orElseThrow(() -> new BusinessException("General shift is missing"))
+                                : findActiveShift(request.shiftId()));
                 if (request.overtimeGraceMinutes() != null) {
                         employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
                 }
@@ -162,6 +176,13 @@ public class EmployeeService {
                 }
                 employee.setMainKariger(leader);
                 employee.setMainKarigerEmployee(parent);
+        }
+
+        private com.otms.employee.entity.Shift findActiveShift(Long id) {
+                var shift = shiftRepository.findById(id)
+                        .orElseThrow(() -> new BusinessException("Shift not found"));
+                if (!shift.isActive()) throw new BusinessException("Select an active shift");
+                return shift;
         }
 
         private String normalizeEmployeeCode(String employeeCode) {
@@ -228,10 +249,17 @@ public class EmployeeService {
                 employee.setFullName(
                                 request.fullName().trim());
 
-                employee.setDesignation(normalizeOptionalValue(request.designation()));
+                String designation = normalizeOptionalValue(request.designation());
+                if (!java.util.Objects.equals(employee.getDesignation(), designation)) validateDesignation(designation);
+                employee.setDesignation(designation);
+                employee.setWorkType(normalizeOptionalValue(request.workType()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
+
+                if (request.shiftId() != null && !employee.getShift().getId().equals(request.shiftId())) {
+                        employee.setShift(findActiveShift(request.shiftId()));
+                }
 
                 if (request.overtimeGraceMinutes() != null) {
                         employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());

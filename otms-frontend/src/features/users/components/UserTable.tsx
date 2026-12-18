@@ -145,6 +145,10 @@ export default function UserTable({
               }}
             >
               {/* Edit User */}
+<<<<<<< Updated upstream
+=======
+              {canAssignRoles && <Tooltip title="Assign application rights"><span><IconButton size="small" disabled={isProtected} aria-label={`Assign rights to ${user.username}`} onClick={() => onRoles(user)}><AdminPanelSettingsOutlinedIcon fontSize="small" /></IconButton></span></Tooltip>}
+>>>>>>> Stashed changes
               <Tooltip
                 title={
                   isProtected

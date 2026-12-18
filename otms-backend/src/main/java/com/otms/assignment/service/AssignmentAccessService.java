@@ -43,7 +43,7 @@ public class AssignmentAccessService {
     public void requireSupervisorEmployeeAccess(
             Long employeeId) {
 
-        requireRole("SUPERVISOR");
+        requirePermission("OT_REQUEST_CREATE", "ROLE_SUPERVISOR");
 
         Long supervisorId = getCurrentUserId();
 
@@ -60,7 +60,7 @@ public class AssignmentAccessService {
     public void requireProductionManagerDepartmentAccess(
             Long departmentId) {
 
-        requireRole("PRODUCTION_MANAGER");
+        requirePermission("OT_PRODUCTION_APPROVE", "ROLE_PRODUCTION_MANAGER");
 
         Long managerId = getCurrentUserId();
 
@@ -74,7 +74,7 @@ public class AssignmentAccessService {
         }
     }
 
-    private void requireRole(String role) {
+    private void requirePermission(String permission, String legacyRole) {
 
         Authentication authentication =
                 SecurityContextHolder
@@ -87,7 +87,7 @@ public class AssignmentAccessService {
                 .stream()
                 .anyMatch(authority ->
                         authority.getAuthority()
-                                .equals("ROLE_" + role)
+                                .equals(permission) || authority.getAuthority().equals(legacyRole)
                 );
 
         if (!authorized) {

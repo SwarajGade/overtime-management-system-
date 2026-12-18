@@ -22,7 +22,7 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema } from "../schemas/loginSchema";
@@ -108,6 +108,9 @@ export default function LoginPage() {
           Password changed. Sign in with your new password.
         </Alert>
       )}
+      {location.state?.passwordReset && <Alert severity="success" sx={{ mb: 2 }}>
+        Password reset. Sign in with your new password.
+      </Alert>}
 
       {serverError && (
         <Alert
@@ -228,6 +231,10 @@ export default function LoginPage() {
           </Button>
         </Stack>
       </Box>
+
+      <Button component={Link} to="/forgot-password" fullWidth sx={{ mt: 2 }}>
+        Forgot password?
+      </Button>
 
       <Typography
         variant="body2"

@@ -56,6 +56,11 @@ export const createUserSchema = z
     fullName: fullNameSchema,
     email: emailSchema,
     role: roleSchema,
+<<<<<<< Updated upstream
+=======
+    fullName: fullNameSchema,
+    email: emailSchema,
+>>>>>>> Stashed changes
     password: passwordSchema,
     confirmPassword: z.string(),
   })

@@ -21,6 +21,7 @@ import ProfilePage from "../features/profile/pages/ProfilePage";
 
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
 const DashboardLayout = lazy(() => import("../layouts/DashboardLayout"));
 const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardPage"));
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
             path: "/login",
             element: <LoginPage />,
           },
+          { path: "/forgot-password", element: <ForgotPasswordPage /> },
         ],
       },
     ],

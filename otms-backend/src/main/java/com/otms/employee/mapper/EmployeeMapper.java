@@ -35,6 +35,7 @@ public class EmployeeMapper {
                 department.getName(),
 
                 employee.getDesignation(),
+                employee.getWorkType(),
 
                 employee.getJoiningDate(),
 

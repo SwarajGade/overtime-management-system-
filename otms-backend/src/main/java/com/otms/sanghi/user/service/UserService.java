@@ -59,6 +59,26 @@ public class UserService {
         user.setActive(true);
         user.setPasswordChangeRequired(true);
 
+<<<<<<< Updated upstream
+=======
+        if (requireEmployeeLink && request.employeeId() == null)
+            throw new BusinessException("Select an employee for this user account");
+
+        if (request.employeeId() != null) {
+            if (userRepository.existsByEmployee_Id(request.employeeId())) throw new ConflictException("Employee already has a user account");
+            var employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
+                    .orElseThrow(() -> new BusinessException("Active employee not found"));
+            user.setEmployee(employee);
+            user.setFullName(employee.getFullName());
+            user.setEmail(normalizeEmail(employee.getEmail()));
+        } else {
+            if (request.fullName() == null || request.fullName().isBlank())
+                throw new BusinessException("Full name is required");
+            user.setFullName(request.fullName().trim());
+            user.setEmail(normalizeEmail(request.email()));
+        }
+
+>>>>>>> Stashed changes
         Role assignedRole = roleRepository
                 .findByCode(request.role().name())
                 .orElseThrow(() -> new BusinessException("Role not found"));

@@ -30,6 +30,19 @@ app:
   jwt:
     secret: mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==
     expiration-ms: 3600000
+<<<<<<< Updated upstream
+=======
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  bootstrap:
+    super-admin:
+      enabled: ${BOOTSTRAP_SUPER_ADMIN_ENABLED:false}
+      username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:superadmin}
+      password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:}
+  users:
+    require-employee-link: false
+    restrict-admin-creation: true
+>>>>>>> Stashed changes
 
 otms:
   organization:

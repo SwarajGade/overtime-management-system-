@@ -16,7 +16,9 @@ interface Employee {
   departmentId: number;
   departmentName: string;
   designation: string;
+  workType: string | null;
   joiningDate: string;
+  shiftId: number;
   shiftName: string;
   shiftStartTime: string;
   shiftEndTime: string;
@@ -44,11 +46,18 @@ interface EmployeeFilterOption {
   mainKariger: boolean;
   mainKarigerId: number | null;
 }
+interface EmployeeDesignation { id: number; name: string; active: boolean }
+interface EmployeeShift { id: number; code: string; name: string; startTime: string; endTime: string; active: boolean }
 
 type Editor = { mode: "create" } | { mode: "edit" | "transfer"; employee: Employee };
 const endpoint = "/employees";
 const employeeKey = ["employees"];
 const pageSizes = [10, 20, 50, 100];
+const workTypes = ["Ghat", "Tzeira", "Buffing", "Teans", "Bandini", "Stone", "Stone Entry", "Stone Sorting", "Stone Minusing"];
+const isKarigerDesignation = (value: string) => ["Kariger", "Main Kariger", "Sub Kariger"].includes(value);
+const employeeSelectMenuProps = {
+  slotProps: { paper: { sx: { maxHeight: 240, overflowY: "auto" as const, "& .MuiMenuItem-root": { minHeight: 36 } } } },
+};
 
 export default function EmployeesPage() {
   const { user } = useAuth();
@@ -67,6 +76,15 @@ export default function EmployeesPage() {
   const [importResult, setImportResult] = useState<{ created: number; skipped: number; warnings: string[] } | null>(null);
   const [mainDepartment, setMainDepartment] = useState("");
   const [isMainKariger, setIsMainKariger] = useState(false);
+  const [designation, setDesignation] = useState("");
+  const [designationsOpen, setDesignationsOpen] = useState(false);
+  const [newDesignation, setNewDesignation] = useState("");
+  const [shiftsOpen, setShiftsOpen] = useState(false);
+  const [shiftEditor, setShiftEditor] = useState<EmployeeShift | null>(null);
+  const [shiftCode, setShiftCode] = useState("");
+  const [shiftName, setShiftName] = useState("");
+  const [shiftStart, setShiftStart] = useState("09:00");
+  const [shiftEnd, setShiftEnd] = useState("19:00");
   const [target, setTarget] = useState<Employee | null>(null);
   const [message, setMessage] = useState("");
   const resetPage = () => setPagination((model) => ({ ...model, page: 0 }));
@@ -99,6 +117,46 @@ export default function EmployeesPage() {
         if (data.data.last) return options;
       }
     },
+  });
+
+  const designations = useQuery({
+    queryKey: ["employee-designations"],
+    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EmployeeDesignation[]>>(
+      "/employee-designations", { signal })).data.data,
+  });
+  const shifts = useQuery({
+    queryKey: ["employee-shifts"],
+    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EmployeeShift[]>>(
+      "/employee-shifts", { signal })).data.data,
+  });
+  const saveShift = useMutation({
+    mutationFn: async () => {
+      const details = { name: shiftName.trim(), startTime: shiftStart, endTime: shiftEnd };
+      if (shiftEditor) await apiClient.put(`/employee-shifts/${shiftEditor.id}`, details);
+      else await apiClient.post("/employee-shifts", { code: shiftCode.trim(), ...details });
+    },
+    onSuccess: async () => {
+      setShiftEditor(null); setShiftCode(""); setShiftName("");
+      await client.invalidateQueries({ queryKey: ["employee-shifts"] });
+      await client.invalidateQueries({ queryKey: employeeKey });
+    },
+  });
+  const changeShiftStatus = useMutation({
+    mutationFn: async (item: EmployeeShift) => apiClient.patch(
+      `/employee-shifts/${item.id}/status`, { active: !item.active }),
+    onSuccess: async () => client.invalidateQueries({ queryKey: ["employee-shifts"] }),
+  });
+  const addDesignation = useMutation({
+    mutationFn: async (name: string) => apiClient.post("/employee-designations", { name }),
+    onSuccess: async () => {
+      setNewDesignation("");
+      await client.invalidateQueries({ queryKey: ["employee-designations"] });
+    },
+  });
+  const changeDesignationStatus = useMutation({
+    mutationFn: async (item: EmployeeDesignation) => apiClient.patch(
+      `/employee-designations/${item.id}/status`, { active: !item.active }),
+    onSuccess: async () => client.invalidateQueries({ queryKey: ["employee-designations"] }),
   });
 
   const mainKarigers = useQuery({
@@ -156,11 +214,13 @@ export default function EmployeesPage() {
         return "Employee transferred.";
       }
       const details = {
-        fullName: get("fullName"), designation: get("designation") || null, joiningDate: get("joiningDate") || null,
+        fullName: get("fullName"), designation: get("designation") || null,
+        workType: get("workType") || null, joiningDate: get("joiningDate") || null,
         email: get("email") || null, phoneNumber: get("phoneNumber") || null,
         mainKariger: get("mainKariger") === "true",
         mainKarigerId: get("mainKarigerId") ? Number(get("mainKarigerId")) : null,
-        overtimeGraceMinutes: Number(get("overtimeGraceMinutes")),
+        shiftId: get("shiftId") ? Number(get("shiftId")) : null,
+        overtimeGraceMinutes: Math.round(Number(get("overtimeGraceHours")) * 60),
         monthlySalaryInr: get("monthlySalaryInr") ? Number(get("monthlySalaryInr")) : null,
       };
       if (operation.mode === "create") {
@@ -195,6 +255,7 @@ export default function EmployeesPage() {
     setMessage("");
     setMainDepartment(operation.mode === "create" ? "" : String(operation.employee.departmentId));
     setIsMainKariger(operation.mode === "create" ? false : operation.employee.mainKariger);
+    setDesignation(operation.mode === "create" ? "" : operation.employee.designation ?? "");
     setEditor(operation);
   }
 
@@ -206,21 +267,27 @@ export default function EmployeesPage() {
   const columns: GridColDef<Employee>[] = [
     { field: "employeeCode", headerName: "Code", width: 125 },
     { field: "fullName", headerName: "Full Name", flex: 1, minWidth: 170 },
+    { field: "active", headerName: "Status", width: 100,
+      valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 160 },
     { field: "designation", headerName: "Designation", width: 145 },
+    { field: "workType", headerName: "Work Type", width: 150 },
     { field: "joiningDate", headerName: "Joining Date", width: 125 },
     { field: "shiftName", headerName: "Shift", width: 175,
       valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})` },
-    { field: "overtimeGraceMinutes", headerName: "OT Grace (min)", width: 140 },
+    { field: "overtimeGraceMinutes", headerName: "OT Grace (hours)", width: 155,
+      valueGetter: (_, row) => Number((row.overtimeGraceMinutes / 60).toFixed(2)) },
     { field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
       valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
         new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) },
     { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
       valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
-    { field: "active", headerName: "Status", width: 100,
-      valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
   ];
+<<<<<<< Updated upstream
   if (canManage) columns.push({
+=======
+  if (canUpdate || canTransfer || canStatus) columns.splice(3, 0, {
+>>>>>>> Stashed changes
     field: "actions", headerName: "Actions", width: 235,
     renderCell: ({ row }) => (
       <>
@@ -239,13 +306,26 @@ export default function EmployeesPage() {
   const choices = (departments.data ?? []).filter((option) => option.active && option.id !== current?.departmentId);
   const needsDepartment = editor?.mode === "create" || editor?.mode === "transfer";
   const action = target?.active ? "Deactivate" : "Activate";
+  const designationSearch = newDesignation.trim().toLocaleLowerCase();
+  const matchingDesignations = (designations.data ?? []).filter((item) =>
+    item.name.toLocaleLowerCase().includes(designationSearch));
+  const designationExists = matchingDesignations.some((item) =>
+    item.name.toLocaleLowerCase() === designationSearch);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format();
 
   return (
     <>
+<<<<<<< Updated upstream
       <PageHeader title="Employees" actions={canManage && <Stack direction="row" spacing={1}>
         <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>
         <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>
+=======
+      <PageHeader title="Employees" actions={(canCreate || canImport || canUpdate) && <Stack direction="row" spacing={1}>
+        {canUpdate && <Button variant="outlined" onClick={() => setDesignationsOpen(true)}>Manage Designations</Button>}
+        {canUpdate && <Button variant="outlined" onClick={() => setShiftsOpen(true)}>Manage Shifts</Button>}
+        {canImport && <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>}
+        {canCreate && <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>}
+>>>>>>> Stashed changes
       </Stack>} />
       <Stack spacing={2}>
         {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
@@ -265,6 +345,7 @@ export default function EmployeesPage() {
         <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
           <Stack spacing={2} sx={{ mb: 2 }}>
             <TextField label="Search by code, name, or designation" size="small" value={search}
+              helperText="Type Cell Owner to list employees with that designation."
               fullWidth sx={{ minWidth: 0 }}
               onChange={(event) => { setSearch(event.target.value); resetPage(); }} />
             <Box sx={{ display: "grid", gridTemplateColumns: {
@@ -272,6 +353,9 @@ export default function EmployeesPage() {
               lg: "repeat(4, minmax(0, 1fr))",
             }, gap: 2 }}>
             <TextField select label="Department" size="small" value={department} fullWidth
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) =>
+                (departments.data ?? []).find((item) => String(item.id) === value)?.name ?? "All departments",
+              MenuProps: employeeSelectMenuProps } }}
               onChange={(event) => {
                 setDepartment(event.target.value);
                 setMainKarigerFilter("");
@@ -283,6 +367,10 @@ export default function EmployeesPage() {
                 <MenuItem key={option.id} value={String(option.id)}>{option.name} ({option.code})</MenuItem>)}
             </TextField>
             <TextField select label="Main Kariger" size="small" value={mainKarigerFilter} fullWidth
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => {
+                const item = (filterMainKarigers.data ?? []).find((option) => String(option.id) === value);
+                return item ? `${item.fullName} (${item.employeeCode})` : "All Main Karigers";
+              }, MenuProps: employeeSelectMenuProps } }}
               disabled={!department || filterMainKarigers.isFetching}
               onChange={(event) => { setMainKarigerFilter(event.target.value); setEmployeeFilter(""); resetPage(); }}>
               <MenuItem value="">All Main Karigers</MenuItem>
@@ -290,6 +378,10 @@ export default function EmployeesPage() {
                 <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
             </TextField>
             <TextField select label="Employee" size="small" value={employeeFilter} fullWidth
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => {
+                const item = (filterEmployees.data ?? []).find((option) => String(option.id) === value);
+                return item ? `${item.fullName} (${item.employeeCode})` : "All employees";
+              }, MenuProps: employeeSelectMenuProps } }}
               disabled={!department || filterEmployees.isFetching}
               onChange={(event) => { setEmployeeFilter(event.target.value); resetPage(); }}>
               <MenuItem value="">All employees</MenuItem>
@@ -297,6 +389,9 @@ export default function EmployeesPage() {
                 <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
             </TextField>
             <TextField select label="Status" size="small" value={status} fullWidth
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) =>
+                value === "active" ? "Active" : value === "inactive" ? "Inactive" : "All statuses",
+              MenuProps: employeeSelectMenuProps } }}
               onChange={(event) => { setStatus(event.target.value); resetPage(); }}>
               <MenuItem value="">All statuses</MenuItem>
               <MenuItem value="active">Active</MenuItem>
@@ -326,33 +421,58 @@ export default function EmployeesPage() {
                       slotProps={{ htmlInput: { pattern: "[A-Za-z0-9_\\-]{2,30}", maxLength: 30 } }} />
                     <TextField label="Full name" name="fullName" required defaultValue={current?.fullName ?? ""}
                       slotProps={{ htmlInput: { maxLength: 150, pattern: ".*\\S.*" } }} />
-                    <TextField label="Designation" name="designation" defaultValue={current?.designation ?? ""}
-                      slotProps={{ htmlInput: { maxLength: 100 } }} />
-                    <TextField label="Joining date" name="joiningDate" type="date"
+                    <TextField select label="Designation" name="designation" value={designation}
+                      slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => String(value || "Not available"), MenuProps: employeeSelectMenuProps } }}
+                      onChange={(event) => { setDesignation(event.target.value); setIsMainKariger(false); }}>
+                      <MenuItem value="">Not available</MenuItem>
+                      {(designations.data ?? []).filter((item) => item.active).map((item) =>
+                        <MenuItem key={item.id} value={item.name}>{item.name}</MenuItem>)}
+                      {designation && !(designations.data ?? []).some((item) => item.active && item.name === designation) &&
+                        <MenuItem value={designation}>{designation}</MenuItem>}
+                    </TextField>
+                    {isKarigerDesignation(designation) &&
+                      <TextField select label="Work type" name="workType" defaultValue={current?.workType ?? ""}
+                        slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => String(value || "Not available"), MenuProps: employeeSelectMenuProps } }}>
+                        <MenuItem value="">Not available</MenuItem>
+                        {workTypes.map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                        {current?.workType && !workTypes.includes(current.workType) &&
+                          <MenuItem value={current.workType}>{current.workType}</MenuItem>}
+                      </TextField>}
+                    <TextField label="Joining date (optional)" name="joiningDate" type="date"
                       defaultValue={current?.joiningDate ?? ""}
                       slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }} />
-                    <TextField select label="Main Kariger status" name="mainKariger" value={isMainKariger ? "true" : "false"}
-                      onChange={(event) => setIsMainKariger(event.target.value === "true")}>
-                      <MenuItem value="false">Assigned to a Main Kariger</MenuItem>
-                      <MenuItem value="true">Is a Main Kariger</MenuItem>
-                    </TextField>
-                    {!isMainKariger && <TextField select label="Assign to Main Kariger" name="mainKarigerId"
+                    {isKarigerDesignation(designation) &&
+                      <TextField select label="Kariger type" name="mainKariger" value={isMainKariger ? "true" : "false"}
+                        onChange={(event) => setIsMainKariger(event.target.value === "true")}>
+                        <MenuItem value="true">Main Kariger</MenuItem>
+                        <MenuItem value="false">Sub Kariger</MenuItem>
+                      </TextField>}
+                    {isKarigerDesignation(designation) && !isMainKariger && <TextField select label="Assign to Main Kariger" name="mainKarigerId"
                       defaultValue={current?.mainKarigerId ?? ""} key={`${current?.id ?? "new"}-${mainDepartment}`}>
                       <MenuItem value="">Unassigned</MenuItem>
                       {(mainKarigers.data ?? []).filter((item) => item.id !== current?.id).map((item) =>
                         <MenuItem key={item.id} value={item.id}>{item.fullName} ({item.employeeCode})</MenuItem>)}
                     </TextField>}
-                    <Typography variant="body2" color="text.secondary">Default shift: General shift (09:00–19:00)</Typography>
-                    <TextField label="OT grace period (minutes)" name="overtimeGraceMinutes" type="number" required
-                      defaultValue={current?.overtimeGraceMinutes ?? 60}
+                    <TextField select label="Shift" name="shiftId" defaultValue={current?.shiftId ??
+                      shifts.data?.find((item) => item.code === "GENERAL")?.id ?? ""}
+                      key={`${current?.id ?? "new"}-${shifts.data?.length ?? 0}`}
+                      helperText="Choose an active shift. General shift is the default.">
+                      {(shifts.data ?? []).filter((item) => item.active || item.id === current?.shiftId)
+                        .map((item) => <MenuItem key={item.id} value={item.id}>
+                          {item.name} ({item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)})
+                          {!item.active && " · Inactive"}
+                        </MenuItem>)}
+                    </TextField>
+                    <TextField label="OT grace period (hours)" name="overtimeGraceHours" type="number" required
+                      defaultValue={current ? Number((current.overtimeGraceMinutes / 60).toFixed(2)) : 1}
                       helperText="Time after the shift ends before this employee qualifies for OT."
-                      slotProps={{ htmlInput: { min: 0, max: 1440, step: 1 } }} />
+                      slotProps={{ htmlInput: { min: 0, max: 24, step: 0.01 } }} />
                     <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
                       defaultValue={current?.monthlySalaryInr ?? ""}
                       slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />
-                    <TextField label="Phone number" name="phoneNumber" type="tel" defaultValue={current?.phoneNumber ?? ""}
+                    <TextField label="Phone number (optional)" name="phoneNumber" type="tel" defaultValue={current?.phoneNumber ?? ""}
                       slotProps={{ htmlInput: { pattern: "\\+?[0-9]{10,15}" } }} />
-                    <TextField label="Email" name="email" type="email" defaultValue={current?.email ?? ""}
+                    <TextField label="Email (optional)" name="email" type="email" defaultValue={current?.email ?? ""}
                       slotProps={{ htmlInput: { maxLength: 150 } }} />
                   </>
                 )}
@@ -377,6 +497,92 @@ export default function EmployeesPage() {
           </form>
         </Dialog>
       )}
+      <Dialog open={designationsOpen} fullWidth maxWidth="sm" onClose={() => setDesignationsOpen(false)}>
+        <DialogTitle>Manage Designations</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              Inactive designations remain on existing employee records but cannot be selected for new employees.
+            </Typography>
+            {designations.isError && <Alert severity="error">{getErrorMessage(designations.error)}</Alert>}
+            {addDesignation.isError && <Alert severity="error">{getErrorMessage(addDesignation.error)}</Alert>}
+            {changeDesignationStatus.isError && <Alert severity="error">{getErrorMessage(changeDesignationStatus.error)}</Alert>}
+            <Stack direction="row" spacing={1}>
+              <TextField label="Designation" size="small" fullWidth value={newDesignation}
+                onChange={(event) => setNewDesignation(event.target.value)}
+                slotProps={{ htmlInput: { maxLength: 100 } }} />
+              <Button variant="contained" disabled={!newDesignation.trim() || designationExists || addDesignation.isPending}
+                onClick={() => addDesignation.mutate(newDesignation.trim())}>Add</Button>
+            </Stack>
+            {designationExists && <Typography variant="body2" color="text.secondary">Designation already exists.</Typography>}
+            <Stack spacing={1} sx={{ maxHeight: 320, overflowY: "auto" }}>
+              {matchingDesignations.map((item) => <Stack key={item.id} direction="row"
+                sx={{ alignItems: "center", justifyContent: "space-between" }} spacing={1}>
+                <Typography>{item.name}</Typography>
+                <Button size="small" disabled={changeDesignationStatus.isPending}
+                  onClick={() => changeDesignationStatus.mutate(item)}>
+                  {item.active ? "Deactivate" : "Activate"}
+                </Button>
+              </Stack>)}
+              {!matchingDesignations.length && <Typography variant="body2" color="text.secondary">
+                No matching designation. Use Add to create it.
+              </Typography>}
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions><Button onClick={() => setDesignationsOpen(false)}>Close</Button></DialogActions>
+      </Dialog>
+      <Dialog open={shiftsOpen} fullWidth maxWidth="sm" onClose={() => setShiftsOpen(false)}>
+        <DialogTitle>Manage Shifts</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              Updating a shift changes its times for employees already assigned to it.
+            </Typography>
+            {shifts.isError && <Alert severity="error">{getErrorMessage(shifts.error)}</Alert>}
+            {saveShift.isError && <Alert severity="error">{getErrorMessage(saveShift.error)}</Alert>}
+            {changeShiftStatus.isError && <Alert severity="error">{getErrorMessage(changeShiftStatus.error)}</Alert>}
+            <Stack direction="row" spacing={1}>
+              <TextField label="Shift code" size="small" value={shiftEditor?.code ?? shiftCode}
+                disabled={!!shiftEditor} onChange={(event) => setShiftCode(event.target.value)}
+                slotProps={{ htmlInput: { maxLength: 30 } }} />
+              <TextField label="Shift name" size="small" fullWidth value={shiftName}
+                onChange={(event) => setShiftName(event.target.value)}
+                slotProps={{ htmlInput: { maxLength: 100 } }} />
+            </Stack>
+            <Stack direction="row" spacing={1}>
+              <TextField label="Start time" type="time" size="small" fullWidth value={shiftStart}
+                slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => setShiftStart(event.target.value)} />
+              <TextField label="End time" type="time" size="small" fullWidth value={shiftEnd}
+                slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => setShiftEnd(event.target.value)} />
+            </Stack>
+            <Stack direction="row" spacing={1}>
+              <Button variant="contained" disabled={!shiftName.trim() || (!shiftEditor && !shiftCode.trim()) ||
+                !shiftStart || !shiftEnd || shiftStart === shiftEnd || saveShift.isPending}
+                onClick={() => saveShift.mutate()}>{shiftEditor ? "Save Changes" : "Add Shift"}</Button>
+              {shiftEditor && <Button onClick={() => { setShiftEditor(null); setShiftCode(""); setShiftName(""); }}>
+                Cancel Edit</Button>}
+            </Stack>
+            <Stack spacing={1} sx={{ maxHeight: 300, overflowY: "auto" }}>
+              {(shifts.data ?? []).map((item) => <Stack key={item.id} direction="row" spacing={1}
+                sx={{ alignItems: "center", justifyContent: "space-between" }}>
+                <Typography>{item.name} ({item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)})
+                  {!item.active && " · Inactive"}</Typography>
+                <Stack direction="row" spacing={0.5}>
+                  <Button size="small" onClick={() => {
+                    setShiftEditor(item); setShiftName(item.name);
+                    setShiftStart(item.startTime.slice(0, 5)); setShiftEnd(item.endTime.slice(0, 5));
+                  }}>Edit</Button>
+                  <Button size="small" disabled={item.code === "GENERAL" || changeShiftStatus.isPending}
+                    onClick={() => changeShiftStatus.mutate(item)}>
+                    {item.active ? "Deactivate" : "Activate"}</Button>
+                </Stack>
+              </Stack>)}
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions><Button onClick={() => setShiftsOpen(false)}>Close</Button></DialogActions>
+      </Dialog>
       <Dialog open={importOpen} fullWidth maxWidth="sm" onClose={() => !importEmployees.isPending && setImportOpen(false)}>
         <DialogTitle>Import employees from Excel</DialogTitle>
         <DialogContent>

@@ -53,13 +53,14 @@ public class AssignmentService {
 
                 UserDetails user = findActiveUser(request.userId());
 
-                // Validate user role
-                if (!hasRole(user, "SUPERVISOR")
-                                && !hasRole(user, "PRODUCTION_MANAGER")) {
+                // Assignment targets are users with the relevant action right.
+                if (!hasAuthority(user, "OT_REQUEST_CREATE")
+                                && !hasAuthority(user, "OT_PRODUCTION_APPROVE")
+                                && !hasAuthority(user, "ROLE_SUPERVISOR")
+                                && !hasAuthority(user, "ROLE_PRODUCTION_MANAGER")) {
 
                         throw new BusinessException(
-                                        "Only supervisors and production managers "
-                                                        + "can receive department assignments");
+                                "User needs an OT creation or production approval right to receive departments");
                 }
 
                 // Validate all departments before inserting
@@ -107,10 +108,11 @@ public class AssignmentService {
 
                 UserDetails supervisor = findActiveUser(request.supervisorId());
 
-                if (!hasRole(supervisor, "SUPERVISOR")) {
+                if (!hasAuthority(supervisor, "OT_REQUEST_CREATE")
+                                && !hasAuthority(supervisor, "ROLE_SUPERVISOR")) {
 
                         throw new BusinessException(
-                                        "Selected user is not a supervisor");
+                            "Selected user needs the OT request creation right");
                 }
 
                 List<Long> employeeIds = request.employeeIds();
@@ -248,13 +250,13 @@ public class AssignmentService {
                 return user;
         }
 
-        private boolean hasRole(
+        private boolean hasAuthority(
                         UserDetails user,
-                        String role) {
+                        String permission) {
 
                 return user.getAuthorities()
                                 .stream()
                                 .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_" + role));
+                                                .equals(permission));
         }
 }

@@ -42,6 +42,8 @@ export interface AssignedEmployee {
   departmentId: number;
   departmentName: string;
   designation: string;
+  shiftEndTime: string;
+  overtimeGraceMinutes: number;
   active: boolean;
 }
 

@@ -36,6 +36,10 @@ import type {
 import { useCreateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
+<<<<<<< Updated upstream
+=======
+import { useAuth } from "../../auth/hooks/useAuth";
+>>>>>>> Stashed changes
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -45,9 +49,15 @@ interface CreateUserDialogProps {
 
 const defaultValues: CreateUserFormValues = {
   username: "",
+<<<<<<< Updated upstream
   fullName: "",
   email: "",
   role: "SUPERVISOR",
+=======
+  role: "EMPLOYEE",
+  fullName: "",
+  email: "",
+>>>>>>> Stashed changes
   password: "",
   confirmPassword: "",
 };
@@ -58,6 +68,10 @@ export default function CreateUserDialog({
   onSuccess,
 }: CreateUserDialogProps) {
   const createUser = useCreateUser();
+<<<<<<< Updated upstream
+=======
+  const { user: currentUser } = useAuth();
+>>>>>>> Stashed changes
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -131,6 +145,7 @@ export default function CreateUserDialog({
               </Alert>
             )}
 
+<<<<<<< Updated upstream
             <Controller
               name="fullName"
               control={control}
@@ -144,6 +159,12 @@ export default function CreateUserDialog({
                 />
               )}
             />
+=======
+            <Controller name="fullName" control={control} render={({ field }) =>
+              <TextField {...field} label="Full name" required error={!!errors.fullName} helperText={errors.fullName?.message} />} />
+            <Controller name="email" control={control} render={({ field }) =>
+              <TextField {...field} label="Email (optional)" error={!!errors.email} helperText={errors.email?.message} />} />
+>>>>>>> Stashed changes
 
             <Controller
               name="username"
@@ -181,12 +202,16 @@ export default function CreateUserDialog({
                 <TextField
                   {...field}
                   select
-                  label="Role"
+                  label="Account type"
                   required
                   error={!!errors.role}
                   helperText={errors.role?.message}
                 >
+<<<<<<< Updated upstream
                   {Object.entries(ROLE_LABELS).map(
+=======
+                  {Object.entries(ROLE_LABELS).filter(([value]) => value === "EMPLOYEE" || (value === "ADMIN" && currentUser?.role === "SUPER_ADMIN")).map(
+>>>>>>> Stashed changes
                     ([value, label]) => (
                       <MenuItem
                         key={value}

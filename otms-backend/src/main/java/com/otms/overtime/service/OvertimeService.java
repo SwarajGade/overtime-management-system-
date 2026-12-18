@@ -363,6 +363,15 @@ public class OvertimeService {
                     maxOvertimeMinutes
             );
 
+            var shift = employee.getShift();
+            boolean shiftEndsNextDay = shift.getEndTime().isBefore(shift.getStartTime());
+            boolean graceCrossesMidnight = shift.getEndTime().toSecondOfDay() / 60
+                    + employee.getOvertimeGraceMinutes() >= 1440;
+            if (shiftEndsNextDay || graceCrossesMidnight) {
+                period = new OvertimeTimeUtils.OvertimePeriod(
+                        period.startAt().plusDays(1), period.endAt().plusDays(1), period.minutes());
+            }
+
             OvertimeRequestItem item =
                     new OvertimeRequestItem();
 

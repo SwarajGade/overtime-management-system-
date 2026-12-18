@@ -73,6 +73,10 @@ public class SecurityConfig {
                                                 // Public authentication API
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/login")
                                                 .permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/forgot-password/reset")
+                                                .permitAll()
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/recovery-codes")
+                                                .hasRole("SUPER_ADMIN")
 
                                                 // Application health
                                                 .requestMatchers("/actuator/health")
@@ -86,6 +90,8 @@ public class SecurityConfig {
                                                 .hasAuthority(OtmsPrincipal.CHANGE_TEMPORARY_PASSWORD)
 
                                                 // User management
+                                                .requestMatchers("/api/v1/users/*/permissions")
+                                                .hasRole("SUPER_ADMIN")
                                                 .requestMatchers("/api/v1/users", "/api/v1/users/**")
                                                 .hasAnyRole("SUPER_ADMIN", "ADMIN")
 
@@ -106,6 +112,16 @@ public class SecurityConfig {
                                                 .hasAnyRole("ADMIN","SUPER_ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
 
                                                 // Employee read operations
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/employee-shifts")
+                                                .hasAnyAuthority("EMPLOYEE_VIEW", "EMPLOYEE_CREATE", "EMPLOYEE_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers("/api/v1/employee-shifts", "/api/v1/employee-shifts/**")
+                                                .hasAnyAuthority("EMPLOYEE_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/employee-designations")
+                                                .hasAnyAuthority("EMPLOYEE_VIEW", "EMPLOYEE_CREATE", "EMPLOYEE_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+                                                .requestMatchers("/api/v1/employee-designations", "/api/v1/employee-designations/**")
+                                                .hasAnyAuthority("EMPLOYEE_UPDATE", "ROLE_ADMIN", "ROLE_SUPER_ADMIN")
+
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/employees", "/api/v1/employees/**")
                                                 .hasAnyRole("ADMIN","SUPER_ADMIN", "MANAGEMENT")

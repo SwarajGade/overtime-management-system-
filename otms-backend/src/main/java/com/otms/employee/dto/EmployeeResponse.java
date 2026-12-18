@@ -21,6 +21,8 @@ public record EmployeeResponse(
 
         String designation,
 
+        String workType,
+
         LocalDate joiningDate,
 
         Long shiftId,
