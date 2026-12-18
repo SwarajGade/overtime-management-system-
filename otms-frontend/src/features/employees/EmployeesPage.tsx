@@ -63,12 +63,23 @@ const employeeSelectMenuProps = {
 export default function EmployeesPage() {
   const { user } = useAuth();
   const access = useAccess();
-  const has = (permission: string) => user?.role === "ADMIN" || !!access.data?.permissions.includes(permission);
+  const has = (permission: string): boolean => user?.role === "SUPER_ADMIN" || user?.role === "ADMIN" || (access.data?.permissions.includes(permission) ?? false);
   const canCreate = has("EMPLOYEE_CREATE");
   const canUpdate = has("EMPLOYEE_UPDATE");
   const canTransfer = has("EMPLOYEE_TRANSFER");
   const canStatus = has("EMPLOYEE_STATUS_UPDATE");
   const canImport = has("EMPLOYEE_IMPORT");
+
+  // Temporary permission debugging (development only).
+  if (import.meta.env.DEV) {
+    console.log("User role:", user?.role);
+    console.log("Access:", access.data);
+    console.log("Access error:", access.error);
+    console.log("Can update:", canUpdate);
+    console.log("Can transfer:", canTransfer);
+    console.log("Can create:", canCreate);
+  }
+
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [search, setSearch] = useState("");
@@ -290,11 +301,8 @@ export default function EmployeesPage() {
     { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
       valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
   ];
-<<<<<<< Updated upstream
-  if (canManage) columns.push({
-=======
-  if (canUpdate || canTransfer || canStatus) columns.splice(3, 0, {
->>>>>>> Stashed changes
+  // if (canManage) columns.push({
+  if (canUpdate || canTransfer || canStatus) columns.push( {
     field: "actions", headerName: "Actions", width: 235,
     renderCell: ({ row }) => (
       <>
@@ -322,17 +330,11 @@ export default function EmployeesPage() {
 
   return (
     <>
-<<<<<<< Updated upstream
-      <PageHeader title="Employees" actions={canManage && <Stack direction="row" spacing={1}>
-        <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>
-        <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>
-=======
       <PageHeader title="Employees" actions={(canCreate || canImport || canUpdate) && <Stack direction="row" spacing={1}>
         {canUpdate && <Button variant="outlined" onClick={() => setDesignationsOpen(true)}>Manage Designations</Button>}
         {canUpdate && <Button variant="outlined" onClick={() => setShiftsOpen(true)}>Manage Shifts</Button>}
         {canImport && <Button variant="outlined" onClick={() => { importEmployees.reset(); setImportResult(null); setImportOpen(true); }}>Import Excel</Button>}
         {canCreate && <Button variant="contained" onClick={() => open({ mode: "create" })}>Add Employee</Button>}
->>>>>>> Stashed changes
       </Stack>} />
       <Stack spacing={2}>
         {message && <Alert severity="success" onClose={() => setMessage("")}>{message}</Alert>}
@@ -352,7 +354,6 @@ export default function EmployeesPage() {
         <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
           <Stack spacing={2} sx={{ mb: 2 }}>
             <TextField label="Search by code, name, or designation" size="small" value={search}
-              helperText="Type Cell Owner to list employees with that designation."
               fullWidth sx={{ minWidth: 0 }}
               onChange={(event) => { setSearch(event.target.value); resetPage(); }} />
             <Box sx={{ display: "grid", gridTemplateColumns: {

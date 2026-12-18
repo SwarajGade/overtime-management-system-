@@ -213,37 +213,22 @@ function initializeSelectedEmployees(
 // Check whether an existing draft contains different
 // timings or reasons for individual employees.
 
-<<<<<<< Updated upstream
-function requiresCommonDetailsConfirmation(
+function initializeTimeOverrides(
   draft?: OvertimeRequest,
-): boolean {
-  if (!draft?.employees.length) {
-    return false;
+): Record<number, EmployeeTimeOverride> {
+  if (!draft) {
+    return {};
   }
 
-  const first = draft.employees[0];
-
-  return draft.employees.some((employee) => {
-=======
-function initializeTimeOverrides(draft?: OvertimeRequest): Record<number, EmployeeTimeOverride> {
-  if (!draft) return {};
-  return Object.fromEntries(draft.employees.map(employee => {
->>>>>>> Stashed changes
-    const startTime = employee.otStartAt.slice(11, 16);
-    const endTime = employee.otEndAt.slice(11, 16);
-const hours = calculateOvertimeHours(
-      startTime,
-      endTime,
-    );
-
-    return (
-      startTime !== OT_CONFIG.START_TIME ||
-      !OT_CONFIG.HOUR_OPTIONS.includes(hours) ||
-      employee.otStartAt !== first.otStartAt ||
-      employee.otEndAt !== first.otEndAt ||
-      employee.reason !== first.reason
-    );
-  });
+  return Object.fromEntries(
+    draft.employees.map((employee) => [
+      employee.employeeId,
+      {
+        startTime: employee.otStartAt.slice(11, 16),
+        endTime: employee.otEndAt.slice(11, 16),
+      },
+    ]),
+  );
 }
 
 // ======================================================
@@ -325,11 +310,8 @@ function getInvalidEmployeeIds(
 function buildOvertimePayload(
   details: OvertimeDetails,
   selectedIds: number[],
-<<<<<<< Updated upstream
-=======
   overrides: Record<number, EmployeeTimeOverride>,
   employees: AssignedEmployee[],
->>>>>>> Stashed changes
 ): OvertimePayload {
   const byId = new Map(employees.map((employee) => [employee.id, employee]));
 
@@ -344,21 +326,12 @@ function buildOvertimePayload(
       return ({
       employeeId,
 
-<<<<<<< Updated upstream
-      otStartTime: OT_CONFIG.START_TIME,
-
-      otEndTime: overrides[employeeId]?.endTime ?? endTime,
-
-      reason: details.reason.trim(),
-    })),
-=======
       otStartTime: overrides[employeeId]?.startTime ?? startTime,
 
       otEndTime: overrides[employeeId]?.endTime ?? calculateEndTime(startTime, details.hours),
 
       reason: details.reason.trim(),
     }); }),
->>>>>>> Stashed changes
   };
 }
 
@@ -682,12 +655,9 @@ function EmployeeSelectionTable({
                 const checked = selectedSet.has(
                   employee.id,
                 );
-<<<<<<< Updated upstream
-=======
                 const override = overrides[employee.id];
                 const startTime = override?.startTime ?? defaultOtStart(employee);
                 const endTime = override?.endTime ?? calculateEndTime(startTime, hours);
->>>>>>> Stashed changes
 
                 return (
                   <TableRow
@@ -1140,11 +1110,8 @@ function Editor({ draft }: EditorProps) {
     const payload = buildOvertimePayload(
       details,
       selectedIds,
-<<<<<<< Updated upstream
-=======
       timeOverrides,
       departmentEmployees,
->>>>>>> Stashed changes
     );
 
     save.mutate(payload);

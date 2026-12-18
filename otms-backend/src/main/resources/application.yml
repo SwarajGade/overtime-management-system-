@@ -18,7 +18,7 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
 server:
-  port: 8082
+  port: 8083
   address: 127.0.0.1
 
 management:
@@ -30,8 +30,6 @@ app:
   jwt:
     secret: ${APP_JWT_SECRET:mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==}
     expiration-ms: 3600000
-<<<<<<< Updated upstream
-=======
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
   bootstrap:
@@ -42,7 +40,6 @@ app:
   users:
     require-employee-link: false
     restrict-admin-creation: true
->>>>>>> Stashed changes
 
 otms:
   organization:

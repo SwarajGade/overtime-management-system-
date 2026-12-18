@@ -1,4 +1,5 @@
 package com.otms.employee.service;
+
 import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.common.exception.BusinessException;
@@ -60,11 +61,13 @@ public class EmployeeService {
         private final JdbcTemplate jdbc;
 
         private void validateDesignation(String designation) {
-                if (designation == null || designation.isBlank()) return;
+                if (designation == null || designation.isBlank())
+                        return;
                 Integer count = jdbc.queryForObject(
-                        "SELECT count(*) FROM employee_designations WHERE lower(name) = lower(?) AND active = true",
-                        Integer.class, designation.trim());
-                if (count == null || count == 0) throw new BusinessException("Select an active designation");
+                                "SELECT count(*) FROM employee_designations WHERE lower(name) = lower(?) AND active = true",
+                                Integer.class, designation.trim());
+                if (count == null || count == 0)
+                        throw new BusinessException("Select an active designation");
         }
 
         @Transactional
@@ -135,7 +138,7 @@ public class EmployeeService {
 
                 employee.setShift(request.shiftId() == null
                                 ? shiftRepository.findByCode("GENERAL")
-                                        .orElseThrow(() -> new BusinessException("General shift is missing"))
+                                                .orElseThrow(() -> new BusinessException("General shift is missing"))
                                 : findActiveShift(request.shiftId()));
                 if (request.overtimeGraceMinutes() != null) {
                         employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
@@ -173,7 +176,8 @@ public class EmployeeService {
                         if (!parent.isActive() || !parent.isMainKariger()
                                         || !parent.getDepartment().getId().equals(employee.getDepartment().getId())
                                         || parent.getId().equals(employee.getId())) {
-                                throw new BusinessException("Main Kariger must be an active employee in the same department");
+                                throw new BusinessException(
+                                                "Main Kariger must be an active employee in the same department");
                         }
                 }
                 employee.setMainKariger(leader);
@@ -182,8 +186,9 @@ public class EmployeeService {
 
         private com.otms.employee.entity.Shift findActiveShift(Long id) {
                 var shift = shiftRepository.findById(id)
-                        .orElseThrow(() -> new BusinessException("Shift not found"));
-                if (!shift.isActive()) throw new BusinessException("Select an active shift");
+                                .orElseThrow(() -> new BusinessException("Shift not found"));
+                if (!shift.isActive())
+                        throw new BusinessException("Select an active shift");
                 return shift;
         }
 
@@ -232,7 +237,8 @@ public class EmployeeService {
                                 .filter(employee -> mainKarigerId == null
                                                 || employee.getId().equals(mainKarigerId)
                                                 || (employee.getMainKarigerEmployee() != null
-                                                        && employee.getMainKarigerEmployee().getId().equals(mainKarigerId)))
+                                                                && employee.getMainKarigerEmployee().getId()
+                                                                                .equals(mainKarigerId)))
                                 .map(employee -> new EmployeeFilterOption(
                                                 employee.getId(), employee.getEmployeeCode(), employee.getFullName(),
                                                 employee.isMainKariger(),
@@ -252,14 +258,18 @@ public class EmployeeService {
                                 request.fullName().trim());
 
                 String designation = normalizeOptionalValue(request.designation());
-                if (!java.util.Objects.equals(employee.getDesignation(), designation)) validateDesignation(designation);
+                if (!java.util.Objects.equals(employee.getDesignation(), designation))
+                        validateDesignation(designation);
                 employee.setDesignation(designation);
                 employee.setWorkType(normalizeOptionalValue(request.workType()));
 
                 employee.setJoiningDate(
                                 request.joiningDate());
 
-                if (request.shiftId() != null && !employee.getShift().getId().equals(request.shiftId())) {
+                if (request.shiftId() != null &&
+                                (employee.getShift() == null ||
+                                                !request.shiftId().equals(employee.getShift().getId()))) {
+
                         employee.setShift(findActiveShift(request.shiftId()));
                 }
 
@@ -278,8 +288,15 @@ public class EmployeeService {
                 employee.setEmail(
                                 normalizeOptionalValue(request.email()));
 
-                return employeeMapper.toResponseWithSalary(
-                                employeeRepository.saveAndFlush(employee));
+                Employee savedEmployee = employeeRepository.saveAndFlush(employee);
+
+                audit.record(
+                                "EMPLOYEE_UPDATE",
+                                "EMPLOYEE",
+                                savedEmployee.getId(),
+                                "Employee details updated");
+
+                return employeeMapper.toResponseWithSalary(savedEmployee);
         }
 
         @Transactional
@@ -340,7 +357,8 @@ public class EmployeeService {
                 employee.setDepartment(department);
 
                 Employee saved = employeeRepository.saveAndFlush(employee);
-                audit.record("EMPLOYEE_TRANSFER", "EMPLOYEE", saved.getId(), "Department ID: " + request.departmentId());
+                audit.record("EMPLOYEE_TRANSFER", "EMPLOYEE", saved.getId(),
+                                "Department ID: " + request.departmentId());
                 return employeeMapper.toResponseWithSalary(saved);
         }
 

@@ -42,14 +42,14 @@ public class EmployeeController {
         }
 
         @GetMapping("/main-karigers")
-        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<EmployeeResponse>> getMainKarigers(@RequestParam Long departmentId) {
             return ApiResponse.success("Main Karigers retrieved",
                     employeeService.getMainKarigers(departmentId));
         }
 
         @GetMapping("/filter-options")
-        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<EmployeeFilterOption>> getFilterOptions(
                 @RequestParam Long departmentId,
                 @RequestParam(required = false) Long mainKarigerId) {
@@ -58,7 +58,7 @@ public class EmployeeController {
         }
 
       @PostMapping
-@PreAuthorize("hasAuthority('EMPLOYEE_CREATE') or hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('EMPLOYEE_CREATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         @RequestBody
         @NotEmpty(message = "Employee list cannot be empty")
@@ -73,7 +73,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
 }
 
         @GetMapping
-        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<Page<EmployeeResponse>> getAllEmployees(
 
                         @RequestParam(required = false) String search,
@@ -102,7 +102,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @GetMapping("/{id}")
-        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<EmployeeResponse> getEmployeeById(@PathVariable Long id) {
 
                 return ApiResponse.success(
@@ -113,7 +113,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PutMapping("/{id}")
-        @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ApiResponse<EmployeeResponse> updateEmployee(
 
                         @PathVariable Long id,
@@ -128,7 +128,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PatchMapping("/{id}/status")
-        @PreAuthorize("hasAuthority('EMPLOYEE_STATUS_UPDATE') or hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_STATUS_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ApiResponse<EmployeeResponse> updateEmployeeStatus(
 
                         @PathVariable Long id,
@@ -145,7 +145,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @PatchMapping("/{id}/department")
-        @PreAuthorize("hasAuthority('EMPLOYEE_TRANSFER') or hasRole('ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_TRANSFER') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ApiResponse<EmployeeResponse> transferDepartment(
 
                         @PathVariable Long id,
@@ -162,7 +162,7 @@ public ResponseEntity<ApiResponse<List<EmployeeResponse>>> createEmployee(
         }
 
         @GetMapping("/me")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')")
         public ApiResponse<Page<EmployeeResponse>> getMyEmployees(
 
                         @RequestParam(required = false) String search,

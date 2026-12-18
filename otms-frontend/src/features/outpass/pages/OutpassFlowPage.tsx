@@ -76,7 +76,6 @@ const LABELS: Record<Mode, string> = {
 
 const STATUSES = [
   "",
-  "PENDING_APPROVAL",
   "APPROVED",
   "VERIFIED",
   "EXITED",

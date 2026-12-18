@@ -25,10 +25,7 @@ import EditUserDialog from "../components/EditUserDialog";
 import ResetPasswordDialog from "../components/ResetPasswordDialog";
 import UserFilters from "../../users/components/UserFilters";
 import UserTable from "../../users/components/UserTable";
-<<<<<<< Updated upstream
-=======
 import UserPermissionsDialog from "../components/UserPermissionsDialog";
->>>>>>> Stashed changes
 
 import {
   useUsers,
@@ -287,10 +284,6 @@ export default function UsersPage() {
           onRoles={setRolesUser}
           canAssignRoles={currentUser?.role === "SUPER_ADMIN"}
         />
-<<<<<<< Updated upstream
-=======
-        {rolesUser && <UserPermissionsDialog user={rolesUser} onClose={() => setRolesUser(null)} onSaved={() => { setRolesUser(null); showSuccess("User rights updated successfully"); }} />}
->>>>>>> Stashed changes
       </Paper>
 
       {/* Create User Dialog */}

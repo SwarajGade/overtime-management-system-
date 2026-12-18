@@ -37,10 +37,7 @@ import type {
 import { useCreateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
-<<<<<<< Updated upstream
-=======
 import { useAuth } from "../../auth/hooks/useAuth";
->>>>>>> Stashed changes
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -50,15 +47,9 @@ interface CreateUserDialogProps {
 
 const defaultValues: CreateUserFormValues = {
   username: "",
-<<<<<<< Updated upstream
-  fullName: "",
-  email: "",
-  role: "SUPERVISOR",
-=======
   role: "EMPLOYEE",
   fullName: "",
   email: "",
->>>>>>> Stashed changes
   password: "",
   confirmPassword: "",
 };
@@ -69,10 +60,7 @@ export default function CreateUserDialog({
   onSuccess,
 }: CreateUserDialogProps) {
   const createUser = useCreateUser();
-<<<<<<< Updated upstream
-=======
   const { user: currentUser } = useAuth();
->>>>>>> Stashed changes
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -149,7 +137,6 @@ export default function CreateUserDialog({
               </Alert>
             )}
 
-<<<<<<< Updated upstream
             <Controller
               name="employeeId"
               control={control}
@@ -169,12 +156,10 @@ export default function CreateUserDialog({
                 />
               )}
             />
-=======
             <Controller name="fullName" control={control} render={({ field }) =>
               <TextField {...field} label="Full name" required error={!!errors.fullName} helperText={errors.fullName?.message} />} />
             <Controller name="email" control={control} render={({ field }) =>
               <TextField {...field} label="Email (optional)" error={!!errors.email} helperText={errors.email?.message} />} />
->>>>>>> Stashed changes
 
             <Controller
               name="username"
@@ -203,11 +188,7 @@ export default function CreateUserDialog({
                   error={!!errors.role}
                   helperText={errors.role?.message}
                 >
-<<<<<<< Updated upstream
-                  {Object.entries(ROLE_LABELS).map(
-=======
                   {Object.entries(ROLE_LABELS).filter(([value]) => value === "EMPLOYEE" || (value === "ADMIN" && currentUser?.role === "SUPER_ADMIN")).map(
->>>>>>> Stashed changes
                     ([value, label]) => (
                       <MenuItem
                         key={value}
@@ -289,28 +270,28 @@ export default function CreateUserDialog({
                 />
               )}
             />
-          </Stack>
-        </DialogContent>
+          </Stack >
+        </DialogContent >
 
-        <DialogActions sx={{ p: 2 }}>
-          <Button
-            onClick={closeDialog}
-            disabled={createUser.isPending}
-          >
-            Cancel
-          </Button>
+    <DialogActions sx={{ p: 2 }}>
+      <Button
+        onClick={closeDialog}
+        disabled={createUser.isPending}
+      >
+        Cancel
+      </Button>
 
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={createUser.isPending}
-          >
-            {createUser.isPending
-              ? "Creating..."
-              : "Create User"}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={createUser.isPending}
+      >
+        {createUser.isPending
+          ? "Creating..."
+          : "Create User"}
+      </Button>
+    </DialogActions>
+      </form >
+    </Dialog >
   );
 }
