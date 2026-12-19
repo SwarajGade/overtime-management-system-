@@ -8,6 +8,22 @@ INSERT INTO users (id, username, password_hash, full_name, role) VALUES
     (106, 'qa-other-production', 'unused', 'Other Production', 'PRODUCTION_MANAGER'),
     (107, 'qa-general-manager', 'unused', 'QA General Manager', 'GENERAL_MANAGER');
 
+-- Assign dynamic roles to integration test accounts
+INSERT INTO user_roles (
+    user_id, role_id
+)
+SELECT
+    u.id, r.id
+FROM users u
+JOIN roles r
+    ON r.code = u.role
+WHERE u.id IN (
+    101,102,103,104,
+    105,106,107
+)
+ON CONFLICT (user_id, role_id)
+DO NOTHING;
+
 INSERT INTO departments (id, code, name) VALUES
     (201, 'QA-ASSEMBLY', 'QA Assembly'),
     (202, 'QA-PACKING', 'QA Packing');

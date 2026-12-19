@@ -1,9 +1,9 @@
 package com.otms.department.controller;
 
 import com.otms.common.dto.ApiResponse;
-
 import com.otms.department.dto.*;
 import com.otms.department.service.DepartmentService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import jakarta.validation.Valid;
 
@@ -25,100 +25,59 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class DepartmentController {
 
-    private final DepartmentService departmentService;
+        private final DepartmentService departmentService;
 
-    @PostMapping
-    @PreAuthorize("hasAuthority('DEPARTMENT_CREATE') or hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<DepartmentResponse>>
-    createDepartment(
-            @Valid @RequestBody
-            CreateDepartmentRequest request) {
+        @PostMapping
+        @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_CREATE + "')")
+        public ResponseEntity<ApiResponse<DepartmentResponse>> createDepartment(
+                        @Valid @RequestBody CreateDepartmentRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
+                                                "Department created successfully",
+                                                departmentService.createDepartment(request)));
+        }
 
-                        "Department created successfully",
+        @GetMapping
+        @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_VIEW + "')")
+        public ApiResponse<Page<DepartmentResponse>> getAllDepartments(
 
-                        departmentService
-                                .createDepartment(request)
-                ));
-    }
+                        @RequestParam(required = false) Boolean active,
+                        @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+                return ApiResponse.success(
+                                "Departments retrieved successfully",
+                                departmentService.getAllDepartments(active, pageable));
+        }
 
-    @GetMapping
-    @PreAuthorize("hasAuthority('DEPARTMENT_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<Page<DepartmentResponse>>
-    getAllDepartments(
+        @GetMapping("/{id}")
+        @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_VIEW + "')")
+        public ApiResponse<DepartmentResponse> getDepartmentById(@PathVariable Long id) {
 
-            @RequestParam(required = false)
-            Boolean active,
+                return ApiResponse.success(
+                                "Department retrieved successfully",
+                                departmentService.getDepartmentById(id));
+        }
 
-            @PageableDefault(size = 20, sort = "id")
-            Pageable pageable) {
+        @PutMapping("/{id}")
+        @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_UPDATE + "')")
+        public ApiResponse<DepartmentResponse> updateDepartment(
 
-        return ApiResponse.success(
+                        @PathVariable Long id,
+                        @Valid @RequestBody UpdateDepartmentRequest request) {
+                return ApiResponse.success(
+                                "Department updated successfully",
+                                departmentService.updateDepartment(id, request));
+        }
 
-                "Departments retrieved successfully",
+        @PatchMapping("/{id}/status")
+        @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_STATUS_UPDATE + "')")
+        public ApiResponse<DepartmentResponse> updateDepartmentStatus(
 
-                departmentService.getAllDepartments(
-                        active,
-                        pageable
-                )
-        );
-    }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('DEPARTMENT_VIEW') or hasAnyRole('ADMIN', 'MANAGEMENT')")
-    public ApiResponse<DepartmentResponse>
-    getDepartmentById(@PathVariable Long id) {
-
-        return ApiResponse.success(
-
-                "Department retrieved successfully",
-
-                departmentService.getDepartmentById(id)
-        );
-    }
-
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('DEPARTMENT_UPDATE') or hasRole('ADMIN')")
-    public ApiResponse<DepartmentResponse>
-    updateDepartment(
-
-            @PathVariable Long id,
-
-            @Valid @RequestBody
-            UpdateDepartmentRequest request) {
-
-        return ApiResponse.success(
-
-                "Department updated successfully",
-
-                departmentService.updateDepartment(
-                        id,
-                        request
-                )
-        );
-    }
-
-    @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('DEPARTMENT_STATUS_UPDATE') or hasRole('ADMIN')")
-    public ApiResponse<DepartmentResponse>
-    updateDepartmentStatus(
-
-            @PathVariable Long id,
-
-            @Valid @RequestBody
-            UpdateDepartmentStatusRequest request) {
-
-        return ApiResponse.success(
-
-                "Department status updated successfully",
-
-                departmentService.updateDepartmentStatus(
-                        id,
-                        request
-                )
-        );
-    }
+                        @PathVariable Long id,
+                        @Valid @RequestBody UpdateDepartmentStatusRequest request) {
+                return ApiResponse.success(
+                                "Department status updated successfully",
+                                departmentService.updateDepartmentStatus(id, request));
+        }
 }

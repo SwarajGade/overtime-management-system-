@@ -43,18 +43,20 @@ class OutpassFlowTests extends BackendIntegrationTest {
                                 }
                                 """.formatted(type)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+                .andExpect(jsonPath("$.data.status")
+                        .value("APPROVED"));
 
         Long id = findRequestId(301L);
 
-        // Exit must be blocked before physical verification
+        // Exit must be blocked without physical stamp verification
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
-                        .content(checkpointBody(gate)))
+                        .content(outBody(gate, false)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.errorCode").value("BUSINESS_ERROR"))
+                .andExpect(jsonPath("$.errorCode")
+                        .value("BUSINESS_ERROR"))
                 .andExpect(jsonPath("$.message")
                         .value("Physical checking centre stamp must be verified"));
 
@@ -64,22 +66,35 @@ class OutpassFlowTests extends BackendIntegrationTest {
                         .contentType(APPLICATION_JSON)
                         .content(checkpointBody(check)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("VERIFIED"));
+                .andExpect(jsonPath("$.data.status")
+                        .value("VERIFIED"));
 
-        // Record employee exit
+        // Digital verification alone is not sufficient.
+        // Gate operator must confirm the physical stamp.
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
-                        .content(checkpointBody(gate)))
+                        .content(outBody(gate, false)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Physical checking centre stamp must be verified"));
+
+        // Record employee exit with physical stamp confirmation
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(outBody(gate, true)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("EXITED"))
-                .andExpect(jsonPath("$.data.expectedReturnAt").isNotEmpty());
+                .andExpect(jsonPath("$.data.status")
+                        .value("EXITED"))
+                .andExpect(jsonPath("$.data.expectedReturnAt")
+                        .isNotEmpty());
 
         // Prevent duplicate exit
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
-                        .content(checkpointBody(gate)))
+                        .content(outBody(gate, true)))
                 .andExpect(status().isConflict());
 
         // Record employee return
@@ -88,7 +103,8 @@ class OutpassFlowTests extends BackendIntegrationTest {
                         .contentType(APPLICATION_JSON)
                         .content(checkpointBody(gate)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+                .andExpect(jsonPath("$.data.status")
+                        .value("COMPLETED"));
 
         // Prevent duplicate return
         mvc.perform(post(BASE_URL + "/requests/{id}/in", id)
@@ -101,8 +117,10 @@ class OutpassFlowTests extends BackendIntegrationTest {
         mvc.perform(get(BASE_URL + "/requests/{id}", id)
                         .with(as(ADMIN)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
-                .andExpect(jsonPath("$.data.events").isNotEmpty());
+                .andExpect(jsonPath("$.data.status")
+                        .value("COMPLETED"))
+                .andExpect(jsonPath("$.data.events")
+                        .isNotEmpty());
 
         // Verify QR generation
         mvc.perform(get(BASE_URL + "/requests/{id}/qr", id)
@@ -139,13 +157,6 @@ class OutpassFlowTests extends BackendIntegrationTest {
 
         Long type = type(false, false, true);
 
-        jdbc.update("""
-                INSERT INTO user_roles(user_id, role_id)
-                SELECT 102, id
-                FROM roles
-                WHERE code = 'SUPERVISOR'
-                """);
-
         // Supervisor cannot issue for another department
         mvc.perform(post(BASE_URL + "/requests")
                         .with(as(SUPERVISOR))
@@ -159,7 +170,8 @@ class OutpassFlowTests extends BackendIntegrationTest {
                         .contentType(APPLICATION_JSON)
                         .content(issueBody(301L, type, "Office work")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+                .andExpect(jsonPath("$.data.status")
+                        .value("APPROVED"));
 
         Long id = findRequestId(301L);
 
@@ -185,7 +197,8 @@ class OutpassFlowTests extends BackendIntegrationTest {
                         .contentType(APPLICATION_JSON)
                         .content(issueBody(301L, type, "Delivery")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+                .andExpect(jsonPath("$.data.status")
+                        .value("APPROVED"));
 
         Long id = findRequestId(301L);
 
@@ -193,20 +206,28 @@ class OutpassFlowTests extends BackendIntegrationTest {
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
-                        .content(checkpointBody(wrong)))
+                        .content(outBody(wrong, false)))
                 .andExpect(status().isBadRequest());
 
-        // One-way pass completes immediately after exit
+        // One-way pass completes immediately after exit.
+        // Physical verification is not required for this pass type.
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
-                        .content(checkpointBody(gate)))
+                        .content(outBody(gate, false)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
-                .andExpect(jsonPath("$.data.inAt").doesNotExist());
+                .andExpect(jsonPath("$.data.status")
+                        .value("COMPLETED"))
+                .andExpect(jsonPath("$.data.inAt")
+                        .doesNotExist());
     }
 
+    // --------------------------------------------------
+    // Reusable helper methods
+    // --------------------------------------------------
+
     private Long findRequestId(Long employeeId) {
+
         return jdbc.queryForObject(
                 """
                 SELECT id
@@ -219,6 +240,7 @@ class OutpassFlowTests extends BackendIntegrationTest {
     }
 
     private String checkpointBody(Long checkpointId) {
+
         return """
                 {
                     "checkpointId": %d
@@ -226,11 +248,25 @@ class OutpassFlowTests extends BackendIntegrationTest {
                 """.formatted(checkpointId);
     }
 
+    private String outBody(
+            Long checkpointId,
+            boolean stampVerified
+    ) {
+
+        return """
+                {
+                    "checkpointId": %d,
+                    "stampVerified": %b
+                }
+                """.formatted(checkpointId, stampVerified);
+    }
+
     private String issueBody(
             Long employeeId,
             Long passTypeId,
             String reason
     ) {
+
         return """
                 {
                     "employeeId": %d,
@@ -245,6 +281,7 @@ class OutpassFlowTests extends BackendIntegrationTest {
             boolean verification,
             boolean returns
     ) {
+
         return jdbc.queryForObject(
                 """
                 INSERT INTO outpass_types(
@@ -279,6 +316,7 @@ class OutpassFlowTests extends BackendIntegrationTest {
     }
 
     private Long checkpoint(String type) {
+
         return jdbc.queryForObject(
                 """
                 INSERT INTO outpass_checkpoints(

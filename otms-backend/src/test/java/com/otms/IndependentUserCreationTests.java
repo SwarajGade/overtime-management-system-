@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.util.Set;
@@ -17,9 +16,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 @Sql("/workforce.sql")
-@TestPropertySource(properties = {
-        "app.users.restrict-admin-creation=true"
-})
 class IndependentUserCreationTests extends BackendIntegrationTest {
 
     @Autowired

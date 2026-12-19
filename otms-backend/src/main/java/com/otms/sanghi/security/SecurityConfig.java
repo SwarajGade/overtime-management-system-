@@ -176,17 +176,35 @@ public class SecurityConfig {
                                                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                                                 // Department read operations
-                                                .requestMatchers(HttpMethod.GET,
-                                                                "/api/v1/departments", "/api/v1/departments/**")
-                                                .hasAnyAuthority("DEPARTMENT_VIEW", "ROLE_ADMIN", "ROLE_SUPER_ADMIN",
-                                                                "ROLE_MANAGEMENT")
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/departments",
+                                                                "/api/v1/departments/*")
+                                                .hasAuthority(PermissionCodes.DEPARTMENT_VIEW)
 
-                                                // Department write operations
-                                                .requestMatchers("/api/v1/departments", "/api/v1/departments/**")
-                                                .hasAnyAuthority("DEPARTMENT_CREATE", "DEPARTMENT_UPDATE",
-                                                                "DEPARTMENT_STATUS_UPDATE", "ROLE_ADMIN",
-                                                                "ROLE_SUPER_ADMIN")
+                                                // Create department
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/departments")
+                                                .hasAuthority(PermissionCodes.DEPARTMENT_CREATE)
 
+                                                // Update department
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/v1/departments/*")
+                                                .hasAuthority(PermissionCodes.DEPARTMENT_UPDATE)
+
+                                                // Activate or deactivate department
+                                                .requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/departments/*/status")
+                                                .hasAuthority(PermissionCodes.DEPARTMENT_STATUS_UPDATE)
+
+                                                // Deny any other department operations
+                                                .requestMatchers(
+                                                                "/api/v1/departments",
+                                                                "/api/v1/departments/**")
+                                                .denyAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/employees/me")
                                                 .hasAnyRole("ADMIN", "SUPER_ADMIN", "SUPERVISOR", "PRODUCTION_MANAGER")
 

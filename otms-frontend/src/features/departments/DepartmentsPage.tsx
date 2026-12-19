@@ -11,7 +11,6 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
-import { useAuth } from "../auth/hooks/useAuth";
 import { useAccess } from "../auth/hooks/useAccess";
 
 interface Department {
@@ -26,12 +25,12 @@ const endpoint = "/departments";
 const queryKey = ["departments"];
 
 export default function DepartmentsPage() {
-  const { user } = useAuth();
   const access = useAccess();
-  const canCreate = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_CREATE");
-  const canUpdate = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_UPDATE");
-  const canStatus = user?.role === "ADMIN" || !!access.data?.permissions.includes("DEPARTMENT_STATUS_UPDATE");
-  const queryClient = useQueryClient();
+  const permissions = new Set(access.data?.permissions ?? []);
+  const canCreate = permissions.has("DEPARTMENT_CREATE");
+  const canUpdate = permissions.has("DEPARTMENT_UPDATE");
+  const canStatus = permissions.has("DEPARTMENT_STATUS_UPDATE"
+  ); const queryClient = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [status, setStatus] = useState("");
   const [editing, setEditing] = useState<Department | "new" | null>(null);
@@ -103,8 +102,10 @@ export default function DepartmentsPage() {
     { field: "code", headerName: "Code", width: 130 },
     { field: "name", headerName: "Name", flex: 1, minWidth: 160 },
     { field: "description", headerName: "Description", flex: 1, minWidth: 200 },
-    { field: "active", headerName: "Status", width: 110,
-      valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
+    {
+      field: "active", headerName: "Status", width: 110,
+      valueFormatter: (active: boolean) => active ? "Active" : "Inactive"
+    },
   ];
   if (canUpdate || canStatus) {
     columns.push({

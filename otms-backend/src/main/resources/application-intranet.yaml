@@ -46,8 +46,6 @@ app:
       enabled: ${BOOTSTRAP_SUPER_ADMIN_ENABLED:true}
       username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:superadmin}
       password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:superadmin@123}
-  users:
-    restrict-admin-creation: true
 
 otms:
   organization:

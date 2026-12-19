@@ -21,12 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.otms.sanghi.security.CustomUserDetailsService;
 import com.otms.sanghi.security.JwtService;
+import java.util.UUID;
 
 @SpringBootTest(properties = {
         "logging.level.org.springframework.web=WARN",
-        "logging.level.org.springframework.security=WARN",
-        "app.users.require-employee-link=false",
-        "app.users.restrict-admin-creation=false"
+        "logging.level.org.springframework.security=WARN"
 })
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @Import(BackendIntegrationTest.TestDatabase.class)
@@ -82,4 +81,43 @@ abstract class BackendIntegrationTest {
                 Long.class,
                 code);
     }
+    protected RequestPostProcessor asTestSuperAdmin() {
+
+    String username = "qa-root-" 
+            + UUID.randomUUID().toString().substring(0, 8);
+
+    Long userId = roleLookupJdbc.queryForObject(
+            """
+            INSERT INTO users (
+                username,
+                password_hash,
+                full_name,
+                role,
+                active,
+                password_change_required
+            )
+            VALUES (?, ?, ?, ?, TRUE, FALSE)
+            RETURNING id
+            """,
+            Long.class,
+            username,
+            "unused",
+            "QA Super Admin",
+            "SUPER_ADMIN"
+    );
+
+    roleLookupJdbc.update(
+            """
+            INSERT INTO user_roles (
+                user_id,
+                role_id
+            )
+            VALUES (?, ?)
+            """,
+            userId,
+            roleId("SUPER_ADMIN")
+    );
+
+    return as(username);
+}
 }

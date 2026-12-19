@@ -196,7 +196,6 @@ class CentralAccessTests extends BackendIntegrationTest {
                 .andExpect(status().isOk());
         assertEquals(1L, jdbc.queryForObject("select count(*) from audit_logs where action='ROLE_PERMISSION_ASSIGN' and target_id=?", Long.class, roleId));
 
-        jdbc.update("insert into user_roles(user_id,role_id) values (101,?)", roleId);
         entityManager.clear();
         mvc.perform(get("/api/v1/auth/access").with(as("qa-admin")))
                 .andExpect(status().isOk())

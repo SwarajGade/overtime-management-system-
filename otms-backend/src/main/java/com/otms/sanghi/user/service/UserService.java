@@ -7,7 +7,6 @@ import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.user.dto.*;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.role.entity.Role;
-import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.mapper.UserMapper;
 import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.sanghi.audit.service.AuditService;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.beans.factory.annotation.Value;
 import com.otms.sanghi.role.service.RoleSelectionService;
 
 import java.nio.charset.StandardCharsets;
@@ -28,7 +26,6 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.List;
 import java.util.Set;
-import java.util.Arrays;
 
 @Service
 @RequiredArgsConstructor
@@ -38,14 +35,10 @@ public class UserService {
     private static final Pattern PASSWORD_SYMBOL = Pattern.compile("[\\p{P}\\p{S}]");
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuditService audit;
     private final RoleSelectionService roleSelectionService;
-
-    @Value("${app.users.restrict-admin-creation:true}")
-    private boolean restrictAdminCreation;
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
@@ -108,26 +101,6 @@ public class UserService {
         }
 
         return roleSelectionService.resolve(roleIds);
-    }
-
-    private RoleType resolveLegacyRole(List<Role> assignedRoles) {
-
-        List<RoleType> legacyRoles = Arrays.stream(RoleType.values())
-                .filter(role -> role != RoleType.EMPLOYEE)
-                .filter(role -> role != RoleType.SUPER_ADMIN)
-                .filter(role -> assignedRoles.stream()
-                        .anyMatch(assigned -> assigned.getCode().equals(role.name())))
-                .toList();
-
-        if (legacyRoles.size() > 1) {
-            throw new BusinessException(
-                    "Multiple legacy operational roles are not supported "
-                            + "until workflow authorization migration is completed");
-        }
-
-        return legacyRoles.isEmpty()
-                ? RoleType.EMPLOYEE
-                : legacyRoles.get(0);
     }
 
     public Page<UserResponse> getAllUsers(
@@ -290,7 +263,7 @@ public class UserService {
             throw new BusinessException("Super Admin account is protected");
 
         if (!request.active()) {
-            validateAdminRemoval(user);
+            roleSelectionService.validateAdminRemoval(user);
         }
 
         user.setActive(request.active());
@@ -351,10 +324,6 @@ public class UserService {
                         "User not found with ID: " + id));
     }
 
-    private void validateAdminRemoval(User user) {
-
-        roleSelectionService.validateAdminRemoval(user);
-    }
 
     private String encodePassword(String password) {
 
