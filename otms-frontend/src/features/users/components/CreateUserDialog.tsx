@@ -36,6 +36,7 @@ import type {
 import { useCreateUser } from "../hooks/useUsers";
 import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -45,9 +46,9 @@ interface CreateUserDialogProps {
 
 const defaultValues: CreateUserFormValues = {
   username: "",
+  role: "EMPLOYEE",
   fullName: "",
   email: "",
-  role: "SUPERVISOR",
   password: "",
   confirmPassword: "",
 };
@@ -58,6 +59,7 @@ export default function CreateUserDialog({
   onSuccess,
 }: CreateUserDialogProps) {
   const createUser = useCreateUser();
+  const { user: currentUser } = useAuth();
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -92,9 +94,9 @@ export default function CreateUserDialog({
 
     try {
       await createUser.mutateAsync({
-        username: values.username,
-        fullName: values.fullName,
-        email: values.email || null,
+        username: values.username.trim().toLowerCase(),
+        fullName: values.fullName.trim(),
+        email: values.email.trim() || null,
         role: values.role,
         password: values.password,
       });
@@ -132,20 +134,6 @@ export default function CreateUserDialog({
             )}
 
             <Controller
-              name="fullName"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Full Name"
-                  required
-                  error={!!errors.fullName}
-                  helperText={errors.fullName?.message}
-                />
-              )}
-            />
-
-            <Controller
               name="username"
               control={control}
               render={({ field }) => (
@@ -161,32 +149,18 @@ export default function CreateUserDialog({
             />
 
             <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Email Address"
-                  type="email"
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                />
-              )}
-            />
-
-            <Controller
               name="role"
               control={control}
               render={({ field }) => (
                 <TextField
                   {...field}
                   select
-                  label="Role"
+                  label="Account type"
                   required
                   error={!!errors.role}
                   helperText={errors.role?.message}
                 >
-                  {Object.entries(ROLE_LABELS).map(
+                  {Object.entries(ROLE_LABELS).filter(([value]) => value === "EMPLOYEE" || (value === "ADMIN" && currentUser?.role === "SUPER_ADMIN")).map(
                     ([value, label]) => (
                       <MenuItem
                         key={value}
@@ -268,8 +242,37 @@ export default function CreateUserDialog({
                 />
               )}
             />
-          </Stack>
-        </DialogContent>
+
+            <Controller
+              name="fullName"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Full Name"
+                  required
+                  error={!!errors.fullName}
+                  helperText={errors.fullName?.message}
+                />
+              )}
+            />
+
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="Email (optional)"
+                  type="email"
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                />
+              )}
+            />
+
+          </Stack >
+        </DialogContent >
 
         <DialogActions sx={{ p: 2 }}>
           <Button
@@ -289,7 +292,7 @@ export default function CreateUserDialog({
               : "Create User"}
           </Button>
         </DialogActions>
-      </form>
-    </Dialog>
+      </form >
+    </Dialog >
   );
 }

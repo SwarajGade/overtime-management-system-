@@ -22,7 +22,7 @@ public class ReportRepository {
         return jdbc.query("""
                 SELECT d.id, d.code, d.name
                 FROM departments d
-                WHERE :role IN ('ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
+                WHERE :role IN ('SUPER_ADMIN', 'ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
                    OR (
                        :role IN ('SUPERVISOR', 'PRODUCTION_MANAGER')
                        AND d.active = TRUE
@@ -70,6 +70,7 @@ public class ReportRepository {
 
                 AND (
                     :role IN (
+                        'SUPER_ADMIN',
                         'ADMIN',
                         'GENERAL_MANAGER',
                         'MANAGEMENT'
@@ -120,7 +121,7 @@ public class ReportRepository {
 
     private static final String SCOPE_CONDITION = """
             AND (
-                :role IN ('ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
+                :role IN ('SUPER_ADMIN', 'ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
 
                 OR (
                     :role = 'SUPERVISOR'

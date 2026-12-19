@@ -366,7 +366,8 @@ export default function AssignmentsPage() {
   ).filter(
     (employee) =>
       assignedDepartmentIds.has(employee.departmentId) &&
-      !assignedEmployeeIds.has(employee.id),
+      !assignedEmployeeIds.has(employee.id) &&
+      employee.id !== user?.employeeId,
   );
 
   // Error handling

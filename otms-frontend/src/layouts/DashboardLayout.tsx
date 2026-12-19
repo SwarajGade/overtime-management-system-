@@ -6,15 +6,21 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 
 
-const LAUNCHER_ROUTES = new Set(["/", "/osticket"]);
+const LAUNCHER_ROUTES = new Set(["/osticket"]);
+const MASTER_ROUTES = new Set([
+  "/roles", "/permissions", "/applications/manage", "/audit-logs",
+  "/users", "/departments", "/employees", "/assignments", "/profile",
+]);
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const isApplicationsPage = normalizedPath === "/";
+  const isMasterPage = MASTER_ROUTES.has(normalizedPath);
   const isOsTicket = normalizedPath === "/osticket";
-  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath);
+  const isPerformance = normalizedPath === "/performance" || normalizedPath.startsWith("/performance/");
+  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath) || isPerformance;
   const isOutpass =
     normalizedPath === "/outpass" ||
     normalizedPath.startsWith("/outpass/");
@@ -23,9 +29,13 @@ export default function DashboardLayout() {
     ? "SANGHI"
     : isOsTicket
       ? "osTicket"
+      : isPerformance
+        ? "Performance Reports"
       : isOutpass
         ? "Outpass Management System"
-        : "Overtime Management System";
+        : isMasterPage
+          ? "SANGHI Master"
+          : "Overtime Management System";
 
   return (
     <Box

@@ -10,14 +10,16 @@ export interface User {
   active: boolean;
   createdAt: string;
   updatedAt: string;
+  employeeId?: number | null;
 }
+
 
 export interface CreateUserRequest {
   username: string;
-  password: string;
   fullName: string;
   email: string | null;
   role: RoleType;
+  password: string;
 }
 
 export interface UpdateUserRequest {

@@ -14,96 +14,85 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AuthService {
 
-    private final AuthenticationManager
-            authenticationManager;
+        private final AuthenticationManager authenticationManager;
 
-    private final JwtService jwtService;
+        private final JwtService jwtService;
 
-    private final UserRepository userRepository;
+        private final UserRepository userRepository;
 
-    private final UserMapper userMapper;
+        private final UserMapper userMapper;
 
-    public LoginResponse login(LoginRequest request) {
+        public LoginResponse login(LoginRequest request) {
 
-        String username = request.username()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+                String username = request.username()
+                                .trim()
+                                .toLowerCase(Locale.ROOT);
 
-        if (request.password()
-                .getBytes(StandardCharsets.UTF_8)
-                .length > 72) {
+                if (request.password()
+                                .getBytes(StandardCharsets.UTF_8).length > 72) {
 
-            throw new BadCredentialsException(
-                    "Invalid credentials"
-            );
+                        throw new BadCredentialsException(
+                                        "Invalid credentials");
+                }
+
+                var authentication = authenticationManager.authenticate(
+                                new UsernamePasswordAuthenticationToken(
+                                                username,
+                                                request.password()));
+
+                OtmsPrincipal userDetails = (OtmsPrincipal) authentication.getPrincipal();
+
+                var user = userRepository
+                                .findByUsername(userDetails.getUsername())
+                                .orElseThrow(() -> new BadCredentialsException(
+                                                "Invalid credentials"));
+
+                if (!user.isActive() || !user.getCredentialVersion().equals(userDetails.getCredentialVersion())) {
+
+                        throw new BadCredentialsException(
+                                        "Invalid credentials");
+                }
+
+                String token = jwtService.generateToken(userDetails);
+
+                return new LoginResponse(
+                                token,
+                                "Bearer",
+                                jwtService.getExpirationSeconds(),
+                                userMapper.toResponse(user));
         }
 
-        var authentication =
-                authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(
-                                username,
-                                request.password()
-                        )
-                );
+        public UserResponse getCurrentUser(String username) {
 
-        OtmsPrincipal userDetails =
-                (OtmsPrincipal) authentication.getPrincipal();
+                var user = userRepository
+                                .findByUsername(username)
+                                .orElseThrow(() -> new BadCredentialsException(
+                                                "Invalid credentials"));
 
-        var user = userRepository
-                .findByUsername(userDetails.getUsername())
-                .orElseThrow(() ->
-                        new BadCredentialsException(
-                                "Invalid credentials"
-                        )
-                );
+                if (!user.isActive()) {
 
-        if (!user.isActive() || !user.getCredentialVersion().equals(userDetails.getCredentialVersion())) {
+                        throw new BadCredentialsException(
+                                        "Invalid credentials");
+                }
 
-            throw new BadCredentialsException(
-                    "Invalid credentials"
-            );
+                return userMapper.toResponse(user);
         }
 
-        String token =
-                jwtService.generateToken(userDetails);
-
-        return new LoginResponse(
-                token,
-                "Bearer",
-                jwtService.getExpirationSeconds(),
-                userMapper.toResponse(user)
-        );
-    }
-
-    public UserResponse getCurrentUser(String username) {
-
-        var user = userRepository
-                .findByUsername(username)
-                .orElseThrow(() ->
-                        new BadCredentialsException(
-                                "Invalid credentials"
-                        )
-                );
-
-        if (!user.isActive()) {
-
-            throw new BadCredentialsException(
-                    "Invalid credentials"
-            );
+        @Transactional(readOnly = true)
+        public List<String> getActiveUsernames() {
+                return userRepository.findActiveUsernames();
         }
-
-        return userMapper.toResponse(user);
-    }
 }

@@ -16,6 +16,7 @@ import {
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
+import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 
 import type { Role } from "../types/role.types";
 
@@ -25,6 +26,7 @@ interface Props {
     statusUpdating: boolean;
     onEdit: (role: Role) => void;
     onStatusChange: (role: Role) => void;
+    onPermissions: (role: Role) => void;
 }
 
 export default function RoleTable({
@@ -33,6 +35,7 @@ export default function RoleTable({
     statusUpdating,
     onEdit,
     onStatusChange,
+    onPermissions,
 }: Props) {
 
     const columns = useMemo<GridColDef<Role>[]>(
@@ -82,7 +85,7 @@ export default function RoleTable({
             {
                 field: "active",
                 headerName: "Status",
-                width: 120,
+                width: 160,
                 renderCell: ({ row }) => (
                     <Chip
                         size="small"
@@ -129,6 +132,12 @@ export default function RoleTable({
                                     height: "100%",
                                 }}
                             ></Stack>
+
+                            <Tooltip
+                                title={isSuperAdmin ? "Protected role" : "Assign permissions"}
+                            >
+                                <span><IconButton size="small" aria-label={`Assign permissions to ${row.name}`} disabled={isSuperAdmin} onClick={() => onPermissions(row)}><VpnKeyOutlinedIcon fontSize="small" /></IconButton></span>
+                            </Tooltip>
 
                             <Tooltip
                                 title={
@@ -192,7 +201,7 @@ export default function RoleTable({
             },
         ],
 
-        [onEdit, onStatusChange, statusUpdating]
+        [onEdit, onStatusChange, onPermissions, statusUpdating]
     );
 
     return (

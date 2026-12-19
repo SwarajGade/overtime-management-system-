@@ -12,6 +12,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import LockIcon from "@mui/icons-material/Lock";
 import BlockIcon from "@mui/icons-material/Block";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 
 import {
   DataGrid,
@@ -33,6 +34,8 @@ interface UserTableProps {
   onEdit: (user: User) => void;
   onResetPassword: (user: User) => void;
   onStatusChange: (user: User) => void;
+  onRoles: (user: User) => void;
+  canAssignRoles: boolean;
 }
 
 export default function UserTable({
@@ -45,6 +48,8 @@ export default function UserTable({
   onEdit,
   onResetPassword,
   onStatusChange,
+  onRoles,
+  canAssignRoles,
 }: UserTableProps) {
   const columns = useMemo<GridColDef<User>[]>(
     () => [
@@ -120,7 +125,7 @@ export default function UserTable({
       {
         field: "actions",
         headerName: "Actions",
-        width: 150,
+        width: 190,
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
@@ -145,6 +150,9 @@ export default function UserTable({
               }}
             >
               {/* Edit User */}
+
+              {canAssignRoles && <Tooltip title="Assign application rights"><span><IconButton size="small" disabled={isProtected} aria-label={`Assign rights to ${user.username}`} onClick={() => onRoles(user)}><AdminPanelSettingsOutlinedIcon fontSize="small" /></IconButton></span></Tooltip>}
+
               <Tooltip
                 title={
                   isProtected
@@ -226,6 +234,8 @@ export default function UserTable({
       onEdit,
       onResetPassword,
       onStatusChange,
+      onRoles,
+      canAssignRoles,
     ]
   );
 

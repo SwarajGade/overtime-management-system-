@@ -3,9 +3,9 @@ spring:
     name: otms-backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/developement
+    url: jdbc:postgresql://localhost:5432/development
     username: postgres
-    password: root123
+    password: ${SPRING_DATASOURCE_PASSWORD:root123}
 
   jpa:
     hibernate:
@@ -16,10 +16,15 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: learnshopify4@gmail.com
+    password: lufk ymvt evby emzg
 
 server:
-  port: 8082
-  # address: 127.0.0.1
+  port: 8083
+  address: 127.0.0.1
 
 management:
   endpoints:
@@ -28,8 +33,18 @@ management:
         include: health,info
 app:
   jwt:
-    secret: mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==
+    secret: ${APP_JWT_SECRET:mPIvxBsv2U63WZxCf4quTcI2Alsqij9k6rnVyJo3kN6z1WcbHeKPNqigtTQSfue2nhoQ5Q8D0q56AJIB5nA84g==}
     expiration-ms: 3600000
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  bootstrap:
+    super-admin:
+      enabled: ${BOOTSTRAP_SUPER_ADMIN_ENABLED:false}
+      username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:superadmin}
+      password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:}
+  users:
+    require-employee-link: false
+    restrict-admin-creation: true
 
 otms:
   organization:

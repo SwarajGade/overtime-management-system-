@@ -13,6 +13,8 @@ import com.otms.sanghi.role.dto.RoleResponse;
 import com.otms.sanghi.role.dto.UpdateRoleRequest;
 import com.otms.sanghi.role.dto.UpdateRoleStatusRequest;
 import com.otms.sanghi.role.service.RoleService;
+import com.otms.sanghi.role.service.RolePermissionService;
+import com.otms.sanghi.role.dto.AssignPermissionsRequest;
 
 import java.util.List;
 
@@ -23,6 +25,19 @@ import java.util.List;
 public class RoleController {
 
     private final RoleService roleService;
+    private final RolePermissionService rolePermissionService;
+
+    @GetMapping("/{id}/permissions")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public List<Long> getPermissionIds(@PathVariable Long id) {
+        return rolePermissionService.getPermissionIds(id);
+    }
+
+    @PutMapping("/{id}/permissions")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    public List<Long> assignPermissions(@PathVariable Long id, @Valid @RequestBody AssignPermissionsRequest request) {
+        return rolePermissionService.assign(id, request);
+    }
 
     @PostMapping
     public ResponseEntity<RoleResponse> createRole(

@@ -4,7 +4,8 @@ export type RoleType =
   | "SUPERVISOR"
   | "PRODUCTION_MANAGER"
   | "GENERAL_MANAGER"
-  | "MANAGEMENT";
+  | "MANAGEMENT"
+  | "EMPLOYEE";
 // export type AssignableRoleType = Exclude<
 //   RoleType,
 //   "SUPER_ADMIN"

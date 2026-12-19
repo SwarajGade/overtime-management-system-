@@ -1,0 +1,25 @@
+--liquibase formatted sql
+--changeset otms:022-create-role-permissions
+CREATE TABLE role_permissions (
+    role_id BIGINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+    permission_id BIGINT NOT NULL REFERENCES permissions(id) ON DELETE RESTRICT,
+    assigned_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_role_permissions PRIMARY KEY (role_id, permission_id)
+);
+CREATE INDEX idx_role_permissions_permission ON role_permissions(permission_id);
+
+-- Keep central administration separate from business approval authority.
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r CROSS JOIN permissions p
+WHERE (r.code = 'SUPER_ADMIN' AND (p.module_code IN ('USER_MANAGEMENT', 'ROLE_MANAGEMENT', 'PERMISSION_MANAGEMENT', 'DEPARTMENT_MANAGEMENT', 'EMPLOYEE_MANAGEMENT') OR p.code IN ('OT_DASHBOARD_VIEW','OT_REPORT_VIEW')))
+   OR (r.code = 'ADMIN' AND p.module_code IN ('USER_MANAGEMENT', 'ROLE_MANAGEMENT', 'DEPARTMENT_MANAGEMENT', 'EMPLOYEE_MANAGEMENT', 'OVERTIME_MANAGEMENT', 'OUTPASS_MANAGEMENT'))
+   OR (r.code = 'SUPERVISOR' AND p.code IN ('OT_DASHBOARD_VIEW', 'OT_REQUEST_VIEW', 'OT_REQUEST_CREATE', 'OT_REQUEST_UPDATE', 'OT_REQUEST_SUBMIT', 'OT_REPORT_VIEW'))
+   OR (r.code = 'PRODUCTION_MANAGER' AND p.code IN ('OT_DASHBOARD_VIEW', 'OT_REQUEST_VIEW', 'OT_PRODUCTION_APPROVE', 'OT_PRODUCTION_REJECT', 'OT_REPORT_VIEW'))
+   OR (r.code = 'GENERAL_MANAGER' AND p.code IN ('OT_DASHBOARD_VIEW', 'OT_REQUEST_VIEW', 'OT_GENERAL_MANAGER_APPROVE', 'OT_GENERAL_MANAGER_REJECT', 'OT_REPORT_VIEW'))
+   OR (r.code = 'MANAGEMENT' AND p.code IN ('OT_DASHBOARD_VIEW', 'OT_REQUEST_VIEW', 'OT_MANAGEMENT_APPROVE', 'OT_MANAGEMENT_REJECT', 'OT_REPORT_VIEW', 'OT_REPORT_EXPORT', 'DEPARTMENT_VIEW', 'EMPLOYEE_VIEW', 'OUTPASS_PASS_TYPE_VIEW'));
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM roles r CROSS JOIN permissions p
+WHERE r.code IN ('SUPERVISOR','PRODUCTION_MANAGER','GENERAL_MANAGER')
+  AND p.code = 'OUTPASS_PASS_TYPE_VIEW'
+ON CONFLICT DO NOTHING;
+--rollback DROP TABLE role_permissions;

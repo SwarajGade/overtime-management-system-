@@ -1,4 +1,3 @@
-
 import {
   Box,
   Stack,
@@ -15,9 +14,9 @@ import { ROLE_LABELS } from "../../../config/constants";
 
 import ProfileBanner from "../components/ProfileBanner";
 import ProfileInformation from "../components/ProfileInformation";
+import ChangePasswordCard from "../components/ChangePasswordCard";
 
 export default function ProfilePage() {
-
   const { user } = useAuth();
 
   if (!user) {
@@ -33,7 +32,6 @@ export default function ProfilePage() {
       }}
     >
       <Stack spacing={2}>
-
         {/* Page Heading */}
         <PageHeader
           title="My Profile"
@@ -53,6 +51,9 @@ export default function ProfilePage() {
           email={user.email}
           createdAt={user.createdAt}
         />
+
+        {/* Change Password */}
+        <ChangePasswordCard />
 
         {/* Account Assistance */}
         <Stack
@@ -79,7 +80,6 @@ export default function ProfilePage() {
             account information.
           </Typography>
         </Stack>
-
       </Stack>
     </Box>
   );

@@ -55,6 +55,9 @@ public class Employee extends BaseEntity {
     )
     private String designation;
 
+    @Column(name = "work_type", length = 100)
+    private String workType;
+
     @Column(
             name = "joining_date"
     )

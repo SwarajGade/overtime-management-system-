@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @RequestMapping("/api/v1/dashboard")
 @RequiredArgsConstructor
 @PreAuthorize("""
-                hasAnyRole(
+                hasAuthority('OT_DASHBOARD_VIEW') or hasAnyRole(
                     'SUPER_ADMIN',
                     'ADMIN',
                     'SUPERVISOR',

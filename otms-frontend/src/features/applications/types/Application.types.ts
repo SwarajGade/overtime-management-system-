@@ -1,14 +1,12 @@
-
-import type { SvgIconComponent } from "@mui/icons-material";
-import type { RoleType } from "../../../types/common.types";
+import type { ApplicationIcon } from "../config/applications";
 
 export interface ApplicationConfig {
   name: string;
   description: string;
-  icon: SvgIconComponent;
+  icon: ApplicationIcon;
   path?: string;
   externalUrl?: string;
-  roles: RoleType[];
   color: string;
   backgroundColor: string;
+  exclusiveLabel?: string;
 }

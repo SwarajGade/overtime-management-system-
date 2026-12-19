@@ -28,7 +28,7 @@ public class AssignmentController {
         private final AssignmentService assignmentService;
 
         @PostMapping("/departments")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ResponseEntity<ApiResponse<Void>> assignDepartment(@Valid @RequestBody AssignDepartmentRequest request) {
                 log.info("assignDepartment CONTROLLER");
                 assignmentService.assignDepartment(request);
@@ -40,7 +40,7 @@ public class AssignmentController {
         }
 
         @PostMapping("/employees")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ResponseEntity<ApiResponse<Void>> assignEmployees(
 
                         @Valid @RequestBody AssignEmployeesRequest request) {
@@ -54,7 +54,7 @@ public class AssignmentController {
         }
 
         @GetMapping("/users/{userId}/departments")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<DepartmentAssignmentResponse>> getDepartmentAssignments(
 
                         @PathVariable Long userId) {
@@ -68,7 +68,7 @@ public class AssignmentController {
         }
 
         @GetMapping("/supervisors/{supervisorId}/employees")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
         public ApiResponse<List<SupervisorAssignmentResponse>> getSupervisorAssignments(
 
                         @PathVariable Long supervisorId) {
@@ -82,7 +82,7 @@ public class AssignmentController {
         }
 
         @DeleteMapping("/users/{userId}/departments/{departmentId}")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ApiResponse<Void> removeDepartment(
 
                         @PathVariable Long userId,
@@ -98,7 +98,7 @@ public class AssignmentController {
         }
 
         @DeleteMapping("/supervisors/{supervisorId}/employees/{employeeId}")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
         public ApiResponse<Void> removeEmployee(
 
                         @PathVariable Long supervisorId,

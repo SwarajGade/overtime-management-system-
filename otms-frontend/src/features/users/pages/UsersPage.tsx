@@ -25,6 +25,7 @@ import EditUserDialog from "../components/EditUserDialog";
 import ResetPasswordDialog from "../components/ResetPasswordDialog";
 import UserFilters from "../../users/components/UserFilters";
 import UserTable from "../../users/components/UserTable";
+import UserPermissionsDialog from "../components/UserPermissionsDialog";
 
 import {
   useUsers,
@@ -62,6 +63,7 @@ export default function UsersPage() {
   const [editUser, setEditUser] = useState<User | null>(null);
   const [passwordUser, setPasswordUser] = useState<User | null>(null);
   const [statusUser, setStatusUser] = useState<User | null>(null);
+  const [rolesUser, setRolesUser] = useState<User | null>(null);
 
   // Notifications
   const [notification, setNotification] =
@@ -279,6 +281,8 @@ export default function UsersPage() {
           onEdit={setEditUser}
           onResetPassword={setPasswordUser}
           onStatusChange={setStatusUser}
+          onRoles={setRolesUser}
+          canAssignRoles={currentUser?.role === "SUPER_ADMIN"}
         />
       </Paper>
 
@@ -296,6 +300,7 @@ export default function UsersPage() {
         <EditUserDialog
           key={editUser.id}
           user={editUser}
+          canChangeRole={currentUser?.role === "SUPER_ADMIN"}
           onClose={() => setEditUser(null)}
           onSuccess={() =>
             showSuccess("User updated successfully")

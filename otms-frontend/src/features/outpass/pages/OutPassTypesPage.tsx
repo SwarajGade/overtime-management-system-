@@ -28,6 +28,7 @@ import ConfirmationNumberOutlinedIcon from
   "@mui/icons-material/ConfirmationNumberOutlined";
 
 import { useAuth } from "../../auth/hooks/useAuth";
+import { useAccess } from "../../auth/hooks/useAccess";
 
 import { getErrorMessage } from
   "../../../utils/errorUtils";
@@ -62,7 +63,11 @@ export default function OutpassTypesPage() {
 
   const { user } = useAuth();
 
-  const canManage = user?.role === "ADMIN";
+  const access = useAccess();
+  const has = (permission: string) => user?.role === "ADMIN" || !!access.data?.permissions.includes(permission);
+  const canCreate = has("OUTPASS_PASS_TYPE_CREATE");
+  const canEdit = has("OUTPASS_PASS_TYPE_UPDATE");
+  const canChangeStatus = has("OUTPASS_PASS_TYPE_STATUS_UPDATE");
 
   const [search, setSearch] = useState("");
 
@@ -166,7 +171,7 @@ export default function OutpassTypesPage() {
     request: CreateOutpassTypeRequest,
   ) {
 
-    if (!canManage) {
+    if (editingType ? !canEdit : !canCreate) {
       return;
     }
 
@@ -176,10 +181,10 @@ export default function OutpassTypesPage() {
 
       if (editingType) {
 
-        const { code, ...fields } = request;
+        const { code: _code, ...fields } = request;
 
         const updateRequest:
-          UpdateOutpassTypeRequest = fields;
+          UpdateOutpassTypeRequest = { ...fields, version: editingType.version };
 
         await updateMutation.mutateAsync({
           id: editingType.id,
@@ -220,7 +225,7 @@ export default function OutpassTypesPage() {
 
   async function handleStatusChange() {
 
-    if (!selectedType || !canManage) {
+    if (!selectedType || !canChangeStatus) {
       return;
     }
 
@@ -233,6 +238,7 @@ export default function OutpassTypesPage() {
       await statusMutation.mutateAsync({
         id: selectedType.id,
         active: nextStatus,
+        version: selectedType.version,
       });
 
       setSuccessMessage(
@@ -296,7 +302,7 @@ export default function OutpassTypesPage() {
             Refresh
           </Button>
 
-          {canManage && (
+          {canCreate && (
             <Button
               variant="contained"
               startIcon={<AddOutlinedIcon />}
@@ -389,13 +395,13 @@ export default function OutpassTypesPage() {
 
           <Typography color="text.secondary">
             {allTypes.length === 0
-              ? canManage
+              ? canCreate
                 ? "Create your first outpass category."
                 : "No outpass categories have been configured."
               : "Try changing your search or status filter."}
           </Typography>
 
-          {canManage && allTypes.length === 0 && (
+          {canCreate && allTypes.length === 0 && (
             <Button
               variant="contained"
               startIcon={<AddOutlinedIcon />}
@@ -435,7 +441,8 @@ export default function OutpassTypesPage() {
               <OutPassTypeCard
                 key={passType.id}
                 passType={passType}
-                canManage={canManage}
+                canEdit={canEdit}
+                canChangeStatus={canChangeStatus}
                 disabled={
                   saving || statusMutation.isPending
                 }
@@ -449,7 +456,7 @@ export default function OutpassTypesPage() {
 
       {/* Create and edit dialog */}
 
-      {formOpen && canManage && (
+      {formOpen && (editingType ? canEdit : canCreate) && (
         <OutpassTypeForm
           key={editingType?.id ?? "create"}
           passType={editingType}

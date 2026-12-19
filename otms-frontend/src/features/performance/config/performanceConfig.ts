@@ -1,27 +1,21 @@
-import SupportAgentOutlinedIcon from
-  "@mui/icons-material/SupportAgentOutlined";
-
-import ConfirmationNumberOutlinedIcon from
-  "@mui/icons-material/ConfirmationNumberOutlined";
-
-const BASE_URL =
-  import.meta.env.VITE_OSTICKET_BASE_URL;
+import PriceCheckOutlinedIcon from "@mui/icons-material/PriceCheckOutlined";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 
 export const performanceOptions = [
   {
     id: "costing",
-    name: "costing",
-    description:
-      "Manage, respond to and resolve support tickets.",
-    icon: SupportAgentOutlinedIcon,
-    url: `${BASE_URL}/scp/login.php`
+    permission: "PERFORMANCE_COSTING",
+    name: "Costing",
+    description: "Review costing reports.",
+    icon: PriceCheckOutlinedIcon,
+    path: "/performance/costing"
   },
   {
-    id: "employee performance ",
-    name: "employee performance ",
-    description:
-      "Submit a new support request.",
-    icon: ConfirmationNumberOutlinedIcon,
-    url: `${BASE_URL}/login.php`
+    id: "employee-performance",
+    permission: "PERFORMANCE_EMPLOYEE",
+    name: "Employee Performance",
+    description: "Review employee performance reports.",
+    icon: AssessmentOutlinedIcon,
+    path: "/performance/employee"
   }
 ];

@@ -22,6 +22,7 @@ import { useAuth } from "../features/auth/hooks/useAuth";
 import { navigationItems } from "../config/navigation";
 import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
 import CompanyBrand from "../features/applications/components/CompanyBrand";
+import { useAccess } from "../features/auth/hooks/useAccess";
 
 
 export const DRAWER_WIDTH = 250;
@@ -36,6 +37,7 @@ export default function Sidebar({
   onClose,
 }: SidebarProps) {
   const { user, logout } = useAuth();
+  const access = useAccess();
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState({
     master: false,
@@ -44,22 +46,27 @@ export default function Sidebar({
   const isOutpass =
     pathname === "/outpass" ||
     pathname.startsWith("/outpass/");
+  const isApplicationPage = pathname === "/" || [
+    "/roles", "/permissions", "/applications/manage", "/audit-logs",
+    "/users", "/departments", "/employees", "/assignments", "/profile",
+  ].includes(pathname);
 
   const items = navigationItems.filter(
     (item) =>
-      user && item.roles.includes(user.role)
+      user && (user.role === "SUPER_ADMIN" || (item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role)))
   );
 
   const outpassItems = outpassNavigationItems.filter(
-    (item) => user && item.roles.includes(user.role)
+    (item) => user && (user.role === "SUPER_ADMIN" || (item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role)))
   );
-  const directItems = items.filter((item) => !item.section);
+  const directItems = items.filter((item) => !item.section &&
+    (isApplicationPage ? item.path === "/" : true));
   const masterItems = items.filter((item) => item.section === "master");
   const overtimeItems = items.filter((item) => item.section === "overtime");
 
   useEffect(() => {
     const current = navigationItems.find((item) => item.path === pathname &&
-      user && item.roles.includes(user.role));
+      user && (user.role === "SUPER_ADMIN" || item.roles.includes(user.role)));
     const section = current?.section ||
       (pathname.startsWith("/overtime/") || pathname.startsWith("/approvals/")
         ? "overtime" : undefined);
@@ -199,18 +206,12 @@ export default function Sidebar({
               renderItem(item)
             )}
 
-            {renderSection(
-              "master",
-              "Master",
-              BusinessOutlinedIcon,
-              masterItems
+            {isApplicationPage && renderSection(
+              "master", "Master", BusinessOutlinedIcon, masterItems
             )}
 
-            {renderSection(
-              "overtime",
-              "Overtime",
-              AccessTimeOutlinedIcon,
-              overtimeItems
+            {!isApplicationPage && renderSection(
+              "overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems
             )}
           </>
         )}

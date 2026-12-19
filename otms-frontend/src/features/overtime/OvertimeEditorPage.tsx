@@ -47,9 +47,8 @@ import {
 // ======================================================
 
 const OT_CONFIG = {
-  START_TIME: "19:00",
   DEFAULT_HOURS: 1,
-  HOUR_OPTIONS: [1, 2, 3, 4, 5, 6],
+  HOUR_OPTIONS: [1, 2, 3, 4, 5, 6,7,8,9,10],
   MAX_EMPLOYEES: 100,
   MAX_REASON_LENGTH: 500,
   REQUESTS_PATH: "/overtime/requests",
@@ -76,8 +75,10 @@ interface OvertimeEmployeePayload {
   employeeId: number;
   otStartTime: string;
   otEndTime: string;
-  reason: string | null;
+  reason: string;
 }
+
+interface EmployeeTimeOverride { startTime: string; endTime: string }
 
 interface OvertimePayload {
   departmentId: number;
@@ -93,6 +94,8 @@ interface EmployeeSelectionProps {
   employees: AssignedEmployee[];
   selectedIds: number[];
   hours: number;
+  overrides: Record<number, EmployeeTimeOverride>;
+  onTimeChange: (employeeId: number, value: EmployeeTimeOverride | null) => void;
   disabled: boolean;
   onToggle: (employeeId: number) => void;
   onToggleAll: (employeeIds: number[]) => void;
@@ -108,9 +111,18 @@ function timeToMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
-function calculateEndTime(hours: number): string {
+function minutesToTime(minutes: number): string {
+  const normalized = ((minutes % 1440) + 1440) % 1440;
+  return `${String(Math.floor(normalized / 60)).padStart(2, "0")}:${String(normalized % 60).padStart(2, "0")}`;
+}
+
+function defaultOtStart(employee: AssignedEmployee): string {
+  return minutesToTime(timeToMinutes(employee.shiftEndTime.slice(0, 5)) + employee.overtimeGraceMinutes);
+}
+
+function calculateEndTime(startTime: string, hours: number): string {
   const startMinutes = timeToMinutes(
-    OT_CONFIG.START_TIME,
+    startTime,
   );
 
   const totalMinutes =
@@ -149,9 +161,9 @@ function formatDisplayTime(time: string): string {
   );
 }
 
-function isNextDay(hours: number): boolean {
+function isNextDay(startTime: string, hours: number): boolean {
   return (
-    timeToMinutes(OT_CONFIG.START_TIME) +
+    timeToMinutes(startTime) +
       Math.round(hours * 60) >=
     1440
   );
@@ -201,33 +213,22 @@ function initializeSelectedEmployees(
 // Check whether an existing draft contains different
 // timings or reasons for individual employees.
 
-function requiresCommonDetailsConfirmation(
+function initializeTimeOverrides(
   draft?: OvertimeRequest,
-): boolean {
-  if (!draft?.employees.length) {
-    return false;
+): Record<number, EmployeeTimeOverride> {
+  if (!draft) {
+    return {};
   }
 
-  const first = draft.employees[0];
-
-  return draft.employees.some((employee) => {
-    const startTime = employee.otStartAt.slice(11, 16);
-
-    const endTime = employee.otEndAt.slice(11, 16);
-
-    const hours = calculateOvertimeHours(
-      startTime,
-      endTime,
-    );
-
-    return (
-      startTime !== OT_CONFIG.START_TIME ||
-      !OT_CONFIG.HOUR_OPTIONS.includes(hours) ||
-      employee.otStartAt !== first.otStartAt ||
-      employee.otEndAt !== first.otEndAt ||
-      employee.reason !== first.reason
-    );
-  });
+  return Object.fromEntries(
+    draft.employees.map((employee) => [
+      employee.employeeId,
+      {
+        startTime: employee.otStartAt.slice(11, 16),
+        endTime: employee.otEndAt.slice(11, 16),
+      },
+    ]),
+  );
 }
 
 // ======================================================
@@ -309,29 +310,35 @@ function getInvalidEmployeeIds(
 function buildOvertimePayload(
   details: OvertimeDetails,
   selectedIds: number[],
+  overrides: Record<number, EmployeeTimeOverride>,
+  employees: AssignedEmployee[],
 ): OvertimePayload {
-  const endTime = calculateEndTime(details.hours);
+  const byId = new Map(employees.map((employee) => [employee.id, employee]));
 
   return {
     departmentId: details.departmentId,
 
     workDate: details.workDate,
 
-    employees: selectedIds.map((employeeId) => ({
+    employees: selectedIds.map((employeeId) => {
+      const employee = byId.get(employeeId);
+      const startTime = employee ? defaultOtStart(employee) : "";
+      return ({
       employeeId,
 
-      otStartTime: OT_CONFIG.START_TIME,
+      otStartTime: overrides[employeeId]?.startTime ?? startTime,
 
-      otEndTime: endTime,
+      otEndTime: overrides[employeeId]?.endTime ?? calculateEndTime(startTime, details.hours),
 
-      reason: details.reason.trim() || null,
-    })),
+      reason: details.reason.trim(),
+    }); }),
   };
 }
 
 function validateOvertime(
   details: OvertimeDetails,
   selectedIds: number[],
+  overrides: Record<number, EmployeeTimeOverride>,
 ): string | null {
   if (!details.workDate) {
     return "Work date is required.";
@@ -358,8 +365,20 @@ function validateOvertime(
     );
   }
 
+  if (!details.reason.trim()) {
+    return "Overtime reason is required.";
+  }
+
   if (!selectedIds.length) {
     return "Please select at least one employee.";
+  }
+
+  for (const id of selectedIds) {
+    const time = overrides[id];
+    if (time && (!/^\d{2}:\d{2}$/.test(time.startTime) || !/^\d{2}:\d{2}$/.test(time.endTime)
+      || calculateOvertimeHours(time.startTime, time.endTime) <= 0)) {
+      return "Each selected employee needs valid start and end times with a positive OT duration.";
+    }
   }
 
   if (
@@ -400,16 +419,20 @@ async function saveOvertimeRequest(
 
 function CommonOvertimeDetails({
   details,
+  selectedEmployees,
   disabled,
   onChange,
 }: {
   details: OvertimeDetails;
+  selectedEmployees: AssignedEmployee[];
   disabled: boolean;
   onChange: (
     changes: Partial<OvertimeDetails>,
   ) => void;
 }) {
-  const endTime = calculateEndTime(details.hours);
+  const starts = [...new Set(selectedEmployees.map(defaultOtStart))];
+  const commonStart = starts.length === 1 ? starts[0] : null;
+  const endTime = commonStart ? calculateEndTime(commonStart, details.hours) : null;
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -423,7 +446,7 @@ function CommonOvertimeDetails({
           color="text.secondary"
         >
           These overtime details will apply to all
-          selected employees.
+          selected employees. OT starts after each employee's shift end and grace period.
         </Typography>
 
         <Stack
@@ -454,9 +477,7 @@ function CommonOvertimeDetails({
             fullWidth
             disabled
             label="Start time"
-            value={formatDisplayTime(
-              OT_CONFIG.START_TIME,
-            )}
+            value={commonStart ? formatDisplayTime(commonStart) : "Varies by employee shift"}
             slotProps={{
               input: { readOnly: true },
               inputLabel: { shrink: true },
@@ -467,11 +488,11 @@ function CommonOvertimeDetails({
             fullWidth
             disabled
             label="End time"
-            value={formatDisplayTime(endTime)}
+            value={endTime ? formatDisplayTime(endTime) : "Varies by employee shift"}
             helperText={
-              isNextDay(details.hours)
+              commonStart && isNextDay(commonStart, details.hours)
                 ? "Next day"
-                : "Same day"
+                : commonStart ? "Same day" : "See employee times below"
             }
             slotProps={{
               input: { readOnly: true },
@@ -481,7 +502,8 @@ function CommonOvertimeDetails({
         </Stack>
 
         <TextField
-          label="Common Overtime Reason (optional)"
+          label="Overtime Reason"
+          required
           fullWidth
           multiline
           minRows={2}
@@ -515,6 +537,8 @@ function EmployeeSelectionTable({
   employees,
   selectedIds,
   hours,
+  overrides,
+  onTimeChange,
   disabled,
   onToggle,
   onToggleAll,
@@ -620,9 +644,9 @@ function EmployeeSelectionTable({
 
                 <TableCell>Employee Name</TableCell>
 
-                <TableCell align="right">
-                  OT Hours
-                </TableCell>
+                <TableCell>OT Start</TableCell>
+                <TableCell>OT End</TableCell>
+                <TableCell align="right">OT Hours</TableCell>
               </TableRow>
             </TableHead>
 
@@ -631,6 +655,9 @@ function EmployeeSelectionTable({
                 const checked = selectedSet.has(
                   employee.id,
                 );
+                const override = overrides[employee.id];
+                const startTime = override?.startTime ?? defaultOtStart(employee);
+                const endTime = override?.endTime ?? calculateEndTime(startTime, hours);
 
                 return (
                   <TableRow
@@ -668,9 +695,16 @@ function EmployeeSelectionTable({
                       {employee.fullName}
                     </TableCell>
 
-                    <TableCell align="right">
-                      {checked ? `${hours} hrs` : "—"}
-                    </TableCell>
+                    <TableCell>{checked ? <TextField type="time" size="small"
+                      aria-label={`OT start for ${employee.fullName}`} value={startTime} disabled={disabled}
+                      onChange={event => onTimeChange(employee.id, { startTime: event.target.value, endTime })} /> : "—"}</TableCell>
+                    <TableCell>{checked ? <TextField type="time" size="small"
+                      aria-label={`OT end for ${employee.fullName}`} value={endTime} disabled={disabled}
+                      onChange={event => onTimeChange(employee.id, { startTime, endTime: event.target.value })} /> : "—"}</TableCell>
+                    <TableCell align="right">{checked ? <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", alignItems: "center" }}>
+                      <Typography variant="body2">{calculateOvertimeHours(startTime, endTime).toFixed(2)} hrs</Typography>
+                      {override && <Button size="small" disabled={disabled} onClick={() => onTimeChange(employee.id, null)}>Reset</Button>}
+                    </Stack> : "—"}</TableCell>
                   </TableRow>
                 );
               })}
@@ -678,7 +712,7 @@ function EmployeeSelectionTable({
               {!filteredEmployees.length && (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={6}
                     align="center"
                   >
                     No employees found.
@@ -743,11 +777,11 @@ function OvertimeSummary({
             variant="body2"
             color="text.secondary"
           >
-            OT Per Employee
+            Average OT Per Employee
           </Typography>
 
           <Typography variant="h5">
-            {hours} hrs
+            {hours.toFixed(2)} hrs
           </Typography>
         </Box>
 
@@ -760,7 +794,7 @@ function OvertimeSummary({
           </Typography>
 
           <Typography variant="h5">
-            {employeeCount * hours} hrs
+            {(employeeCount * hours).toFixed(2)} hrs
           </Typography>
         </Box>
       </Stack>
@@ -838,13 +872,12 @@ function Editor({ draft }: EditorProps) {
       () => initializeSelectedEmployees(draft),
     );
 
+  const [timeOverrides, setTimeOverrides] = useState<Record<number, EmployeeTimeOverride>>(
+    () => initializeTimeOverrides(draft),
+  );
+
   const [validationError, setValidationError] =
     useState("");
-
-  const [confirmationRequired, setConfirmationRequired] =
-    useState(
-      () => requiresCommonDetailsConfirmation(draft),
-    );
 
   // --------------------------------------------------
   // Queries
@@ -931,6 +964,7 @@ function Editor({ draft }: EditorProps) {
     updateDetails({ departmentId });
 
     setSelectedIds([]);
+    setTimeOverrides({});
   }
 
   // --------------------------------------------------
@@ -1018,6 +1052,7 @@ function Editor({ draft }: EditorProps) {
 
   function handleClearSelection() {
     setSelectedIds([]);
+    setTimeOverrides({});
 
     setValidationError("");
   }
@@ -1045,8 +1080,7 @@ function Editor({ draft }: EditorProps) {
 
     if (
       save.isPending ||
-      !employees.isSuccess ||
-      confirmationRequired
+      !employees.isSuccess
     ) {
       return;
     }
@@ -1054,6 +1088,7 @@ function Editor({ draft }: EditorProps) {
     const error = validateOvertime(
       details,
       selectedIds,
+      timeOverrides,
     );
 
     if (error) {
@@ -1075,6 +1110,8 @@ function Editor({ draft }: EditorProps) {
     const payload = buildOvertimePayload(
       details,
       selectedIds,
+      timeOverrides,
+      departmentEmployees,
     );
 
     save.mutate(payload);
@@ -1087,11 +1124,11 @@ function Editor({ draft }: EditorProps) {
   const isSaveDisabled =
     !details.workDate ||
     !details.departmentId ||
+    !details.reason.trim() ||
     !selectedIds.length ||
     selectedIds.length > OT_CONFIG.MAX_EMPLOYEES ||
     !employees.isSuccess ||
     invalidEmployeeIds.length > 0 ||
-    confirmationRequired ||
     save.isPending;
 
   // --------------------------------------------------
@@ -1136,30 +1173,6 @@ function Editor({ draft }: EditorProps) {
               onClose={() => setValidationError("")}
             >
               {validationError}
-            </Alert>
-          )}
-
-          {/* Existing draft compatibility */}
-
-          {confirmationRequired && (
-            <Alert
-              severity="warning"
-              action={
-                <Button
-                  color="inherit"
-                  size="small"
-                  onClick={() =>
-                    setConfirmationRequired(false)
-                  }
-                >
-                  Apply Common Details
-                </Button>
-              }
-            >
-              This draft contains different or
-              nonstandard employee overtime details.
-              Applying common details will replace
-              those timings and reasons when saved.
             </Alert>
           )}
 
@@ -1218,6 +1231,7 @@ function Editor({ draft }: EditorProps) {
           {details.departmentId > 0 && (
             <CommonOvertimeDetails
               details={details}
+              selectedEmployees={departmentEmployees.filter((employee) => selectedIds.includes(employee.id))}
               disabled={save.isPending}
               onChange={updateDetails}
             />
@@ -1257,6 +1271,16 @@ function Editor({ draft }: EditorProps) {
                 employees={departmentEmployees}
                 selectedIds={selectedIds}
                 hours={details.hours}
+                overrides={timeOverrides}
+                onTimeChange={(employeeId, value) => {
+                  setTimeOverrides(current => {
+                    const next = { ...current };
+                    if (value) next[employeeId] = value;
+                    else delete next[employeeId];
+                    return next;
+                  });
+                  setValidationError("");
+                }}
                 disabled={save.isPending}
                 onToggle={handleToggleEmployee}
                 onToggleAll={handleToggleAll}
@@ -1268,7 +1292,10 @@ function Editor({ draft }: EditorProps) {
           {selectedIds.length > 0 && (
             <OvertimeSummary
               employeeCount={selectedIds.length}
-              hours={details.hours}
+              hours={selectedIds.reduce((total, id) => {
+                const time = timeOverrides[id];
+                return total + (time ? calculateOvertimeHours(time.startTime, time.endTime) : details.hours);
+              }, 0) / selectedIds.length}
             />
           )}
 

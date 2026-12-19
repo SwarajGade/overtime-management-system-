@@ -99,4 +99,12 @@ export const roleApi = {
       request
     );
   },
+  getPermissionIds: async (roleId: number, signal?: AbortSignal): Promise<number[]> => {
+    const { data } = await apiClient.get<number[]>(`/roles/${roleId}/permissions`, { signal });
+    return data;
+  },
+  assignPermissions: async (roleId: number, permissionIds: number[], version: number): Promise<number[]> => {
+    const { data } = await apiClient.put<number[]>(`/roles/${roleId}/permissions`, { permissionIds, version });
+    return data;
+  },
 };

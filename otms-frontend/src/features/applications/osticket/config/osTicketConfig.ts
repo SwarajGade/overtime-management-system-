@@ -10,6 +10,7 @@ const BASE_URL =
 export const osTicketOptions = [
   {
     id: "agent-login",
+    permission: "OSTICKET_AGENT_LOGIN",
     name: "Agent Login",
     description:
       "Manage, respond to and resolve support tickets.",
@@ -18,6 +19,7 @@ export const osTicketOptions = [
   },
   {
     id: "create-ticket",
+    permission: "OSTICKET_CREATE_TICKET",
     name: "Create Ticket",
     description:
       "Submit a new support request.",

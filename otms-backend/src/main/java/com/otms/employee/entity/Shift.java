@@ -4,10 +4,12 @@ import jakarta.persistence.*;
 import java.time.LocalTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "shifts")
 @Getter
+@Setter
 @NoArgsConstructor
 public class Shift {
     @Id

@@ -6,5 +6,6 @@ public enum RoleType {
     SUPERVISOR,
     PRODUCTION_MANAGER,
     GENERAL_MANAGER,
-    MANAGEMENT
+    MANAGEMENT,
+    EMPLOYEE
 }

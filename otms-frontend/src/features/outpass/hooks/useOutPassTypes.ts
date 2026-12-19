@@ -32,10 +32,11 @@ export function useOutpassTypes(
     });
 }
 
-export function useActiveOutpassTypes() {
+export function useActiveOutpassTypes(enabled = true) {
 
     return useQuery({
         queryKey: [...QUERY_KEY, "active"],
+        enabled,
 
         queryFn: ({ signal }) =>
             outpassApi.getActiveTypes(signal),
@@ -98,12 +99,14 @@ export function useUpdateOutpassTypeStatus() {
         mutationFn: ({
             id,
             active,
+            version,
         }: {
             id: number;
             active: boolean;
+            version: number;
         }) => outpassApi.updateTypeStatus(
             id,
-            { active },
+            { active, version },
         ),
 
         onSuccess: () =>

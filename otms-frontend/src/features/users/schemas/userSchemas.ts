@@ -7,6 +7,7 @@ export const roleSchema = z.enum([
   "PRODUCTION_MANAGER",
   "GENERAL_MANAGER",
   "MANAGEMENT",
+  "EMPLOYEE",
 ]);
 
 const usernameSchema = z
@@ -35,14 +36,18 @@ const emailSchema = z
     "Enter a valid email address"
   );
 
-export const passwordRequirements = "Use at least 8 characters with a letter, a number, and a special character.";
+export const passwordRequirements =
+  "Use at least 8 characters with a letter, a number, and a special character.";
 
 export const passwordSchema = z
   .string()
   .min(8, "Password must contain at least 8 characters")
   .max(72, "Password is too long")
   .refine(
-    (value) => /\p{L}/u.test(value) && /\p{Nd}/u.test(value) && /[\p{P}\p{S}]/u.test(value),
+    (value) =>
+      /\p{L}/u.test(value) &&
+      /\p{Nd}/u.test(value) &&
+      /[\p{P}\p{S}]/u.test(value),
     passwordRequirements
   )
   .refine(
@@ -53,9 +58,9 @@ export const passwordSchema = z
 export const createUserSchema = z
   .object({
     username: usernameSchema,
+    role: roleSchema,
     fullName: fullNameSchema,
     email: emailSchema,
-    role: roleSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
   })
@@ -67,12 +72,14 @@ export const createUserSchema = z
     }
   );
 
+// Update existing user
 export const updateUserSchema = z.object({
   fullName: fullNameSchema,
   email: emailSchema,
   role: roleSchema,
 });
 
+// Reset user password
 export const resetPasswordSchema = z
   .object({
     newPassword: passwordSchema,

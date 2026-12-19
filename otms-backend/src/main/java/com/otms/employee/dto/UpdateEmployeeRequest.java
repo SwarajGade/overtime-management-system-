@@ -14,6 +14,9 @@ public record UpdateEmployeeRequest(
         @Size(max = 100)
         String designation,
 
+        @Size(max = 100)
+        String workType,
+
         @PastOrPresent(
                 message = "Joining date cannot be in the future"
         )
@@ -32,6 +35,8 @@ public record UpdateEmployeeRequest(
         Boolean mainKariger,
 
         Long mainKarigerId,
+
+        Long shiftId,
 
         @Min(0) @Max(1440)
         Integer overtimeGraceMinutes,

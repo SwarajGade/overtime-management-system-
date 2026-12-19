@@ -6,7 +6,8 @@ import {
     Typography,
 } from "@mui/material";
 
-import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
+import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
+import { Link } from "react-router-dom";
 
 import type { SvgIconComponent } from "@mui/icons-material";
 
@@ -14,14 +15,14 @@ interface PerformanceCardProps {
     name: string;
     description: string;
     icon: SvgIconComponent;
-    url: string;
+    path: string;
 }
 
 export default function PerformanceCard({
     name,
     description,
     icon: Icon,
-    url,
+    path,
 }: PerformanceCardProps) {
     return (
         <Card
@@ -36,10 +37,8 @@ export default function PerformanceCard({
             }}
         >
             <CardActionArea
-                component="a"
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
+                component={Link}
+                to={path}
                 sx={{ height: "100%" }}
             >
                 <CardContent>
@@ -56,7 +55,7 @@ export default function PerformanceCard({
                                 sx={{ fontSize: 42 }}
                             />
 
-                            <OpenInNewOutlinedIcon
+                            <ArrowForwardOutlinedIcon
                                 color="action"
                                 sx={{ fontSize: 20 }}
                             />

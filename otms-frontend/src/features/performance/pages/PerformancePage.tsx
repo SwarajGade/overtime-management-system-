@@ -12,8 +12,11 @@ import ArrowBackOutlinedIcon from
 import PerformanceCard from "../components/PerformanceCard";
 
 import { performanceOptions } from "../config/performanceConfig";
+import { useAccess } from "../../auth/hooks/useAccess";
 
 export default function PerformancePage() {
+  const access = useAccess();
+  const visibleOptions = performanceOptions.filter(option => access.data?.permissions.includes(option.permission));
 
   return (
     <Box>
@@ -32,15 +35,14 @@ export default function PerformancePage() {
         gutterBottom
         sx={{ fontWeight: 700 }}
       >
-        OsTicket
+        Performance Reports
       </Typography>
 
       <Typography
         color="text.secondary"
         sx={{ mb: 3 }}
       >
-        Choose how you want to access the
-        ticketing system.
+        Choose a report to open.
       </Typography>
 
       <Box
@@ -53,13 +55,13 @@ export default function PerformancePage() {
           gap: 2
         }}
       >
-        {performanceOptions.map((option) => (
+        {visibleOptions.map((option) => (
           <PerformanceCard
             key={option.id}
             name={option.name}
             description={option.description}
             icon={option.icon}
-            url={option.url}
+            path={option.path}
           />
         ))}
       </Box>

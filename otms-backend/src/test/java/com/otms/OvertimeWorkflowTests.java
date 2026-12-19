@@ -122,22 +122,22 @@ class OvertimeWorkflowTests extends BackendIntegrationTest {
         mvc.perform(post(OVERTIME).with(as("qa-admin")).contentType(APPLICATION_JSON)
                         .content("""
                                 {"departmentId":201,"workDate":"2026-01-31","employees":[
-                                  {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00"}]}
+                                  {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00","reason":"Extra shift"}]}
                                 """.formatted(employeeId.longValue())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.totalEmployees").value(1));
     }
 
     @Test
-    void overtimeReasonMayBeMissingOrBlank() throws Exception {
-        int id = createDraft(draft(WORK_DATE,
-                "{\"employeeId\":301,\"otStartTime\":\"18:00\",\"otEndTime\":\"19:00\"}",
-                "{\"employeeId\":302,\"otStartTime\":\"18:00\",\"otEndTime\":\"19:00\",\"reason\":\"   \"}"));
-        mvc.perform(get(OVERTIME + "/{id}", id).with(as("qa-supervisor")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.employees[0].reason").value(org.hamcrest.Matchers.nullValue()))
-                .andExpect(jsonPath("$.data.employees[1].reason").value(org.hamcrest.Matchers.nullValue()));
-        submit(id).andExpect(status().isOk());
+    void overtimeReasonIsRequiredForEveryEmployee() throws Exception {
+        mvc.perform(post(OVERTIME).with(as("qa-supervisor")).contentType(APPLICATION_JSON)
+                .content(draft(WORK_DATE,
+                        "{\"employeeId\":301,\"otStartTime\":\"18:00\",\"otEndTime\":\"19:00\"}")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post(OVERTIME).with(as("qa-supervisor")).contentType(APPLICATION_JSON)
+                .content(draft(WORK_DATE,
+                        "{\"employeeId\":301,\"otStartTime\":\"18:00\",\"otEndTime\":\"19:00\",\"reason\":\"   \"}")))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

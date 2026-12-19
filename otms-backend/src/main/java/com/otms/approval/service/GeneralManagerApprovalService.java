@@ -1,4 +1,5 @@
 package com.otms.approval.service;
+import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.approval.dto.ApprovalDecisionRequest;
 import com.otms.approval.dto.ApprovalResponse;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GeneralManagerApprovalService {
+    private final AuditService audit;
     private final OvertimeRequestRepository requests;
     private final OvertimeApprovalHistoryRepository history;
     private final DepartmentRepository departments;
@@ -124,15 +126,17 @@ public class GeneralManagerApprovalService {
         entry.setDecidedAt(clock.instant());
         request.setStatus(next);
         requests.saveAndFlush(request);
+        var savedEntry = history.saveAndFlush(entry);
+        audit.record("OT_GENERAL_MANAGER_" + decision.decision(), "OVERTIME_REQUEST", request.getId(), null);
         return new ApprovalResponse(overtimeMapper.toResponse(request),
-                approvalMapper.toResponse(history.saveAndFlush(entry)));
+                approvalMapper.toResponse(savedEntry));
     }
 
     private User requireGeneralManager() {
         User user = users.findById(access.getCurrentUserId())
                 .orElseThrow(() -> new AccessDeniedException("User access denied"));
         if (!user.isActive() || (user.getRole() != RoleType.GENERAL_MANAGER
-                && user.getRole() != RoleType.ADMIN)) {
+                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
             throw new AccessDeniedException("General manager access required");
         }
         return user;
