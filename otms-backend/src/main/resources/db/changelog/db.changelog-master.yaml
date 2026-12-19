@@ -136,3 +136,7 @@ databaseChangeLog:
   - include:
       file: changes/044-update-metal-outstanding-icon.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/045-user-permission-effect.sql
+      relativeToChangelogFile: true
+      

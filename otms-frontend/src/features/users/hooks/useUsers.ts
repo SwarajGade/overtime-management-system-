@@ -39,14 +39,6 @@ export function useUsers(filters: UserFilters) {
   });
 }
 
-export function useAvailableEmployees(enabled = true) {
-  return useQuery({
-    queryKey: userKeys.availableEmployees(),
-    queryFn: () => userApi.getAvailableEmployees(),
-    enabled,
-  });
-}
-
 export function useCreateUser() {
   const queryClient = useQueryClient();
 

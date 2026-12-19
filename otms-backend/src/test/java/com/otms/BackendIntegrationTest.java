@@ -12,6 +12,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,9 +33,14 @@ import com.otms.sanghi.security.JwtService;
 @Transactional
 abstract class BackendIntegrationTest {
 
-    @Autowired protected MockMvc mvc;
-    @Autowired protected JwtService jwtService;
-    @Autowired protected CustomUserDetailsService userDetailsService;
+    @Autowired
+    protected MockMvc mvc;
+    @Autowired
+    protected JwtService jwtService;
+    @Autowired
+    protected CustomUserDetailsService userDetailsService;
+    @Autowired
+    private JdbcTemplate roleLookupJdbc;
 
     @DynamicPropertySource
     static void testSigningKey(DynamicPropertyRegistry properties) {
@@ -63,5 +69,17 @@ abstract class BackendIntegrationTest {
         DataSource dataSource(EmbeddedPostgres postgres) {
             return postgres.getPostgresDatabase();
         }
+    }
+
+    protected Long roleId(String code) {
+        return roleLookupJdbc.queryForObject(
+                """
+                        SELECT id
+                        FROM roles
+                        WHERE code = ?
+                        AND active = TRUE
+                        """,
+                Long.class,
+                code);
     }
 }

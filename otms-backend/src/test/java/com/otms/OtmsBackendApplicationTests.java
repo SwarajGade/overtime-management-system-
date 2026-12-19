@@ -23,11 +23,13 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.test.context.support.WithMockUser;
 
 class OtmsBackendApplicationTests extends BackendIntegrationTest {
 
@@ -38,15 +40,16 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     @Autowired private Clock organizationClock;
 
     @Test
+    @WithMockUser(username = "qa-role-creator", roles = "SUPER_ADMIN")
     void adminCanCreateAndApproveOvertimeThroughAllThreeStages() throws Exception {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
         var admin = userService.createUser(new CreateUserRequest(
-                "qa-admin-" + suffix, "Temporary-123", "Workflow Admin", null, RoleType.ADMIN));
+                "qa-admin-" + suffix, "Temporary-123", "Workflow Admin", null, Set.of(roleId("ADMIN"))));
         var supervisor = userService.createUser(new CreateUserRequest(
-                "qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", null, RoleType.SUPERVISOR));
+                "qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", null, Set.of(roleId("SUPERVISOR"))));
         var manager = userService.createUser(new CreateUserRequest(
-                "qa-manager-" + suffix, "Temporary-123", "Workflow Manager", null, RoleType.PRODUCTION_MANAGER));
+                "qa-manager-" + suffix, "Temporary-123", "Workflow Manager", null, Set.of(roleId("PRODUCTION_MANAGER"))));
         var departmentId = jdbc.queryForObject(
                 "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
                 Long.class, "OT-" + departmentSuffix, "Overtime Test");
@@ -118,13 +121,14 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = "qa-role-creator", roles = "SUPER_ADMIN")
     void reportDepartmentOptionsRespectRoleScope() {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
         var manager = userService.createUser(new CreateUserRequest(
-                "qa-manager-" + suffix, "Temporary-123", "Report Manager", null, RoleType.PRODUCTION_MANAGER));
+                "qa-manager-" + suffix, "Temporary-123", "Report Manager", null, Set.of(roleId("PRODUCTION_MANAGER"))));
         var supervisor = userService.createUser(new CreateUserRequest(
-                "qa-supervisor-" + suffix, "Temporary-123", "Report Supervisor", null, RoleType.SUPERVISOR));
+                "qa-supervisor-" + suffix, "Temporary-123", "Report Supervisor", null, Set.of(roleId("SUPERVISOR"))));
         var assigned = jdbc.queryForObject(
                 "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
                 Long.class, "FIN-" + departmentSuffix, "Finishing");
@@ -147,7 +151,7 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     void temporaryPasswordChangeAndResetRevokePriorTokens() {
         var username = "qa-" + UUID.randomUUID();
         var user = userService.createUser(new CreateUserRequest(
-                username, "Temporary-123", "Password Change Test", null, RoleType.SUPERVISOR));
+                username, "Temporary-123", "Password Change Test", null, Set.of()));
         var temporaryLogin = authService.login(new LoginRequest(username, "Temporary-123"));
         var temporaryPrincipal = userDetailsService.loadUserByUsername(username);
         var temporaryToken = jwtService.extractClaims(temporaryLogin.accessToken());
@@ -175,7 +179,7 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     void newTemporaryPasswordsRequireAllCharacterTypes() {
         for (String password : new String[]{"Short-1", "1234567!", "NoDigits!", "NoSymbol123"}) {
             assertThrows(BusinessException.class, () -> userService.createUser(new CreateUserRequest(
-                    "qa-" + UUID.randomUUID(), password, "Password Policy Test", null, RoleType.SUPERVISOR)));
+                    "qa-" + UUID.randomUUID(), password, "Password Policy Test", null, Set.of())));
         }
     }
 

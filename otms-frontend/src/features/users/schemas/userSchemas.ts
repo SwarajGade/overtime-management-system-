@@ -58,20 +58,20 @@ export const passwordSchema = z
 export const createUserSchema = z
   .object({
     username: usernameSchema,
-    role: roleSchema,
     fullName: fullNameSchema,
     email: emailSchema,
+    roleIds: z.array(z.number().int().positive()).max(50),
     password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine(
-    (data) => data.password === data.confirmPassword,
+    (data) =>
+      data.password === data.confirmPassword,
     {
       message: "Passwords do not match",
       path: ["confirmPassword"],
     }
   );
-
 // Update existing user
 export const updateUserSchema = z.object({
   fullName: fullNameSchema,

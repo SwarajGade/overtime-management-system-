@@ -26,17 +26,7 @@ public class UserController {
         private final UserService userService;
         private final UserRoleService userRoleService;
 
-        @GetMapping("/available-employees")
-        public ApiResponse<List<AvailableEmployeeResponse>> availableEmployees() {
-                return ApiResponse.success("Available employees retrieved", userService.availableEmployees());
-        }
-
-        @PutMapping("/{id}/employee")
-        @PreAuthorize("hasRole('SUPER_ADMIN')")
-        public ApiResponse<UserResponse> linkEmployee(@PathVariable Long id, @Valid @RequestBody LinkEmployeeRequest request) {
-                return ApiResponse.success("Employee linked successfully", userService.linkEmployee(id, request));
-        }
-
+       
         @PostMapping
         public ResponseEntity<ApiResponse<UserResponse>> createUser(
                         @Valid @RequestBody CreateUserRequest request) {

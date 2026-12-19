@@ -18,10 +18,9 @@ export interface CreateUserRequest {
   username: string;
   fullName: string;
   email: string | null;
-  role: RoleType;
+  roleIds?: number[];
   password: string;
 }
-
 export interface UpdateUserRequest {
   fullName: string;
   email: string | null;

@@ -1,7 +1,8 @@
 package com.otms.sanghi.user.dto;
 
-import com.otms.common.enums.RoleType;
 import jakarta.validation.constraints.*;
+
+import java.util.Set;
 
 public record CreateUserRequest(
 
@@ -14,13 +15,10 @@ public record CreateUserRequest(
         String username,
 
         @NotBlank(message = "Password is required")
-        @Size(
-                min = 8,
-                max = 72,
-                message = "Password must contain 8 to 72 characters"
-        )
+        @Size(min = 8, max = 72)
         String password,
 
+        @NotBlank(message = "Full name is required")
         @Size(max = 150)
         String fullName,
 
@@ -28,12 +26,7 @@ public record CreateUserRequest(
         @Size(max = 150)
         String email,
 
-        @NotNull(message = "Role is required")
-        RoleType role,
-        Long employeeId
+        @Size(max = 50)
+        Set<@NotNull @Positive Long> roleIds
 
-) {
-    public CreateUserRequest(String username, String password, String fullName, String email, RoleType role) {
-        this(username, password, fullName, email, role, null);
-    }
-}
+) {}

@@ -7,7 +7,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
+  Autocomplete,
   Stack,
   TextField,
   IconButton,
@@ -33,8 +33,8 @@ import type {
   CreateUserFormValues,
 } from "../schemas/userSchemas";
 
+import { useRoles } from "../../roles/hooks/useRoles";
 import { useCreateUser } from "../hooks/useUsers";
-import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
 import { useAuth } from "../../auth/hooks/useAuth";
 
@@ -46,7 +46,7 @@ interface CreateUserDialogProps {
 
 const defaultValues: CreateUserFormValues = {
   username: "",
-  role: "EMPLOYEE",
+  roleIds: [],
   fullName: "",
   email: "",
   password: "",
@@ -61,6 +61,17 @@ export default function CreateUserDialog({
   const createUser = useCreateUser();
   const { user: currentUser } = useAuth();
 
+  const canAssignRoles =
+    currentUser?.role === "SUPER_ADMIN";
+
+  const { roles, rolesQuery } =
+    useRoles(open && canAssignRoles);
+
+  const availableRoles = roles.filter(
+    (role) =>
+      role.active &&
+      role.code !== "SUPER_ADMIN"
+  );
   const [showPassword, setShowPassword] =
     useState(false);
 
@@ -97,7 +108,7 @@ export default function CreateUserDialog({
         username: values.username.trim().toLowerCase(),
         fullName: values.fullName.trim(),
         email: values.email.trim() || null,
-        role: values.role,
+        roleIds: values.roleIds,
         password: values.password,
       });
 
@@ -147,33 +158,48 @@ export default function CreateUserDialog({
                 />
               )}
             />
-
             <Controller
-              name="role"
+              name="roleIds"
               control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Account type"
-                  required
-                  error={!!errors.role}
-                  helperText={errors.role?.message}
-                >
-                  {Object.entries(ROLE_LABELS).filter(([value]) => value === "EMPLOYEE" || (value === "ADMIN" && currentUser?.role === "SUPER_ADMIN")).map(
-                    ([value, label]) => (
-                      <MenuItem
-                        key={value}
-                        value={value}
-                      >
-                        {label}
-                      </MenuItem>
-                    )
+              render={({ field, fieldState }) => (
+                <Autocomplete
+                  options={availableRoles}
+                  disabled={!canAssignRoles || createUser.isPending}
+                  loading={rolesQuery.isFetching}
+                  value={
+                    availableRoles.find(
+                      (role) => role.id === field.value[0]
+                    ) ?? null
+                  }
+                  isOptionEqualToValue={(option, value) =>
+                    option.id === value.id
+                  }
+                  getOptionLabel={(role) => role.name}
+                  onBlur={field.onBlur}
+                  onChange={(_, selectedRole) => {
+                    field.onChange(
+                      selectedRole ? [selectedRole.id] : []
+                    );
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      inputRef={field.ref}
+                      label="Role (optional)"
+                      error={!!fieldState.error || rolesQuery.isError}
+                      helperText={
+                        fieldState.error?.message ??
+                        (rolesQuery.isError
+                          ? getErrorMessage(rolesQuery.error)
+                          : canAssignRoles
+                            ? "Select a role or assign it later"
+                            : "Role assignment requires Super Admin")
+                      }
+                    />
                   )}
-                </TextField>
+                />
               )}
             />
-
             <Controller
               name="password"
               control={control}

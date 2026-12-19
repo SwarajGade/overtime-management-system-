@@ -17,7 +17,7 @@ export const ROLE_QUERY_KEY = ["roles"] as const;
 
 const EMPTY_ROLES: Role[] = [];
 
-export function useRoles() {
+export function useRoles(enabled = true) {
 
   const queryClient = useQueryClient();
 
@@ -26,6 +26,8 @@ export function useRoles() {
 
     queryFn: ({ signal }) =>
       roleApi.getAll(undefined, undefined, signal),
+
+    enabled,
   });
 
   const refreshRoles = () =>

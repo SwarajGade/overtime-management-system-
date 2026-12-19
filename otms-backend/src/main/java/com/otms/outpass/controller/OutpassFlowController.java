@@ -106,12 +106,12 @@ public class OutpassFlowController {
         return ApiResponse.success("Outpass issued", service.issue(body));
     }
 
-    @PostMapping("/requests/{id}/approve")
-    @PreAuthorize("hasAuthority('OUTPASS_APPROVE') or hasAnyRole('ADMIN','SUPER_ADMIN')")
-    public ApiResponse<Map<String, Object>> approve(@PathVariable Long id, @RequestBody DecisionRequest body) {
-        return ApiResponse.success("Outpass approved",
-                service.transition(id, "APPROVE", body.remarks(), body.checkpointId()));
-    }
+    // @PostMapping("/requests/{id}/approve")
+    // @PreAuthorize("hasAuthority('OUTPASS_APPROVE') or hasAnyRole('ADMIN','SUPER_ADMIN')")
+    // public ApiResponse<Map<String, Object>> approve(@PathVariable Long id, @RequestBody DecisionRequest body) {
+    //     return ApiResponse.success("Outpass approved",
+    //             service.transition(id, "APPROVE", body.remarks(), body.checkpointId()));
+    // }
 
     @PostMapping("/requests/{id}/reject")
     @PreAuthorize("hasAuthority('OUTPASS_APPROVE') or hasAnyRole('ADMIN','SUPER_ADMIN')")

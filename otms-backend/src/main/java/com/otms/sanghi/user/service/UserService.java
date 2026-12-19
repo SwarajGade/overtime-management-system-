@@ -11,22 +11,23 @@ import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.mapper.UserMapper;
 import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.sanghi.audit.service.AuditService;
-import com.otms.employee.repository.EmployeeRepository;
-
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.List;
+import java.util.Set;
+import java.util.Arrays;
 
 @Service
 @RequiredArgsConstructor
@@ -40,98 +41,110 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuditService audit;
-    private final EmployeeRepository employeeRepository;
-    @Value("${app.users.require-employee-link:true}")
-    private boolean requireEmployeeLink;
+
     @Value("${app.users.restrict-admin-creation:true}")
     private boolean restrictAdminCreation;
 
-    public java.util.List<AvailableEmployeeResponse> availableEmployees() {
-        return employeeRepository.findAvailableForUserAccounts().stream()
-                .map(e -> new AvailableEmployeeResponse(e.getId(), e.getEmployeeCode(), e.getFullName(),
-                        e.getDepartment().getName(), e.getDesignation(), e.getEmail()))
-                .toList();
-    }
-
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
-
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (restrictAdminCreation && request.role() == RoleType.ADMIN && authentication != null
-                && authentication.getAuthorities().stream().noneMatch(a -> "ROLE_SUPER_ADMIN".equals(a.getAuthority())))
-            throw new BusinessException("Only Super Admin can create an administrator account");
 
         String username = request.username()
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByUsername(username)) {
-            throw new ConflictException(
-                    "Username already exists");
+            throw new ConflictException("Username already exists");
         }
+
+        Set<Long> roleIds = request.roleIds() == null
+                ? Set.of()
+                : request.roleIds();
+
+        List<Role> assignedRoles = resolveAssignableRoles(roleIds);
 
         User user = new User();
 
         user.setUsername(username);
-        user.setPasswordHash(
-                encodePassword(request.password()));
-        user.setRole(request.role());
+        user.setFullName(request.fullName().trim());
+        user.setEmail(normalizeEmail(request.email()));
+        user.setPasswordHash(encodePassword(request.password()));
+
+        // Temporary compatibility with existing operational workflows.
+        user.setRole(resolveLegacyRole(assignedRoles));
+
         user.setActive(true);
         user.setPasswordChangeRequired(true);
 
-        if (requireEmployeeLink && request.employeeId() == null)
-            throw new BusinessException("Select an employee for this user account");
-
-        if (request.employeeId() != null) {
-            if (userRepository.existsByEmployee_Id(request.employeeId())) throw new ConflictException("Employee already has a user account");
-            var employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
-                    .orElseThrow(() -> new BusinessException("Active employee not found"));
-            user.setEmployee(employee);
-            user.setFullName(employee.getFullName());
-            user.setEmail(normalizeEmail(employee.getEmail()));
-        } else {
-            user.setFullName(request.fullName().trim());
-            user.setEmail(normalizeEmail(request.email()));
-        }
-
-        if (requireEmployeeLink && request.employeeId() == null)
-            throw new BusinessException("Select an employee for this user account");
-
-        if (request.employeeId() != null) {
-            if (userRepository.existsByEmployee_Id(request.employeeId())) throw new ConflictException("Employee already has a user account");
-            var employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
-                    .orElseThrow(() -> new BusinessException("Active employee not found"));
-            user.setEmployee(employee);
-            user.setFullName(employee.getFullName());
-            user.setEmail(normalizeEmail(employee.getEmail()));
-        } else {
-            user.setFullName(request.fullName().trim());
-            user.setEmail(normalizeEmail(request.email()));
-        }
-
-        Role assignedRole = roleRepository
-                .findByCode(request.role().name())
-                .orElseThrow(() -> new BusinessException("Role not found"));
-
-        if (!assignedRole.isActive()) {
-
-            throw new BusinessException(
-                    "Cannot assign an inactive role");
-        }
-
-        if ("SUPER_ADMIN".equals(assignedRole.getCode())) {
-
-            throw new BusinessException(
-                    "Cannot create another Super Admin");
-        }
-
-        user.getRoles().add(assignedRole);
+        user.getRoles().addAll(assignedRoles);
 
         User savedUser = userRepository.saveAndFlush(user);
 
-        audit.record("USER_CREATE", "USER", savedUser.getId(), "Account created");
+        audit.record(
+                "USER_CREATE",
+                "USER",
+                savedUser.getId(),
+                "Account created with role IDs: " + roleIds);
 
         return userMapper.toResponse(savedUser);
+    }
+
+    private List<Role> resolveAssignableRoles(Set<Long> roleIds) {
+
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        boolean superAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_SUPER_ADMIN"
+                                .equals(authority.getAuthority()));
+
+        if (!superAdmin) {
+            throw new AccessDeniedException(
+                    "Only Super Admin can assign roles at present");
+        }
+
+        List<Role> roles = roleRepository.findAllById(roleIds);
+
+        if (roles.size() != roleIds.size()) {
+            throw new BusinessException(
+                    "One or more selected roles do not exist");
+        }
+
+        if (roles.stream().anyMatch(role -> !role.isActive())) {
+            throw new BusinessException(
+                    "Inactive roles cannot be assigned");
+        }
+
+        if (roles.stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()))) {
+
+            throw new BusinessException(
+                    "Super Admin role cannot be assigned");
+        }
+
+        return roles;
+    }
+
+    private RoleType resolveLegacyRole(List<Role> assignedRoles) {
+
+        List<RoleType> legacyRoles = Arrays.stream(RoleType.values())
+                .filter(role -> role != RoleType.EMPLOYEE)
+                .filter(role -> role != RoleType.SUPER_ADMIN)
+                .filter(role -> assignedRoles.stream()
+                        .anyMatch(assigned -> assigned.getCode().equals(role.name())))
+                .toList();
+
+        if (legacyRoles.size() > 1) {
+            throw new BusinessException(
+                    "Multiple legacy operational roles are not supported "
+                            + "until workflow authorization migration is completed");
+        }
+
+        return legacyRoles.isEmpty()
+                ? RoleType.EMPLOYEE
+                : legacyRoles.get(0);
     }
 
     public Page<UserResponse> getAllUsers(
@@ -142,7 +155,8 @@ public class UserService {
             var authentication = SecurityContextHolder.getContext().getAuthentication();
             boolean superAdmin = authentication != null && authentication.getAuthorities().stream()
                     .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
-            if (!superAdmin) predicate = builder.and(predicate, builder.notEqual(root.get("role"), RoleType.SUPER_ADMIN));
+            if (!superAdmin)
+                predicate = builder.and(predicate, builder.notEqual(root.get("role"), RoleType.SUPER_ADMIN));
             if (search != null && !search.isBlank()) {
                 var pattern = "%" + search.strip().toLowerCase(java.util.Locale.ROOT)
                         .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
@@ -168,32 +182,20 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse linkEmployee(Long userId, LinkEmployeeRequest request) {
-        User user = findUser(userId);
-        if (user.getRole() == RoleType.SUPER_ADMIN) throw new BusinessException("Super Admin account is protected");
-        if ((user.getEmployee() == null || !request.employeeId().equals(user.getEmployee().getId()))
-                && userRepository.existsByEmployee_Id(request.employeeId())) throw new ConflictException("Employee already has a user account");
-        var employee = employeeRepository.findByIdAndActiveTrue(request.employeeId())
-                .orElseThrow(() -> new BusinessException("Active employee not found"));
-        user.setEmployee(employee);
-        User saved = userRepository.saveAndFlush(user);
-        audit.record("USER_EMPLOYEE_LINK", "USER", userId, "Employee ID: " + request.employeeId());
-        return userMapper.toResponse(saved);
-    }
-
-    @Transactional
     public UserResponse updateUser(
             Long id,
             UpdateUserRequest request) {
 
         User user = findUser(id);
 
-        if (user.getRole() == RoleType.SUPER_ADMIN || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
+        if (user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
             throw new BusinessException("Super Admin account is protected");
         if (request.role() == RoleType.SUPER_ADMIN)
             throw new BusinessException("Super Admin role cannot be assigned");
         var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && user.getUsername().equals(authentication.getName()) && request.role() != user.getRole())
+        if (authentication != null && user.getUsername().equals(authentication.getName())
+                && request.role() != user.getRole())
             throw new BusinessException("You cannot change your own role");
 
         if (request.role() != RoleType.ADMIN) {
@@ -208,7 +210,8 @@ public class UserService {
                 throw new BusinessException("Only Super Admin can change a user's role");
             Role replacement = roleRepository.findByCode(request.role().name())
                     .orElseThrow(() -> new BusinessException("Role not found"));
-            if (!replacement.isActive()) throw new BusinessException("Inactive role cannot be assigned");
+            if (!replacement.isActive())
+                throw new BusinessException("Inactive role cannot be assigned");
             String oldCode = user.getRole().name();
             user.getRoles().removeIf(role -> role.getCode().equals(oldCode));
             user.getRoles().add(replacement);
@@ -228,7 +231,8 @@ public class UserService {
 
         User user = findUser(id);
 
-        if (user.getRole() == RoleType.SUPER_ADMIN || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
+        if (user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
             throw new BusinessException("Super Admin account is protected");
 
         if (!request.active()) {
@@ -249,7 +253,8 @@ public class UserService {
             ResetPasswordRequest request) {
 
         User user = findUser(id);
-        if (user.getRole() == RoleType.SUPER_ADMIN || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
+        if (user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
             throw new BusinessException("Super Admin account is protected");
 
         user.setPasswordHash(

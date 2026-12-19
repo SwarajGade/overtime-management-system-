@@ -7,6 +7,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 @Sql("/workforce.sql")
 class EmployeeWorkTypeTests extends BackendIntegrationTest {
@@ -18,6 +19,7 @@ class EmployeeWorkTypeTests extends BackendIntegrationTest {
                         [{"employeeCode":"QA-WORK","fullName":"QA Worker","departmentId":201,
                          "designation":"Sub Kariger","workType":"Buffing"}]
                         """))
+                .andDo(print())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data[0].designation").value("Sub Kariger"))
                 .andExpect(jsonPath("$.data[0].workType").value("Buffing"));

@@ -6,7 +6,7 @@ spring:
     # url: ${SPRING_DATASOURCE_URL}
     # username: ${SPRING_DATASOURCE_USERNAME}
     # password: ${SPRING_DATASOURCE_PASSWORD}
-    url: jdbc:postgresql://localhost:5432/development
+    url: jdbc:postgresql://localhost:5432/dynamicroles
     username: postgres
     password: ${SPRING_DATASOURCE_PASSWORD:root123}
 
@@ -47,7 +47,6 @@ app:
       username: ${BOOTSTRAP_SUPER_ADMIN_USERNAME:superadmin}
       password: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:superadmin@123}
   users:
-    require-employee-link: false
     restrict-admin-creation: true
 
 otms:

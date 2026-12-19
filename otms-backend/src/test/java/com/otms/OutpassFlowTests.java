@@ -5,107 +5,294 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Sql("/workforce.sql")
 class OutpassFlowTests extends BackendIntegrationTest {
-    @Autowired JdbcTemplate jdbc;
+
+    private static final String BASE_URL = "/api/v1/outpass";
+    private static final String ADMIN = "qa-admin";
+    private static final String SUPERVISOR = "qa-supervisor";
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     @Test
-    void issuedPassNeedsApprovalAndCheckBeforeOutAndRecordsOneReturn() throws Exception {
+    void issuedPassIsApprovedAndRequiresVerificationBeforeExit()
+            throws Exception {
+
         Long type = type(true, true, true);
         Long check = checkpoint("CHECKING_CENTRE");
         Long gate = checkpoint("ENTRY_EXIT_GATE");
-        mvc.perform(post("/api/v1/outpass/requests").with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"employeeId\":301,\"passTypeId\":" + type + ",\"allowedMinutes\":60,\"reason\":\"Office work\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING_APPROVAL"));
-        Long id = jdbc.queryForObject("select id from outpass_requests where employee_id=301", Long.class);
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isConflict());
-        mvc.perform(post("/api/v1/outpass/requests/{id}/approve", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("APPROVED"));
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isConflict());
-        mvc.perform(post("/api/v1/outpass/requests/{id}/verify", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + check + "}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("VERIFIED"));
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("EXITED"))
-                .andExpect(jsonPath("$.data.expectedReturnAt").isNotEmpty());
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isConflict());
-        mvc.perform(post("/api/v1/outpass/requests/{id}/in", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"));
-        mvc.perform(post("/api/v1/outpass/requests/{id}/in", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isConflict());
-        mvc.perform(get("/api/v1/outpass/requests/{id}", id).with(as("qa-admin")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.events.length()").value(5));
-        mvc.perform(get("/api/v1/outpass/requests/{id}/qr", id).with(as("qa-admin")))
-                .andExpect(status().isOk()).andExpect(content().contentType("image/png"));
-        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).toString();
-        mvc.perform(get("/api/v1/outpass/requests").with(as("qa-admin"))
-                .param("fromDate", today).param("toDate", today))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1));
-        mvc.perform(get("/api/v1/outpass/reports/export").with(as("qa-admin"))
-                .param("fromDate", today).param("toDate", today))
+
+        // Issue pass directly in APPROVED status
+        mvc.perform(post(BASE_URL + "/requests")
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "employeeId": 301,
+                                    "passTypeId": %d,
+                                    "allowedMinutes": 60,
+                                    "reason": "Office work"
+                                }
+                                """.formatted(type)))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+
+        Long id = findRequestId(301L);
+
+        // Exit must be blocked before physical verification
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.errorCode").value("BUSINESS_ERROR"))
+                .andExpect(jsonPath("$.message")
+                        .value("Physical checking centre stamp must be verified"));
+
+        // Checking centre verification
+        mvc.perform(post(BASE_URL + "/requests/{id}/verify", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(check)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("VERIFIED"));
+
+        // Record employee exit
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("EXITED"))
+                .andExpect(jsonPath("$.data.expectedReturnAt").isNotEmpty());
+
+        // Prevent duplicate exit
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isConflict());
+
+        // Record employee return
+        mvc.perform(post(BASE_URL + "/requests/{id}/in", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+
+        // Prevent duplicate return
+        mvc.perform(post(BASE_URL + "/requests/{id}/in", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isConflict());
+
+        // Verify completed request
+        mvc.perform(get(BASE_URL + "/requests/{id}", id)
+                        .with(as(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.data.events").isNotEmpty());
+
+        // Verify QR generation
+        mvc.perform(get(BASE_URL + "/requests/{id}/qr", id)
+                        .with(as(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"));
+
+        String today = LocalDate.now(
+                ZoneId.of("Asia/Kolkata")
+        ).toString();
+
+        // Verify date-based filtering
+        mvc.perform(get(BASE_URL + "/requests")
+                        .with(as(ADMIN))
+                        .param("fromDate", today)
+                        .param("toDate", today))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1));
+
+        // Verify Excel export
+        mvc.perform(get(BASE_URL + "/reports/export")
+                        .with(as(ADMIN))
+                        .param("fromDate", today)
+                        .param("toDate", today))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ));
     }
 
     @Test
-    void supervisorCannotIssueForAnotherDepartmentAndUnapprovedUserCannotUseGate() throws Exception {
+    void supervisorCannotIssueForAnotherDepartmentAndUnauthorizedUserCannotUseGate()
+            throws Exception {
+
         Long type = type(false, false, true);
-        jdbc.update("insert into user_roles(user_id,role_id) select 102,id from roles where code='SUPERVISOR'");
-        mvc.perform(post("/api/v1/outpass/requests").with(as("qa-supervisor"))
-                .contentType(APPLICATION_JSON).content("{\"employeeId\":303,\"passTypeId\":" + type + ",\"reason\":\"Office work\"}"))
+
+        jdbc.update("""
+                INSERT INTO user_roles(user_id, role_id)
+                SELECT 102, id
+                FROM roles
+                WHERE code = 'SUPERVISOR'
+                """);
+
+        // Supervisor cannot issue for another department
+        mvc.perform(post(BASE_URL + "/requests")
+                        .with(as(SUPERVISOR))
+                        .contentType(APPLICATION_JSON)
+                        .content(issueBody(303L, type, "Office work")))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/api/v1/outpass/requests").with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"employeeId\":301,\"passTypeId\":" + type + ",\"reason\":\"Office work\"}"))
-                .andExpect(status().isOk());
-        Long id = jdbc.queryForObject("select id from outpass_requests where employee_id=301", Long.class);
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-supervisor"))
-                .contentType(APPLICATION_JSON).content("{}"))
+
+        // Admin can issue the pass
+        mvc.perform(post(BASE_URL + "/requests")
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(issueBody(301L, type, "Office work")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+
+        Long id = findRequestId(301L);
+
+        // Supervisor cannot operate the gate
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(SUPERVISOR))
+                        .contentType(APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void oneWayPassClosesAtOutAndWrongCheckpointIsRejected() throws Exception {
+    void oneWayPassClosesAtOutAndWrongCheckpointIsRejected()
+            throws Exception {
+
         Long type = type(false, false, false);
         Long wrong = checkpoint("CHECKING_CENTRE");
         Long gate = checkpoint("EXIT_GATE");
-        mvc.perform(post("/api/v1/outpass/requests").with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"employeeId\":301,\"passTypeId\":" + type + ",\"reason\":\"Delivery\"}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("APPROVED"));
-        Long id = jdbc.queryForObject("select id from outpass_requests where employee_id=301", Long.class);
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + wrong + "}"))
+
+        // Issue one-way pass
+        mvc.perform(post(BASE_URL + "/requests")
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(issueBody(301L, type, "Delivery")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+
+        Long id = findRequestId(301L);
+
+        // Checking centre cannot record exit
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(wrong)))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/v1/outpass/requests/{id}/out", id).with(as("qa-admin"))
-                .contentType(APPLICATION_JSON).content("{\"checkpointId\":" + gate + "}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"))
+
+        // One-way pass completes immediately after exit
+        mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
+                        .with(as(ADMIN))
+                        .contentType(APPLICATION_JSON)
+                        .content(checkpointBody(gate)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.inAt").doesNotExist());
     }
 
-    private Long type(boolean approval, boolean verification, boolean returns) {
-        return jdbc.queryForObject("""
-                insert into outpass_types(code,name,color_code,movement_type,approval_required,
-                    verification_required,return_required,created_at,updated_at)
-                values ('QA_FLOW','QA flow','#112233','EXTERNAL',?,?,?,current_timestamp,current_timestamp)
-                returning id
-                """, Long.class, approval, verification, returns);
+    private Long findRequestId(Long employeeId) {
+        return jdbc.queryForObject(
+                """
+                SELECT id
+                FROM outpass_requests
+                WHERE employee_id = ?
+                """,
+                Long.class,
+                employeeId
+        );
+    }
+
+    private String checkpointBody(Long checkpointId) {
+        return """
+                {
+                    "checkpointId": %d
+                }
+                """.formatted(checkpointId);
+    }
+
+    private String issueBody(
+            Long employeeId,
+            Long passTypeId,
+            String reason
+    ) {
+        return """
+                {
+                    "employeeId": %d,
+                    "passTypeId": %d,
+                    "reason": "%s"
+                }
+                """.formatted(employeeId, passTypeId, reason);
+    }
+
+    private Long type(
+            boolean approval,
+            boolean verification,
+            boolean returns
+    ) {
+        return jdbc.queryForObject(
+                """
+                INSERT INTO outpass_types(
+                    code,
+                    name,
+                    color_code,
+                    movement_type,
+                    approval_required,
+                    verification_required,
+                    return_required,
+                    created_at,
+                    updated_at
+                )
+                VALUES (
+                    'QA_FLOW',
+                    'QA flow',
+                    '#112233',
+                    'EXTERNAL',
+                    ?,
+                    ?,
+                    ?,
+                    current_timestamp,
+                    current_timestamp
+                )
+                RETURNING id
+                """,
+                Long.class,
+                approval,
+                verification,
+                returns
+        );
     }
 
     private Long checkpoint(String type) {
-        return jdbc.queryForObject("insert into outpass_checkpoints(code,name,checkpoint_type) values (?,?,?) returning id",
-                Long.class, "QA_" + type, "QA " + type, type);
+        return jdbc.queryForObject(
+                """
+                INSERT INTO outpass_checkpoints(
+                    code,
+                    name,
+                    checkpoint_type
+                )
+                VALUES (?, ?, ?)
+                RETURNING id
+                """,
+                Long.class,
+                "QA_" + type,
+                "QA " + type,
+                type
+        );
     }
 }

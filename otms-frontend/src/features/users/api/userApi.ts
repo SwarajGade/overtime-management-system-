@@ -15,10 +15,7 @@ import type {
 } from "../types/user.types";
 
 export const userApi = {
-  async getAvailableEmployees(): Promise<AvailableEmployee[]> {
-    const response = await apiClient.get<ApiResponse<AvailableEmployee[]>>("/users/available-employees");
-    return response.data.data;
-  },
+  
   async getUsers(
     params: UserFilters
   ): Promise<PageResponse<User>> {
@@ -78,12 +75,3 @@ export const userApi = {
     );
   },
 };
-
-export interface AvailableEmployee {
-  id: number;
-  employeeCode: string;
-  fullName: string;
-  departmentName: string;
-  designation: string | null;
-  email: string | null;
-}
