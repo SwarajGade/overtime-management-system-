@@ -16,6 +16,11 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: learnshopify4@gmail.com
+    password: lufk ymvt evby emzg
 
 server:
   port: 8083

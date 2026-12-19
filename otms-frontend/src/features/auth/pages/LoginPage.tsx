@@ -318,7 +318,7 @@ export default function LoginPage() {
 
       <Button
         component={Link}
-        to="/forgot-password"
+        to="/forgot-password/reset"
         fullWidth
         sx={{ mt: 2 }}
       >

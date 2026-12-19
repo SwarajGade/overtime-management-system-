@@ -14,8 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface UserRepository
-        extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
 
     Optional<User> findByUsername(String username);
 
@@ -38,4 +37,8 @@ public interface UserRepository
             ORDER BY u.username ASC
             """)
     List<String> findActiveUsernames();
+
+    Optional<User> findByEmailIgnoreCase(String email);
+
+    List<User> findAllByEmailIgnoreCaseAndActiveTrue(String email);
 }

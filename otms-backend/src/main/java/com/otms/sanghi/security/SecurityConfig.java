@@ -76,9 +76,12 @@ public class SecurityConfig {
                                                 // Public authentication API
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/login")
                                                 .permitAll()
-                                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/forgot-password/reset")
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/v1/auth/forgot-password/send-otp",
+                                                                "/api/v1/auth/forgot-password/verify-otp",
+                                                                "/api/v1/auth/forgot-password/reset")
                                                 .permitAll()
-                                                .requestMatchers(HttpMethod.GET,"/api/v1/auth/usernames")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/auth/usernames")
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/recovery-codes")
                                                 .hasRole("SUPER_ADMIN")
