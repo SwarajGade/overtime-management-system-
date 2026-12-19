@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Value;
+import com.otms.sanghi.role.service.RoleSelectionService;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -41,6 +42,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuditService audit;
+    private final RoleSelectionService roleSelectionService;
 
     @Value("${app.users.restrict-admin-creation:true}")
     private boolean restrictAdminCreation;
@@ -69,9 +71,8 @@ public class UserService {
         user.setEmail(normalizeEmail(request.email()));
         user.setPasswordHash(encodePassword(request.password()));
 
-        // Temporary compatibility with existing operational workflows.
-        user.setRole(resolveLegacyRole(assignedRoles));
-
+        user.setRole(
+                roleSelectionService.resolveLegacyRole(assignedRoles));
         user.setActive(true);
         user.setPasswordChangeRequired(true);
 
@@ -106,25 +107,7 @@ public class UserService {
                     "Only Super Admin can assign roles at present");
         }
 
-        List<Role> roles = roleRepository.findAllById(roleIds);
-
-        if (roles.size() != roleIds.size()) {
-            throw new BusinessException(
-                    "One or more selected roles do not exist");
-        }
-
-        if (roles.stream().anyMatch(role -> !role.isActive())) {
-            throw new BusinessException(
-                    "Inactive roles cannot be assigned");
-        }
-
-        if (roles.stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()))) {
-
-            throw new BusinessException(
-                    "Super Admin role cannot be assigned");
-        }
-
-        return roles;
+        return roleSelectionService.resolve(roleIds);
     }
 
     private RoleType resolveLegacyRole(List<Role> assignedRoles) {
@@ -188,40 +171,26 @@ public class UserService {
 
         User user = findUser(id);
 
-        if (user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
-            throw new BusinessException("Super Admin account is protected");
-        if (request.role() == RoleType.SUPER_ADMIN)
-            throw new BusinessException("Super Admin role cannot be assigned");
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && user.getUsername().equals(authentication.getName())
-                && request.role() != user.getRole())
-            throw new BusinessException("You cannot change your own role");
+        boolean protectedUser = user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()));
 
-        if (request.role() != RoleType.ADMIN) {
-            validateAdminRemoval(user);
+        if (protectedUser) {
+            throw new BusinessException(
+                    "Super Admin account is protected");
         }
 
         user.setFullName(request.fullName().trim());
         user.setEmail(normalizeEmail(request.email()));
-        if (request.role() != user.getRole()) {
-            if (authentication != null && authentication.getAuthorities().stream()
-                    .noneMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority())))
-                throw new BusinessException("Only Super Admin can change a user's role");
-            Role replacement = roleRepository.findByCode(request.role().name())
-                    .orElseThrow(() -> new BusinessException("Role not found"));
-            if (!replacement.isActive())
-                throw new BusinessException("Inactive role cannot be assigned");
-            String oldCode = user.getRole().name();
-            user.getRoles().removeIf(role -> role.getCode().equals(oldCode));
-            user.getRoles().add(replacement);
-            user.setRole(request.role());
-            user.setCredentialVersion(UUID.randomUUID());
-        }
 
-        User saved = userRepository.saveAndFlush(user);
-        audit.record("USER_UPDATE", "USER", saved.getId(), "Profile and primary role updated");
-        return userMapper.toResponse(saved);
+        User savedUser = userRepository.saveAndFlush(user);
+
+        audit.record(
+                "USER_UPDATE",
+                "USER",
+                savedUser.getId(),
+                "Profile details updated");
+
+        return userMapper.toResponse(savedUser);
     }
 
     @Transactional
@@ -299,14 +268,7 @@ public class UserService {
 
     private void validateAdminRemoval(User user) {
 
-        if (user.isActive()
-                && user.getRole() == RoleType.ADMIN
-                && userRepository.countByRoleAndActiveTrue(
-                        RoleType.ADMIN) <= 1) {
-
-            throw new BusinessException(
-                    "The last active administrator cannot be removed");
-        }
+        roleSelectionService.validateAdminRemoval(user);
     }
 
     private String encodePassword(String password) {

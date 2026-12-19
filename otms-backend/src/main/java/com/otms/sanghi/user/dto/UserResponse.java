@@ -3,6 +3,7 @@ package com.otms.sanghi.user.dto;
 import com.otms.common.enums.RoleType;
 
 import java.time.Instant;
+import java.util.List;
 
 public record UserResponse(
 
@@ -15,6 +16,15 @@ public record UserResponse(
         boolean passwordChangeRequired,
         Instant createdAt,
         Instant updatedAt,
-        Long employeeId
+        Long employeeId,
+        List<AssignedRole> assignedRoles
 
-) {}
+) {
+
+    public record AssignedRole(
+            Long id,
+            String code,
+            String name,
+            boolean active
+    ) {}
+}

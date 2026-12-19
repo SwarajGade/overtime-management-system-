@@ -1,20 +1,20 @@
 package com.otms.sanghi.role.service;
 
-import com.otms.sanghi.role.dto.AssignRolesRequest;
-import com.otms.sanghi.role.entity.Role;
-import com.otms.sanghi.role.repository.RoleRepository;
-import com.otms.sanghi.user.entity.User;
-import lombok.RequiredArgsConstructor;
-import com.otms.sanghi.user.repository.UserRepository;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.audit.service.AuditService;
+import com.otms.sanghi.role.dto.AssignRolesRequest;
+import com.otms.sanghi.role.entity.Role;
+import com.otms.sanghi.user.entity.User;
+import com.otms.sanghi.user.repository.UserRepository;
 
+import lombok.RequiredArgsConstructor;
 
-import java.util.HashSet;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -24,14 +24,18 @@ import java.util.UUID;
 public class UserRoleService {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
+    private final RoleSelectionService roleSelectionService;
     private final AuditService audit;
 
     @Transactional(readOnly = true)
     public List<Long> getRoleIds(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        return user.getRoles().stream().map(Role::getId).sorted().toList();
+
+        return findUser(userId)
+                .getRoles()
+                .stream()
+                .map(Role::getId)
+                .sorted()
+                .toList();
     }
 
     @Transactional
@@ -39,61 +43,77 @@ public class UserRoleService {
             Long userId,
             AssignRolesRequest request) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                        "User not found"));
+        User user = findUser(userId);
 
         boolean protectedUser =
-                "SUPER_ADMIN".equals(user.getRole().name())
-                || user.getRoles().stream()
-                    .anyMatch(role ->
+                user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(role ->
                         "SUPER_ADMIN".equals(role.getCode()));
 
         if (protectedUser) {
             throw new BusinessException(
-                    "Super Admin assignments are protected");
+                    "Super Admin assignments are protected"
+            );
         }
 
-        List<Role> roles = roleRepository
-                .findAllById(request.roleIds());
+        List<Role> selectedRoles =
+                roleSelectionService.resolve(
+                        request.roleIds()
+                );
 
-        if (roles.size() != request.roleIds().size()) {
+        RoleType legacyRole =
+                roleSelectionService.resolveLegacyRole(
+                        selectedRoles
+                );
 
-            throw new BusinessException(
-                    "One or more roles do not exist");
+        if (legacyRole != RoleType.ADMIN) {
+            roleSelectionService.validateAdminRemoval(user);
         }
 
-        if (roles.stream().anyMatch(role -> !role.isActive())) {
+        List<Long> previousRoleIds = user.getRoles()
+                .stream()
+                .map(Role::getId)
+                .sorted()
+                .toList();
 
-            throw new BusinessException(
-                    "Inactive roles cannot be assigned");
+        List<Long> newRoleIds = selectedRoles.stream()
+                .map(Role::getId)
+                .sorted()
+                .toList();
+
+        if (previousRoleIds.equals(newRoleIds)
+                && user.getRole() == legacyRole) {
+
+            return;
         }
 
-        if (roles.stream().anyMatch(role ->
-                "SUPER_ADMIN".equals(role.getCode()))) {
+        user.getRoles().clear();
+        user.getRoles().addAll(selectedRoles);
 
-            throw new BusinessException(
-                    "Super Admin role cannot be assigned");
-        }
+        // Synchronize the temporary legacy role.
+        user.setRole(legacyRole);
 
-        boolean primaryRolePresent = roles.stream()
-                .anyMatch(role ->
-                    role.getCode().equals(
-                        user.getRole().name()));
-
-        if (!primaryRolePresent) {
-
-            throw new BusinessException(
-                    "Existing primary role must be retained "
-                    + "during authorization migration");
-        }
-
-        user.setRoles(new HashSet<>(roles));
-
+        // Revoke access tokens issued before the role change.
         user.setCredentialVersion(UUID.randomUUID());
 
         userRepository.saveAndFlush(user);
-        audit.record("USER_ROLE_ASSIGN", "USER", user.getId(), "Role IDs: " + request.roleIds());
+
+        audit.record(
+                "USER_ROLE_ASSIGN",
+                "USER",
+                user.getId(),
+                "Previous roles: " + previousRoleIds
+                        + ", new roles: " + newRoleIds
+        );
+    }
+
+    private User findUser(Long userId) {
+
+        return userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found"
+                        )
+                );
     }
 }
