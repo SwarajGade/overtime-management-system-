@@ -7,7 +7,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  MenuItem,
   Stack,
   TextField,
 } from "@mui/material";
@@ -19,37 +18,29 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  updateUserSchema,
-} from "../schemas/userSchemas";
+import { updateUserSchema } from "../schemas/userSchemas";
 
-import type {
-  UpdateUserFormValues,
-} from "../schemas/userSchemas";
-
+import type { UpdateUserFormValues } from "../schemas/userSchemas";
 import type { User } from "../types/user.types";
 
 import { useUpdateUser } from "../hooks/useUsers";
-import { ROLE_LABELS } from "../../../config/constants";
 import { getErrorMessage } from "../../../utils/errorUtils";
 
 interface EditUserDialogProps {
   user: User;
-  canChangeRole: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
 
 export default function EditUserDialog({
   user,
-  canChangeRole,
   onClose,
   onSuccess,
 }: EditUserDialogProps) {
+
   const updateUser = useUpdateUser();
 
-  const [serverError, setServerError] =
-    useState("");
+  const [serverError, setServerError] = useState("");
 
   const {
     control,
@@ -57,30 +48,32 @@ export default function EditUserDialog({
     formState: { errors },
   } = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
+
     defaultValues: {
       fullName: user.fullName,
       email: user.email ?? "",
-      role: user.role,
     },
   });
 
   const onSubmit = async (
     values: UpdateUserFormValues
   ) => {
+
     setServerError("");
 
     try {
       await updateUser.mutateAsync({
         id: user.id,
+
         request: {
-          fullName: values.fullName,
-          email: values.email || null,
-          role: values.role,
+          fullName: values.fullName.trim(),
+          email: values.email.trim() || null,
         },
       });
 
       onSuccess();
       onClose();
+
     } catch (error) {
       setServerError(getErrorMessage(error));
     }
@@ -90,7 +83,9 @@ export default function EditUserDialog({
     <Dialog
       open
       onClose={() => {
-        if (!updateUser.isPending) onClose();
+        if (!updateUser.isPending) {
+          onClose();
+        }
       }}
       fullWidth
       maxWidth="sm"
@@ -99,10 +94,13 @@ export default function EditUserDialog({
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
-        <DialogTitle>Edit User</DialogTitle>
+        <DialogTitle>
+          Edit User
+        </DialogTitle>
 
         <DialogContent dividers>
           <Stack spacing={3}>
+
             {serverError && (
               <Alert severity="error">
                 {serverError}
@@ -136,7 +134,7 @@ export default function EditUserDialog({
               render={({ field }) => (
                 <TextField
                   {...field}
-                  label="Email Address"
+                  label="Email Address (optional)"
                   type="email"
                   error={!!errors.email}
                   helperText={errors.email?.message}
@@ -144,36 +142,11 @@ export default function EditUserDialog({
               )}
             />
 
-            <Controller
-              name="role"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Role"
-                  select
-                  disabled={!canChangeRole}
-                  required
-                  error={!!errors.role}
-                  helperText={errors.role?.message ?? (!canChangeRole ? "Only Super Admin can change roles" : undefined)}
-                >
-                  {Object.entries(ROLE_LABELS).map(
-                    ([value, label]) => (
-                      <MenuItem
-                        key={value}
-                        value={value}
-                      >
-                        {label}
-                      </MenuItem>
-                    )
-                  )}
-                </TextField>
-              )}
-            />
           </Stack>
         </DialogContent>
 
         <DialogActions sx={{ p: 2 }}>
+
           <Button
             onClick={onClose}
             disabled={updateUser.isPending}
@@ -190,6 +163,7 @@ export default function EditUserDialog({
               ? "Saving..."
               : "Save Changes"}
           </Button>
+
         </DialogActions>
       </form>
     </Dialog>

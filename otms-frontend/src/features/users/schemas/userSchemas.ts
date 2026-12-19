@@ -76,7 +76,6 @@ export const createUserSchema = z
 export const updateUserSchema = z.object({
   fullName: fullNameSchema,
   email: emailSchema,
-  role: roleSchema,
 });
 
 // Reset user password

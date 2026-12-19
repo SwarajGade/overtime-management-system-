@@ -89,6 +89,18 @@ export const roleApi = {
     return unwrap(data);
   },
 
+  getAssignedRoleIds: async (
+    userId: number,
+    signal?: AbortSignal
+  ): Promise<number[]> => {
+
+    const { data } = await apiClient.get<number[]>(
+      `/users/${userId}/roles`,
+      { signal }
+    );
+
+    return data;
+  },
   assignRoles: async (
     userId: number,
     request: AssignRolesRequest

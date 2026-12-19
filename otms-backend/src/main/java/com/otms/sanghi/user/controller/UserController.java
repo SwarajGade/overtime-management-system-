@@ -26,7 +26,6 @@ public class UserController {
         private final UserService userService;
         private final UserRoleService userRoleService;
 
-       
         @PostMapping
         public ResponseEntity<ApiResponse<UserResponse>> createUser(
                         @Valid @RequestBody CreateUserRequest request) {
@@ -39,14 +38,18 @@ public class UserController {
 
         @GetMapping
         public ApiResponse<Page<UserResponse>> getAllUsers(
+
                         @RequestParam(required = false) String search,
                         @RequestParam(required = false) RoleType role,
+                        @RequestParam(required = false) Long roleId,
+                        @RequestParam(required = false) Boolean unassigned,
                         @RequestParam(required = false) Boolean active,
                         @PageableDefault(size = 20, sort = "id") Pageable pageable) {
 
                 return ApiResponse.success(
                                 "Users retrieved successfully",
-                                userService.getAllUsers(search, role, active, pageable));
+                                userService.getAllUsers(search,role, roleId, unassigned,
+                                                active,pageable));
         }
 
         @GetMapping("/{id}")

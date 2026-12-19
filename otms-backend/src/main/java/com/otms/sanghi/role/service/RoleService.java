@@ -59,12 +59,12 @@ public class RoleService {
         return roleMapper.toResponse(saved);
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     public List<RoleResponse> getAllRoles(
             String search,
             Boolean active) {
 
-        String normalizedSearch =
-                search == null ? "" : search.trim();
+        String normalizedSearch = search == null ? "" : search.trim();
 
         return roleRepository
                 .searchRoles(normalizedSearch, active)
@@ -114,7 +114,7 @@ public class RoleService {
 
             throw new BusinessException(
                     "System roles cannot be deactivated "
-                    + "during authorization migration");
+                            + "during authorization migration");
         }
 
         role.setActive(request.active());
@@ -127,8 +127,7 @@ public class RoleService {
     private Role findRole(Long id) {
 
         return roleRepository.findById(id)
-                .orElseThrow(() ->
-                    new ResourceNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Role not found: " + id));
     }
 
@@ -140,7 +139,7 @@ public class RoleService {
 
             throw new ConflictException(
                     "Role was modified by another request. "
-                    + "Refresh and try again.");
+                            + "Refresh and try again.");
         }
     }
 }

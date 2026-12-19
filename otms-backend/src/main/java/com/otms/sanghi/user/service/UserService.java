@@ -131,32 +131,117 @@ public class UserService {
     }
 
     public Page<UserResponse> getAllUsers(
-            String search, RoleType role, Boolean active, Pageable pageable) {
+            String search,
+            RoleType role,
+            Long roleId,
+            Boolean unassigned,
+            Boolean active,
+            Pageable pageable) {
 
-        return userRepository.findAll((root, query, builder) -> {
-            var predicate = builder.conjunction();
-            var authentication = SecurityContextHolder.getContext().getAuthentication();
-            boolean superAdmin = authentication != null && authentication.getAuthorities().stream()
-                    .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
-            if (!superAdmin)
-                predicate = builder.and(predicate, builder.notEqual(root.get("role"), RoleType.SUPER_ADMIN));
-            if (search != null && !search.isBlank()) {
-                var pattern = "%" + search.strip().toLowerCase(java.util.Locale.ROOT)
-                        .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
-                predicate = builder.and(predicate, builder.or(
-                        builder.like(builder.lower(root.get("username")), pattern, '!'),
-                        builder.like(builder.lower(root.get("fullName")), pattern, '!'),
-                        builder.like(builder.lower(root.get("email")), pattern, '!')));
-            }
-            if (role != null) {
-                predicate = builder.and(predicate, builder.equal(root.get("role"), role));
-            }
-            if (active != null) {
-                predicate = builder.and(predicate, builder.equal(root.get("active"), active));
-            }
-            return predicate;
-        }, pageable)
-                .map(userMapper::toResponse);
+        return userRepository.findAll(
+                (root, query, builder) -> {
+
+                    var predicate = builder.conjunction();
+
+                    var authentication = SecurityContextHolder
+                            .getContext()
+                            .getAuthentication();
+
+                    boolean superAdmin = authentication != null
+                            && authentication.getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority -> "ROLE_SUPER_ADMIN"
+                                            .equals(
+                                                    authority.getAuthority()));
+
+                    // Preserve Super Admin visibility restriction
+                    if (!superAdmin) {
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.notEqual(
+                                        root.get("role"),
+                                        RoleType.SUPER_ADMIN));
+                    }
+
+                    // Search filter
+                    if (search != null && !search.isBlank()) {
+
+                        String pattern = "%"
+                                + search.strip()
+                                        .toLowerCase(Locale.ROOT)
+                                        .replace("!", "!!")
+                                        .replace("%", "!%")
+                                        .replace("_", "!_")
+                                + "%";
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.or(
+                                        builder.like(
+                                                builder.lower(
+                                                        root.get("username")),
+                                                pattern,
+                                                '!'),
+
+                                        builder.like(
+                                                builder.lower(
+                                                        root.get("fullName")),
+                                                pattern,
+                                                '!'),
+
+                                        builder.like(
+                                                builder.lower(
+                                                        root.get("email")),
+                                                pattern,
+                                                '!')));
+                    }
+
+                    // Legacy role filter
+                    if (role != null) {
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.equal(
+                                        root.get("role"),
+                                        role));
+                    }
+
+                    // Dynamic role ID filter
+                    if (roleId != null) {
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.equal(
+                                        root.join("roles").get("id"),
+                                        roleId));
+                    }
+
+                    // Users without any role assignment
+                    if (Boolean.TRUE.equals(unassigned)) {
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.isEmpty(
+                                        root.<Set<Role>>get("roles")));
+                    }
+
+                    // Active/inactive user filter
+                    if (active != null) {
+
+                        predicate = builder.and(
+                                predicate,
+                                builder.equal(
+                                        root.get("active"),
+                                        active));
+                    }
+
+                    return predicate;
+
+                },
+                pageable
+
+        ).map(userMapper::toResponse);
     }
 
     public UserResponse getUserById(Long id) {

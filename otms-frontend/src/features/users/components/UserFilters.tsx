@@ -9,16 +9,18 @@ import {
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 
-import type { RoleType } from "../../../types/common.types";
-
-import { ROLE_LABELS } from "../../../config/constants";
+import type { Role } from "../../roles/types/role.types";
 
 interface UserFiltersProps {
   search: string;
-  role: RoleType | "";
+  role: string;
+  roles: Role[];
+  rolesLoading: boolean;
+  rolesError?: string;
   status: string;
+
   onSearchChange: (value: string) => void;
-  onRoleChange: (value: RoleType | "") => void;
+  onRoleChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onReset: () => void;
 }
@@ -26,12 +28,16 @@ interface UserFiltersProps {
 export default function UserFilters({
   search,
   role,
+  roles,
+  rolesLoading,
+  rolesError,
   status,
   onSearchChange,
   onRoleChange,
   onStatusChange,
   onReset,
 }: UserFiltersProps) {
+
   return (
     <Box
       sx={{
@@ -48,6 +54,7 @@ export default function UserFilters({
         mb: 2,
       }}
     >
+
       {/* Search */}
       <TextField
         fullWidth
@@ -72,16 +79,23 @@ export default function UserFilters({
         }}
       />
 
-      {/* Role Filter */}
+      {/* Dynamic Role Filter */}
       <TextField
         fullWidth
         select
         size="small"
         label="Role"
         value={role}
+        disabled={rolesLoading || !!rolesError}
+        error={!!rolesError}
+        helperText={
+          rolesLoading
+            ? "Loading roles..."
+            : rolesError
+        }
         sx={{ minWidth: 0 }}
         onChange={(event) =>
-          onRoleChange(event.target.value as RoleType | "")
+          onRoleChange(event.target.value)
         }
         slotProps={{
           inputLabel: {
@@ -92,13 +106,35 @@ export default function UserFilters({
           },
         }}
       >
-        <MenuItem value="">All Roles</MenuItem>
 
-        {Object.entries(ROLE_LABELS).map(([value, label]) => (
-          <MenuItem key={value} value={value}>
-            {label}
+        <MenuItem value="">
+          All Roles
+        </MenuItem>
+
+        <MenuItem value="UNASSIGNED">
+          Not assigned
+        </MenuItem>
+
+        {role !== "" &&
+          role !== "UNASSIGNED" &&
+          !roles.some(
+            (item) => String(item.id) === role
+          ) && (
+            <MenuItem value={role} disabled>
+              Previously selected role
+            </MenuItem>
+          )}
+
+        {roles.map((item) => (
+          <MenuItem
+            key={item.id}
+            value={String(item.id)}
+          >
+            {item.name}
+            {!item.active ? " (inactive)" : ""}
           </MenuItem>
         ))}
+
       </TextField>
 
       {/* Status Filter */}
@@ -121,12 +157,22 @@ export default function UserFilters({
           },
         }}
       >
-        <MenuItem value="">All Statuses</MenuItem>
-        <MenuItem value="active">Active</MenuItem>
-        <MenuItem value="inactive">Inactive</MenuItem>
+
+        <MenuItem value="">
+          All Statuses
+        </MenuItem>
+
+        <MenuItem value="active">
+          Active
+        </MenuItem>
+
+        <MenuItem value="inactive">
+          Inactive
+        </MenuItem>
+
       </TextField>
 
-      {/* Reset */}
+      {/* Reset Filters */}
       <Button
         fullWidth
         variant="outlined"
@@ -141,6 +187,7 @@ export default function UserFilters({
       >
         Reset
       </Button>
+
     </Box>
   );
 }

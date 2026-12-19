@@ -20,7 +20,7 @@ import {
   type GridPaginationModel,
 } from "@mui/x-data-grid";
 
-import UserRoleChip from "./UserRoleChip";
+import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
 import type { User } from "../types/user.types";
 
@@ -30,11 +30,14 @@ interface UserTableProps {
   loading: boolean;
   currentUserId?: number;
   paginationModel: GridPaginationModel;
-  onPaginationChange: (model: GridPaginationModel) => void;
+  onPaginationChange: (
+    model: GridPaginationModel
+  ) => void;
   onEdit: (user: User) => void;
   onResetPassword: (user: User) => void;
   onStatusChange: (user: User) => void;
   onRoles: (user: User) => void;
+  onRights: (user: User) => void;
   canAssignRoles: boolean;
 }
 
@@ -48,6 +51,7 @@ export default function UserTable({
   onEdit,
   onResetPassword,
   onStatusChange,
+  onRights,
   onRoles,
   canAssignRoles,
 }: UserTableProps) {
@@ -82,13 +86,45 @@ export default function UserTable({
         renderCell: ({ row }) => row.email || "—",
       },
       {
-        field: "role",
+        field: "assignedRoles",
         headerName: "Role",
-        minWidth: 185,
+        width: 200,
         sortable: false,
-        renderCell: ({ row }) => (
-          <UserRoleChip role={row.role} />
-        ),
+
+        renderCell: ({ row }) => {
+
+          const roles = row.assignedRoles;
+
+          if (!roles) {
+            return "Unavailable";
+          }
+
+          const label = roles
+            .map((role) =>
+              role.active
+                ? role.name
+                : `${role.name} (inactive)`
+            )
+            .join(", ") || "Not assigned";
+
+          return (
+            <Tooltip title={label}>
+
+              <Chip
+                label={label}
+                size="small"
+                variant="outlined"
+                color={
+                  roles.some((role) => role.active)
+                    ? "info"
+                    : "default"
+                }
+                sx={{ maxWidth: "100%" }}
+              />
+
+            </Tooltip>
+          );
+        },
       },
       {
         field: "active",
@@ -112,14 +148,14 @@ export default function UserTable({
         renderCell: ({ row }) =>
           row.createdAt
             ? new Date(row.createdAt).toLocaleDateString(
-                "en-IN",
-                {
-                  timeZone: "Asia/Kolkata",
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                }
-              )
+              "en-IN",
+              {
+                timeZone: "Asia/Kolkata",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              }
+            )
             : "—",
       },
       {
@@ -135,7 +171,10 @@ export default function UserTable({
             user.id === currentUserId;
 
           const isSuperAdmin =
-            user.role === "SUPER_ADMIN";
+            user.role === "SUPER_ADMIN" ||
+            !!user.assignedRoles?.some(
+              (role) => role.code === "SUPER_ADMIN"
+            );
 
           const isProtected =
             isCurrentUser || isSuperAdmin;
@@ -151,8 +190,49 @@ export default function UserTable({
             >
               {/* Edit User */}
 
-              {canAssignRoles && <Tooltip title="Assign application rights"><span><IconButton size="small" disabled={isProtected} aria-label={`Assign rights to ${user.username}`} onClick={() => onRoles(user)}><AdminPanelSettingsOutlinedIcon fontSize="small" /></IconButton></span></Tooltip>}
+              {canAssignRoles && (
+                <>
 
+                  {/* Assign Role */}
+                  <Tooltip title="Assign Role">
+
+                    <span>
+
+                      <IconButton
+                        size="small"
+                        disabled={isProtected}
+                        aria-label={`Assign role to ${user.username}`}
+                        onClick={() => onRoles(user)}
+                      >
+                        <GroupOutlinedIcon fontSize="small" />
+                      </IconButton>
+
+                    </span>
+
+                  </Tooltip>
+
+                  {/* Manage Individual Rights */}
+                  <Tooltip title="Manage Rights">
+
+                    <span>
+
+                      <IconButton
+                        size="small"
+                        disabled={isProtected}
+                        aria-label={`Manage rights for ${user.username}`}
+                        onClick={() => onRights(user)}
+                      >
+                        <AdminPanelSettingsOutlinedIcon
+                          fontSize="small"
+                        />
+                      </IconButton>
+
+                    </span>
+
+                  </Tooltip>
+
+                </>
+              )}
               <Tooltip
                 title={
                   isProtected

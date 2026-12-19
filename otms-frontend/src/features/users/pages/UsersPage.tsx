@@ -23,9 +23,10 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog";
 import CreateUserDialog from "../components/CreateUserDialog";
 import EditUserDialog from "../components/EditUserDialog";
 import ResetPasswordDialog from "../components/ResetPasswordDialog";
-import UserFilters from "../../users/components/UserFilters";
-import UserTable from "../../users/components/UserTable";
+import UserFilters from "../components/UserFilters";
+import UserTable from "../components/UserTable";
 import UserPermissionsDialog from "../components/UserPermissionsDialog";
+import UserRolesDialog from "../components/UserRolesDialog";
 
 import {
   useUsers,
@@ -36,7 +37,7 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { getErrorMessage } from "../../../utils/errorUtils";
 
 import type { User } from "../types/user.types";
-import type { RoleType } from "../../../types/common.types";
+import { useRoles } from "../../roles/hooks/useRoles";
 
 type Notification = {
   message: string;
@@ -44,11 +45,24 @@ type Notification = {
 };
 
 export default function UsersPage() {
+
   const { user: currentUser } = useAuth();
+
+  const canAssignRoles =
+    currentUser?.role === "SUPER_ADMIN";
+
+  const { roles, rolesQuery } = useRoles();
+
+  const filterRoles = canAssignRoles
+    ? roles
+    : roles.filter(
+      (role) => role.code !== "SUPER_ADMIN"
+    );
 
   // Filters
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState<RoleType | "">("");
+
+  const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
 
   // Pagination
@@ -59,11 +73,23 @@ export default function UsersPage() {
     });
 
   // Dialogs
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editUser, setEditUser] = useState<User | null>(null);
-  const [passwordUser, setPasswordUser] = useState<User | null>(null);
-  const [statusUser, setStatusUser] = useState<User | null>(null);
-  const [rolesUser, setRolesUser] = useState<User | null>(null);
+  const [createOpen, setCreateOpen] =
+    useState(false);
+
+  const [editUser, setEditUser] =
+    useState<User | null>(null);
+
+  const [passwordUser, setPasswordUser] =
+    useState<User | null>(null);
+
+  const [statusUser, setStatusUser] =
+    useState<User | null>(null);
+
+  const [rolesUser, setRolesUser] =
+    useState<User | null>(null);
+
+  const [rightsUser, setRightsUser] =
+    useState<User | null>(null);
 
   // Notifications
   const [notification, setNotification] =
@@ -75,8 +101,18 @@ export default function UsersPage() {
     size: paginationModel.pageSize,
     sort: "id,desc",
     search: search.trim() || undefined,
-    role: role || undefined,
-    active: status ? status === "active" : undefined,
+    roleId:
+      role && role !== "UNASSIGNED"
+        ? Number(role)
+        : undefined,
+    unassigned:
+      role === "UNASSIGNED"
+        ? true
+        : undefined,
+    active:
+      status
+        ? status === "active"
+        : undefined,
   });
 
   const updateStatus = useUpdateUserStatus();
@@ -99,12 +135,14 @@ export default function UsersPage() {
     resetPagination();
   };
 
-  const handleRoleChange = (value: RoleType | "") => {
+  const handleRoleChange = (value: string) => {
     setRole(value);
     resetPagination();
   };
 
-  const handleStatusFilterChange = (value: string) => {
+  const handleStatusFilterChange = (
+    value: string
+  ) => {
     setStatus(value);
     resetPagination();
   };
@@ -133,11 +171,13 @@ export default function UsersPage() {
 
   // User activation/deactivation
   const handleStatusChange = async () => {
+
     if (!statusUser || updateStatus.isPending) {
       return;
     }
 
     try {
+
       await updateStatus.mutateAsync({
         id: statusUser.id,
         request: {
@@ -152,6 +192,7 @@ export default function UsersPage() {
       );
 
       setStatusUser(null);
+
     } catch (error) {
       showError(getErrorMessage(error));
     }
@@ -263,17 +304,25 @@ export default function UsersPage() {
         <UserFilters
           search={search}
           role={role}
+          roles={filterRoles}
+          rolesLoading={rolesQuery.isPending}
+          rolesError={
+            rolesQuery.isError
+              ? getErrorMessage(rolesQuery.error)
+              : undefined
+          }
           status={status}
           onSearchChange={handleSearchChange}
           onRoleChange={handleRoleChange}
           onStatusChange={handleStatusFilterChange}
           onReset={handleResetFilters}
         />
-
         {/* User Table */}
         <UserTable
           users={usersQuery.data?.content ?? []}
-          totalUsers={usersQuery.data?.totalElements ?? 0}
+          totalUsers={
+            usersQuery.data?.totalElements ?? 0
+          }
           loading={usersQuery.isFetching}
           currentUserId={currentUser?.id}
           paginationModel={paginationModel}
@@ -282,7 +331,8 @@ export default function UsersPage() {
           onResetPassword={setPasswordUser}
           onStatusChange={setStatusUser}
           onRoles={setRolesUser}
-          canAssignRoles={currentUser?.role === "SUPER_ADMIN"}
+          onRights={setRightsUser}
+          canAssignRoles={canAssignRoles}
         />
       </Paper>
 
@@ -300,11 +350,42 @@ export default function UsersPage() {
         <EditUserDialog
           key={editUser.id}
           user={editUser}
-          canChangeRole={currentUser?.role === "SUPER_ADMIN"}
           onClose={() => setEditUser(null)}
           onSuccess={() =>
             showSuccess("User updated successfully")
           }
+        />
+      )}
+
+      {/* Assign Role Dialog */}
+      {rolesUser && canAssignRoles && (
+        <UserRolesDialog
+          key={rolesUser.id}
+          user={rolesUser}
+          onClose={() => setRolesUser(null)}
+          onSaved={() => {
+            setRolesUser(null);
+
+            showSuccess(
+              "User role updated successfully"
+            );
+          }}
+        />
+      )}
+
+      {/* Individual Rights Dialog */}
+      {rightsUser && canAssignRoles && (
+        <UserPermissionsDialog
+          key={rightsUser.id}
+          user={rightsUser}
+          onClose={() => setRightsUser(null)}
+          onSaved={() => {
+            setRightsUser(null);
+
+            showSuccess(
+              "Individual rights updated successfully"
+            );
+          }}
         />
       )}
 
@@ -358,13 +439,16 @@ export default function UsersPage() {
         }}
       >
         <Alert
-          severity={notification?.severity ?? "success"}
+          severity={
+            notification?.severity ?? "success"
+          }
           variant="filled"
           onClose={() => setNotification(null)}
         >
           {notification?.message}
         </Alert>
       </Snackbar>
+
     </Box>
   );
 }
