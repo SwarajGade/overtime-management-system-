@@ -185,7 +185,8 @@ public class SecurityConfig {
 
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/permissions")
                                                 .hasRole("SUPER_ADMIN")
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/permissions", "/api/v1/permissions/**")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/permissions",
+                                                                "/api/v1/permissions/**")
                                                 .hasAuthority(PermissionCodes.PERMISSION_VIEW)
                                                 .requestMatchers(HttpMethod.PUT, "/api/v1/permissions/*")
                                                 .hasAuthority(PermissionCodes.PERMISSION_UPDATE)
@@ -197,7 +198,8 @@ public class SecurityConfig {
                                                 // APPLICATION MANAGEMENT
                                                 // ==================================================
 
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications", "/api/v1/applications/**")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/applications",
+                                                                "/api/v1/applications/**")
                                                 .hasAuthority(PermissionCodes.APPLICATION_VIEW)
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/applications")
                                                 .hasAuthority(PermissionCodes.APPLICATION_CREATE)
@@ -526,6 +528,19 @@ public class SecurityConfig {
                                                                 "/api/v1/assignments/**")
                                                 .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
 
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/assignments/hierarchy",
+                                                                "/api/v1/assignments/hierarchy/**")
+                                                .hasAnyAuthority(
+                                                                PermissionCodes.EMPLOYEE_ASSIGN,
+                                                                PermissionCodes.ASSIGNMENT_SCOPE_ALL_READ)
+
+                                                .requestMatchers(
+                                                                "/api/v1/assignments/hierarchy",
+                                                                "/api/v1/assignments/hierarchy/**")
+                                                .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
+
                                                 // ==================================================
                                                 // OVERTIME MANAGEMENT
                                                 // ==================================================
@@ -543,9 +558,12 @@ public class SecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/api/v1/overtime/*")
                                                 .hasAnyAuthority(PermissionCodes.OT_REQUEST_VIEW,
-                                                                PermissionCodes.OT_PRODUCTION_APPROVE, PermissionCodes.OT_PRODUCTION_REJECT,
-                                                                PermissionCodes.OT_GENERAL_MANAGER_APPROVE, PermissionCodes.OT_GENERAL_MANAGER_REJECT,
-                                                                PermissionCodes.OT_MANAGEMENT_APPROVE, PermissionCodes.OT_MANAGEMENT_REJECT)
+                                                                PermissionCodes.OT_PRODUCTION_APPROVE,
+                                                                PermissionCodes.OT_PRODUCTION_REJECT,
+                                                                PermissionCodes.OT_GENERAL_MANAGER_APPROVE,
+                                                                PermissionCodes.OT_GENERAL_MANAGER_REJECT,
+                                                                PermissionCodes.OT_MANAGEMENT_APPROVE,
+                                                                PermissionCodes.OT_MANAGEMENT_REJECT)
 
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/overtime/*/submit")
                                                 .hasAuthority(PermissionCodes.OT_REQUEST_SUBMIT)
@@ -565,9 +583,12 @@ public class SecurityConfig {
                                                                 HttpMethod.GET,
                                                                 "/api/v1/approvals/history/**")
                                                 .hasAnyAuthority(PermissionCodes.OT_REQUEST_VIEW,
-                                                                PermissionCodes.OT_PRODUCTION_APPROVE, PermissionCodes.OT_PRODUCTION_REJECT,
-                                                                PermissionCodes.OT_GENERAL_MANAGER_APPROVE, PermissionCodes.OT_GENERAL_MANAGER_REJECT,
-                                                                PermissionCodes.OT_MANAGEMENT_APPROVE, PermissionCodes.OT_MANAGEMENT_REJECT)
+                                                                PermissionCodes.OT_PRODUCTION_APPROVE,
+                                                                PermissionCodes.OT_PRODUCTION_REJECT,
+                                                                PermissionCodes.OT_GENERAL_MANAGER_APPROVE,
+                                                                PermissionCodes.OT_GENERAL_MANAGER_REJECT,
+                                                                PermissionCodes.OT_MANAGEMENT_APPROVE,
+                                                                PermissionCodes.OT_MANAGEMENT_REJECT)
 
                                                 // ==================================================
                                                 // PRODUCTION APPROVAL

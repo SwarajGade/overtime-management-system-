@@ -1,4 +1,5 @@
 package com.otms.approval.service;
+
 import com.otms.sanghi.audit.service.AuditService;
 
 import com.otms.approval.dto.ApprovalDecisionRequest;
@@ -10,6 +11,7 @@ import com.otms.approval.mapper.ApprovalMapper;
 import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 import com.otms.common.enums.OvertimeStatus;
+import com.otms.common.enums.RoleType;
 import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.PermissionCodes;
 import com.otms.assignment.repository.AssignmentRepository;
@@ -70,14 +72,16 @@ public class GeneralManagerApprovalService {
     public Page<OvertimeResponse> getRequests(OvertimeStatus status, Long departmentId,
             LocalDate from, LocalDate to, Pageable pageable) {
         requireApprovalAccess();
-        if (status == OvertimeStatus.DRAFT) throw new BusinessException("Draft requests are not visible");
+        if (status == OvertimeStatus.DRAFT)
+            throw new BusinessException("Draft requests are not visible");
         if (departmentId != null && !departments.existsById(departmentId)) {
             throw new ResourceNotFoundException("Department not found");
         }
         LocalDate today = LocalDate.now(clock);
         LocalDate start = from == null ? today.minusDays(30) : from;
         LocalDate end = to == null ? today.plusDays(30) : to;
-        if (start.isAfter(end)) throw new BusinessException("Invalid date range");
+        if (start.isAfter(end))
+            throw new BusinessException("Invalid date range");
         Set<OvertimeStatus> statuses = status == null ? VISIBLE : Set.of(status);
         if (authorization.hasPermission(PermissionCodes.OT_GENERAL_MANAGER_SCOPE_ALL)) {
             return (departmentId == null
@@ -85,53 +89,112 @@ public class GeneralManagerApprovalService {
                     : requests.findManagementRequestsByDepartment(departmentId, statuses, start, end, pageable))
                     .map(overtimeMapper::toResponse);
         }
-        if (departmentId != null) access.requireDepartmentAccess(departmentId);
+        if (departmentId != null)
+            access.requireDepartmentAccess(departmentId);
         var ids = departmentId == null
                 ? assignments.findAssignedDepartmentIds(access.getCurrentUserId())
                 : java.util.List.of(departmentId);
         return ids.isEmpty() ? Page.empty(pageable)
                 : requests.findDepartmentRequests(ids, statuses, start, end, pageable)
-                .map(overtimeMapper::toResponse);
+                        .map(overtimeMapper::toResponse);
     }
 
     @Transactional
-    public ApprovalResponse decide(Long requestId, ApprovalDecisionRequest decision) {
+    public ApprovalResponse decide(
+            Long requestId,
+            ApprovalDecisionRequest decision) {
+
         masterDataLock.acquire();
+
         authorization.requirePermission(decisionPermission(decision));
+
         User approver = currentUser();
-        OvertimeRequest request = requests.findByIdForUpdate(requestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Overtime request not found"));
-        requireScope(request.getDepartment().getId());
-        if (request.getSupervisor().getId().equals(approver.getId()))
-            throw new AccessDeniedException("Cannot approve your own request");
+
+        boolean isSuperAdmin = approver.getRole() == RoleType.SUPER_ADMIN;
+
+        OvertimeRequest request = requests
+                .findByIdForUpdate(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Overtime request not found"));
+
+        // Department scope and self-approval restrictions
+        if (!isSuperAdmin) {
+
+            requireScope(request.getDepartment().getId());
+
+            if (request.getSupervisor().getId().equals(approver.getId())) {
+                throw new AccessDeniedException(
+                        "Cannot approve your own request");
+            }
+        }
+
+        // Validate current status
         if (request.getStatus() != OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL) {
-            throw new ConflictException("Request is not pending general manager approval");
+
+            throw new ConflictException(
+                    "Request is not pending general manager approval");
         }
-        boolean currentProductionApproval = history.existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
-                requestId, ApprovalLevel.PRODUCTION, ApprovalDecision.APPROVED,
-                OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL);
-        boolean legacyProductionApproval = history.existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
-                requestId, ApprovalLevel.PRODUCTION, ApprovalDecision.APPROVED,
-                OvertimeStatus.PENDING_MANAGEMENT_APPROVAL);
+
+        // Validate previous production approval
+        boolean currentProductionApproval = history
+                .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
+                        requestId,
+                        ApprovalLevel.PRODUCTION,
+                        ApprovalDecision.APPROVED,
+                        OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL);
+
+        boolean legacyProductionApproval = history
+                .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
+                        requestId,
+                        ApprovalLevel.PRODUCTION,
+                        ApprovalDecision.APPROVED,
+                        OvertimeStatus.PENDING_MANAGEMENT_APPROVAL);
+
         if (!currentProductionApproval && !legacyProductionApproval) {
-            throw new ConflictException("Valid production approval is required");
+            throw new ConflictException(
+                    "Valid production approval is required");
         }
-        if (history.existsByOvertimeRequest_IdAndApprovalLevel(requestId, ApprovalLevel.GENERAL_MANAGER)) {
-            throw new ConflictException("General manager decision already recorded");
+
+        // Prevent duplicate approval
+        if (history.existsByOvertimeRequest_IdAndApprovalLevel(
+                requestId,
+                ApprovalLevel.GENERAL_MANAGER)) {
+
+            throw new ConflictException(
+                    "General manager decision already recorded");
         }
-        String remarks = decision.remarks() == null || decision.remarks().isBlank()
-                ? null : decision.remarks().trim();
-        if (decision.decision() == null) throw new BusinessException("Approval decision is required");
-        if (decision.decision() == ApprovalDecision.REJECTED && remarks == null) {
-            throw new BusinessException("Rejection remarks are mandatory");
+
+        // Validate decision and remarks
+        String remarks = decision.remarks() == null
+                || decision.remarks().isBlank()
+                        ? null
+                        : decision.remarks().trim();
+
+        if (decision.decision() == null) {
+            throw new BusinessException(
+                    "Approval decision is required");
         }
+
+        if (decision.decision() == ApprovalDecision.REJECTED
+                && remarks == null) {
+
+            throw new BusinessException(
+                    "Rejection remarks are mandatory");
+        }
+
         if (remarks != null && remarks.length() > 1000) {
-            throw new BusinessException("Remarks cannot exceed 1000 characters");
+            throw new BusinessException(
+                    "Remarks cannot exceed 1000 characters");
         }
+
+        // Resolve next status
         OvertimeStatus next = decision.decision() == ApprovalDecision.APPROVED
                 ? OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
                 : OvertimeStatus.GENERAL_MANAGER_REJECTED;
+
+        // Create approval history
         OvertimeApprovalHistory entry = new OvertimeApprovalHistory();
+
         entry.setOvertimeRequest(request);
         entry.setApprover(approver);
         entry.setApproverName(approver.getFullName());
@@ -141,11 +204,21 @@ public class GeneralManagerApprovalService {
         entry.setNewStatus(next);
         entry.setRemarks(remarks);
         entry.setDecidedAt(clock.instant());
+
+        // Update request
         request.setStatus(next);
         requests.saveAndFlush(request);
         var savedEntry = history.saveAndFlush(entry);
-        audit.record("OT_GENERAL_MANAGER_" + decision.decision(), "OVERTIME_REQUEST", request.getId(), null);
-        return new ApprovalResponse(overtimeMapper.toResponse(request),
+
+        // Record audit
+        audit.record(
+                "OT_GENERAL_MANAGER_" + decision.decision(),
+                "OVERTIME_REQUEST",
+                request.getId(),
+                null);
+
+        return new ApprovalResponse(
+                overtimeMapper.toResponse(request),
                 approvalMapper.toResponse(savedEntry));
     }
 
@@ -155,9 +228,11 @@ public class GeneralManagerApprovalService {
     }
 
     private String decisionPermission(ApprovalDecisionRequest decision) {
-        if (decision.decision() == null) throw new BusinessException("Approval decision is required");
+        if (decision.decision() == null)
+            throw new BusinessException("Approval decision is required");
         return decision.decision() == ApprovalDecision.APPROVED
-                ? PermissionCodes.OT_GENERAL_MANAGER_APPROVE : PermissionCodes.OT_GENERAL_MANAGER_REJECT;
+                ? PermissionCodes.OT_GENERAL_MANAGER_APPROVE
+                : PermissionCodes.OT_GENERAL_MANAGER_REJECT;
     }
 
     private void requireScope(Long departmentId) {

@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.report.dto.ReportDepartmentOption;
 import com.otms.report.dto.ReportScope;

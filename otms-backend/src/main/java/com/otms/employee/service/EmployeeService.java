@@ -441,11 +441,8 @@ public class EmployeeService {
                                 PermissionCodes.OT_REQUEST_SUBMIT)) {
 
                         List<Long> employeeIds = assignmentRepository
-                                        .findSupervisorAssignments(userId)
-                                        .stream()
-                                        .map(SupervisorAssignmentResponse::employeeId)
-                                        .toList();
-
+                                        .findEffectiveEmployeeIds(userId);
+                                        
                         specification = specification.and(
                                         EmployeeSpecification.assignedToSupervisor(
                                                         userId,

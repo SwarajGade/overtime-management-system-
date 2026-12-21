@@ -25,6 +25,8 @@ import type { ApiResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAccess } from "../auth/hooks/useAccess";
 import { useAuth } from "../auth/hooks/useAuth";
+import { Tabs, Tab } from "@mui/material";
+import ReportingHierarchyPanel from "./ReportingHierarchyPanel";
 
 interface EligibleUser {
   id: number;
@@ -87,7 +89,7 @@ const MAX_EMPLOYEE_SELECTION = 500;
 
 // Assignments Page
 
-export default function AssignmentsPage() {
+function WorkforceAssignments() {
   const client = useQueryClient();
   const access = useAccess();
   const { user: currentUser } = useAuth();
@@ -363,7 +365,6 @@ export default function AssignmentsPage() {
 
   return (
     <>
-      <PageHeader title="Assignments" />
 
       <Stack spacing={2}>
         {/* Error notification */}
@@ -670,5 +671,27 @@ export default function AssignmentsPage() {
         onConfirm={() => mutation.mutate("remove")}
       />
     </>
+  );
+}
+export default function AssignmentsPage() {
+  const [tab, setTab] = useState(0);
+
+  return (
+    <Stack spacing={3}>
+      <PageHeader title="Assignments" />
+
+      <Tabs
+        value={tab}
+        onChange={(_, value) => setTab(value)}
+        variant="scrollable"
+      >
+        <Tab label="Workforce Assignments" />
+        <Tab label="Reporting Hierarchy" />
+      </Tabs>
+
+      {tab === 0 && <WorkforceAssignments />}
+
+      {tab === 1 && <ReportingHierarchyPanel />}
+    </Stack>
   );
 }

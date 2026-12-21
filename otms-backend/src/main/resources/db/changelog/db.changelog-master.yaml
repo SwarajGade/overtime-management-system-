@@ -163,3 +163,10 @@ databaseChangeLog:
   - include:
       file: changes/053-ot-backdate-reason.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/054-create-user-reporting-hierarchy.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/055-workforce-reporting-scope.sql
+      relativeToChangelogFile: true
+

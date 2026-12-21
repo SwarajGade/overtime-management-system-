@@ -100,13 +100,9 @@ public class ProductionApprovalController {
                         @Valid @RequestBody ApprovalDecisionRequest request) {
 
                 return ApiResponse.success(
-
                                 "Production decision recorded successfully",
-
                                 productionApprovalService.decide(
-
                                                 requestId,
-
                                                 request));
         }
 

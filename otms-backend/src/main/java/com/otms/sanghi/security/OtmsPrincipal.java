@@ -4,10 +4,12 @@ import java.io.Serial;
 import java.util.Collection;
 import java.util.UUID;
 
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
+import com.otms.sanghi.user.entity.User;
 
-public final class OtmsPrincipal extends User {
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+public final class OtmsPrincipal
+        extends org.springframework.security.core.userdetails.User {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -15,14 +17,15 @@ public final class OtmsPrincipal extends User {
     public static final String CHANGE_TEMPORARY_PASSWORD =
             "CHANGE_TEMPORARY_PASSWORD";
 
+    private final Long userId;
+
     private final UUID credentialVersion;
 
     private final boolean passwordChangeRequired;
 
     public OtmsPrincipal(
-            com.otms.sanghi.user.entity.User user,
-            Collection<String> authorities
-    ) {
+            User user,
+            Collection<String> authorities) {
 
         super(
                 user.getUsername(),
@@ -36,11 +39,16 @@ public final class OtmsPrincipal extends User {
                         .toList()
         );
 
-        this.credentialVersion =
-                user.getCredentialVersion();
+        this.userId = user.getId();
+
+        this.credentialVersion = user.getCredentialVersion();
 
         this.passwordChangeRequired =
                 user.isPasswordChangeRequired();
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public UUID getCredentialVersion() {

@@ -45,50 +45,57 @@ public class ReportRepository {
             ReportScope scope) {
 
         String sql = """
-                SELECT
-                    e.id,
-                    e.employee_code,
-                    e.full_name AS employee_name,
-                    e.department_id
+                                SELECT
+                                    e.id,
+                                    e.employee_code,
+                                    e.full_name AS employee_name,
+                                    e.department_id
 
-                FROM employees e
+                                FROM employees e
 
-                JOIN departments d
-                    ON d.id = e.department_id
+                                JOIN departments d
+                                    ON d.id = e.department_id
 
-                WHERE (
-                    CAST(:departmentId AS BIGINT) IS NULL
-                    OR e.department_id = :departmentId
+                                WHERE (
+                                    CAST(:departmentId AS BIGINT) IS NULL
+                                    OR e.department_id = :departmentId
+                                )
+
+                                AND (
+                                    :global = TRUE
+
+                                    OR (
+                                        :departmentAccess = TRUE AND d.active = TRUE
+                                        AND EXISTS (
+                                            SELECT 1
+                                            FROM user_departments ud
+                                            WHERE ud.department_id = e.department_id
+                                              AND ud.user_id = :userId
+                                        )
+                                    )
+
+                                    OR (
+                                        EXISTS (
+                                            SELECT 1
+                                            FROM ot_request_items i
+                                            JOIN ot_requests r
+                                                ON r.id = i.ot_request_id
+                                            WHERE i.employee_id = e.id
+                                              AND r.supervisor_id = :userId
+                                              AND r.department_id = e.department_id
+                                        )
+                                    )
+                                        OR EXISTS (
+                    SELECT 1
+                    FROM effective_employee_supervision ees
+                    WHERE ees.supervisor_id = :userId
+                      AND ees.employee_id = e.id
+                      AND ees.department_id = e.department_id
                 )
+                                )
 
-                AND (
-                    :global = TRUE
-
-                    OR (
-                        :departmentAccess = TRUE AND d.active = TRUE
-                        AND EXISTS (
-                            SELECT 1
-                            FROM user_departments ud
-                            WHERE ud.department_id = e.department_id
-                              AND ud.user_id = :userId
-                        )
-                    )
-
-                    OR (
-                        EXISTS (
-                            SELECT 1
-                            FROM ot_request_items i
-                            JOIN ot_requests r
-                                ON r.id = i.ot_request_id
-                            WHERE i.employee_id = e.id
-                              AND r.supervisor_id = :userId
-                              AND r.department_id = e.department_id
-                        )
-                    )
-                )
-
-                ORDER BY e.full_name, e.employee_code
-                """;
+                                ORDER BY e.full_name, e.employee_code
+                                """;
 
         MapSqlParameterSource parameters = new MapSqlParameterSource()
                 .addValue("departmentId", departmentId)
@@ -115,7 +122,19 @@ public class ReportRepository {
                 )
 
                 OR (
-                    :departmentAccess = TRUE AND r.status <> 'DRAFT'
+                    r.status <> 'DRAFT'
+                    AND EXISTS (
+                        SELECT 1
+                        FROM reporting_team_members team
+                        WHERE team.manager_user_id = :userId
+                          AND team.subordinate_user_id = r.supervisor_id
+                          AND team.department_id = r.department_id
+                    )
+                )
+
+                OR (
+                    :departmentAccess = TRUE
+                    AND r.status <> 'DRAFT'
                     AND EXISTS (
                         SELECT 1
                         FROM user_departments ud

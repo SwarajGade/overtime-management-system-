@@ -67,20 +67,63 @@ public class OutpassFlowService {
             """;
 
     public List<Map<String, Object>> employees(String search) {
-        authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_CREATE);
+
+        authorization.requirePermission(
+                PermissionCodes.OUTPASS_REQUEST_CREATE);
+
         Long actor = access.getCurrentUserId();
+
         String term = "%" + search.trim() + "%";
+
         return jdbc.queryForList("""
-                select e.id, e.employee_code as "employeeCode", e.full_name as "fullName",
-                    d.name as "departmentName"
-                from employees e join departments d on d.id=e.department_id
-                where e.active and (e.employee_code ilike ? or e.full_name ilike ?)
-                  and (? or exists (select 1 from supervisor_employees s
-                      where s.supervisor_id=? and s.employee_id=e.id)
-                    or exists (select 1 from user_departments ud
-                      where ud.user_id=? and ud.department_id=e.department_id))
-                order by e.full_name, e.id limit 50
-                """, term, term, isGlobal(), actor, actor);
+                SELECT
+                    e.id,
+                    e.employee_code AS "employeeCode",
+                    e.full_name AS "fullName",
+                    d.name AS "departmentName"
+
+                FROM employees e
+
+                JOIN departments d
+                    ON d.id = e.department_id
+
+                WHERE e.active = TRUE
+
+                  AND d.active = TRUE
+
+                  AND (
+                      e.employee_code ILIKE ?
+                      OR e.full_name ILIKE ?
+                  )
+
+                  AND (
+                      ?
+
+                      OR EXISTS (
+                          SELECT 1
+                          FROM effective_employee_supervision s
+                          WHERE s.supervisor_id = ?
+                            AND s.employee_id = e.id
+                            AND s.department_id = e.department_id
+                      )
+
+                      OR EXISTS (
+                          SELECT 1
+                          FROM user_departments ud
+                          WHERE ud.user_id = ?
+                            AND ud.department_id = e.department_id
+                      )
+                  )
+
+                ORDER BY e.full_name, e.id
+
+                LIMIT 50
+                """,
+                term,
+                term,
+                isGlobal(),
+                actor,
+                actor);
     }
 
     public List<Map<String, Object>> requests(String status, int page, LocalDate fromDate, LocalDate toDate,
@@ -114,7 +157,7 @@ public class OutpassFlowService {
                           and (?::varchar is null or e.employee_code ilike ?)
                           and
                           (? or exists (select 1 from user_departments ud where ud.user_id=? and ud.department_id=r.department_id)
-                            or exists (select 1 from supervisor_employees s where s.supervisor_id=? and s.employee_id=r.employee_id))
+                            OR EXISTS (SELECT 1 FROM effective_employee_supervision s WHERE s.supervisor_id = ? AND s.employee_id = r.employee_id AND s.department_id = r.department_id))
                         order by r.issued_at desc, r.id desc limit 50 offset ?
                         """,
                 status, status, fromDate, fromDate, toDate, toDate,
@@ -167,7 +210,8 @@ public class OutpassFlowService {
     }
 
     public Map<String, Object> request(Long id) {
-        authorization.requireAnyPermission(PermissionCodes.OUTPASS_REQUEST_CREATE, PermissionCodes.OUTPASS_REQUEST_VIEW, PermissionCodes.OUTPASS_APPROVE,
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_REQUEST_CREATE, PermissionCodes.OUTPASS_REQUEST_VIEW,
+                PermissionCodes.OUTPASS_APPROVE,
                 PermissionCodes.OUTPASS_VERIFY, PermissionCodes.OUTPASS_GATE, PermissionCodes.OUTPASS_REPORT_VIEW);
         Map<String, Object> row = find(DETAIL + " where r.id=?", id);
         requireDepartment(((Number) row.get("departmentId")).longValue(),
@@ -424,8 +468,7 @@ public class OutpassFlowService {
                     throw new ConflictException("Outpass is not ready for exit");
                 }
 
-                boolean verificationRequired =
-                        Boolean.TRUE.equals(row.get("verificationRequired"));
+                boolean verificationRequired = Boolean.TRUE.equals(row.get("verificationRequired"));
 
                 if (verificationRequired && !"VERIFIED".equals(status)) {
                     throw new ConflictException("Outpass requires checking centre verification before exit");
@@ -436,8 +479,7 @@ public class OutpassFlowService {
                             "Physical checking centre stamp must be verified");
                 }
 
-                boolean returnRequired =
-                        Boolean.TRUE.equals(row.get("returnRequired"));
+                boolean returnRequired = Boolean.TRUE.equals(row.get("returnRequired"));
 
                 if (returnRequired
                         && !Set.of("ENTRY_EXIT_GATE", "INTERNAL_GATE").contains(checkpointType)) {
@@ -539,7 +581,8 @@ public class OutpassFlowService {
     }
 
     public List<Map<String, Object>> checkpoints() {
-        authorization.requireAnyPermission(PermissionCodes.OUTPASS_CHECKPOINT_VIEW, PermissionCodes.OUTPASS_CHECKPOINT_MANAGE, PermissionCodes.OUTPASS_VERIFY,
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_CHECKPOINT_VIEW,
+                PermissionCodes.OUTPASS_CHECKPOINT_MANAGE, PermissionCodes.OUTPASS_VERIFY,
                 PermissionCodes.OUTPASS_GATE);
         return jdbc.queryForList(
                 "select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints order by name");
@@ -581,7 +624,9 @@ public class OutpassFlowService {
         if (updated == 0) {
             throw new ConflictException("Checkpoint changed. Refresh and try again.");
         }
-        return find("select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?", id);
+        return find(
+                "select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?",
+                id);
     }
 
     private void validateCheckpoint(CheckpointRequest body) {
@@ -628,7 +673,7 @@ public class OutpassFlowService {
 
         boolean valid = switch (action) {
             case "VERIFY", "VERIFY_REJECT" ->
-                    "CHECKING_CENTRE".equals(type);
+                "CHECKING_CENTRE".equals(type);
             case "OUT" -> internal
                     ? Set.of("INTERNAL_GATE", "ENTRY_EXIT_GATE").contains(type)
                     : Set.of("EXIT_GATE", "ENTRY_EXIT_GATE").contains(type);
@@ -680,7 +725,7 @@ public class OutpassFlowService {
                           count(*) filter (where status='EXITED' and expected_return_at<current_timestamp) as "overdue"
                         from outpass_requests r where
                           (? or exists (select 1 from user_departments ud where ud.user_id=? and ud.department_id=r.department_id)
-                            or exists (select 1 from supervisor_employees s where s.supervisor_id=? and s.employee_id=r.employee_id))
+                            OR EXISTS (SELECT 1 FROM effective_employee_supervision s WHERE s.supervisor_id = ? AND s.employee_id = r.employee_id AND s.department_id = r.department_id))
                         """,
                 isGlobal() || authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL), actor, actor);
     }
@@ -692,7 +737,7 @@ public class OutpassFlowService {
         long employeeId = ((Number) pass.get("employeeId")).longValue();
         Long actor = access.getCurrentUserId();
         if (!isGlobal() && !assignments.hasDepartment(actor, departmentId)
-                && !assignments.hasEmployeeSupervision(actor, employeeId)) {
+                && !assignments.hasEmployeeSupervision(actor, employeeId, departmentId)) {
             throw new AccessDeniedException("No access to this outpass QR");
         }
         if (!Set.of("APPROVED", "VERIFIED", "EXITED").contains(pass.get("status"))) {
@@ -721,12 +766,12 @@ public class OutpassFlowService {
     private void requireDepartment(long departmentId, long employeeId) {
         if (isGlobal() || hasOperationScope() ||
                 (authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_VIEW) &&
-                 authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL))) {
+                        authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL))) {
             return;
         }
         Long actor = access.getCurrentUserId();
         if (!assignments.hasDepartment(actor, departmentId)
-                && !assignments.hasEmployeeSupervision(actor, employeeId)) {
+                && !assignments.hasEmployeeSupervision(actor, employeeId,departmentId)) {
             throw new AccessDeniedException("No access to this employee's department");
         }
     }

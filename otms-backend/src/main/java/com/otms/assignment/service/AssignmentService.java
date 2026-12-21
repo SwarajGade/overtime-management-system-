@@ -2,7 +2,7 @@ package com.otms.assignment.service;
 
 import com.otms.assignment.dto.*;
 import com.otms.assignment.repository.AssignmentRepository;
-
+import com.otms.assignment.repository.ReportingHierarchyRepository;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
@@ -32,6 +32,7 @@ import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.common.enums.RoleType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
+import com.otms.assignment.repository.ReportingHierarchyRepository;
 
 @Slf4j
 @Service
@@ -53,18 +54,24 @@ public class AssignmentService {
         private final EffectivePermissionService effectivePermissionService;
         private final UserRepository userRepository;
         private final JdbcTemplate jdbc;
+        private final ReportingHierarchyRepository reportingHierarchyRepository;
 
         public record EligibleUser(Long id, String username, String fullName,
-                                   Long employeeId, boolean canCreateOt, boolean canApproveProduction,
-                                   boolean canUseScopedData) {}
-        public record DepartmentOption(Long id, String code, String name) {}
+                        Long employeeId, boolean canCreateOt, boolean canApproveProduction,
+                        boolean canUseScopedData) {
+        }
+
+        public record DepartmentOption(Long id, String code, String name) {
+        }
+
         public record EmployeeOption(Long id, String employeeCode, String fullName,
-                                     Long departmentId) {}
+                        Long departmentId) {
+        }
 
         private static final java.util.Set<String> SCOPED_DATA_RIGHTS = java.util.Set.of(
-                PermissionCodes.OT_DASHBOARD_VIEW, PermissionCodes.OT_REPORT_VIEW,
-                PermissionCodes.OT_REPORT_EXPORT, PermissionCodes.OT_VERIFICATION_VIEW,
-                PermissionCodes.OT_VERIFICATION_UPDATE);
+                        PermissionCodes.OT_DASHBOARD_VIEW, PermissionCodes.OT_REPORT_VIEW,
+                        PermissionCodes.OT_REPORT_EXPORT, PermissionCodes.OT_VERIFICATION_VIEW,
+                        PermissionCodes.OT_VERIFICATION_UPDATE);
 
         private static boolean isScopedDataRight(String code) {
                 return SCOPED_DATA_RIGHTS.contains(code);
@@ -73,8 +80,9 @@ public class AssignmentService {
         public List<EligibleUser> eligibleUsers() {
                 return userRepository.findAll().stream()
                                 .filter(user -> user.isActive()
-                                        && user.getRole() != RoleType.SUPER_ADMIN
-                                        && user.getRoles().stream().noneMatch(role -> "SUPER_ADMIN".equals(role.getCode())))
+                                                && user.getRole() != RoleType.SUPER_ADMIN
+                                                && user.getRoles().stream().noneMatch(
+                                                                role -> "SUPER_ADMIN".equals(role.getCode())))
                                 .map(user -> {
                                         var rights = effectivePermissionService.resolve(user).permissions();
                                         return new EligibleUser(user.getId(), user.getUsername(), user.getFullName(),
@@ -83,7 +91,8 @@ public class AssignmentService {
                                                         rights.contains(PermissionCodes.OT_PRODUCTION_APPROVE),
                                                         rights.stream().anyMatch(AssignmentService::isScopedDataRight));
                                 })
-                                .filter(user -> user.canCreateOt() || user.canApproveProduction() || user.canUseScopedData())
+                                .filter(user -> user.canCreateOt() || user.canApproveProduction()
+                                                || user.canUseScopedData())
                                 .sorted(java.util.Comparator.comparing(EligibleUser::fullName))
                                 .toList();
         }
@@ -112,7 +121,7 @@ public class AssignmentService {
                                     WHERE ud.user_id = ? AND ud.department_id = d.id))
                                 ORDER BY e.full_name
                                 """, (rs, row) -> new EmployeeOption(rs.getLong(1), rs.getString(2),
-                                        rs.getString(3), rs.getLong(4)), global, actor);
+                                rs.getString(3), rs.getLong(4)), global, actor);
         }
 
         @Transactional
@@ -134,10 +143,10 @@ public class AssignmentService {
                 if (!hasAuthority(user, PermissionCodes.OT_REQUEST_CREATE)
                                 && !hasAuthority(user, PermissionCodes.OT_PRODUCTION_APPROVE)
                                 && SCOPED_DATA_RIGHTS.stream()
-                                        .noneMatch(code -> hasAuthority(user, code))) {
+                                                .noneMatch(code -> hasAuthority(user, code))) {
 
                         throw new BusinessException(
-                                "User needs an OT, reporting, or verification right to receive departments");
+                                        "User needs an OT, reporting, or verification right to receive departments");
                 }
 
                 // Validate all departments before inserting
@@ -194,7 +203,7 @@ public class AssignmentService {
                 if (!hasAuthority(supervisor, PermissionCodes.OT_REQUEST_CREATE)) {
 
                         throw new BusinessException(
-                            "Selected user needs the OT request creation right");
+                                        "Selected user needs the OT request creation right");
                 }
 
                 List<Long> employeeIds = request.employeeIds();
@@ -269,6 +278,14 @@ public class AssignmentService {
                 masterDataLock.acquire();
                 requireWriteScope(departmentId);
 
+                if (reportingHierarchyRepository.hasActiveRelationships(
+                                userId,
+                                departmentId)) {
+
+                        throw new BusinessException(
+                                        "Remove the user's reporting relationships "
+                                                        + "before removing the department assignment");
+                }
                 if (assignmentRepository.hasEmployeesInDepartment(
                                 userId,
                                 departmentId)) {
