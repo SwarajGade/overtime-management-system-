@@ -41,7 +41,7 @@ export default function ProfilePage() {
         {/* Profile Identity */}
         <ProfileBanner
           fullName={user.fullName}
-          role={ROLE_LABELS[user.role]}
+          role={ROLE_LABELS[user.role] ?? user.role}
           active={user.active}
         />
 

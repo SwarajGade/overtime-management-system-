@@ -12,9 +12,9 @@ import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.PermissionCodes;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
@@ -348,7 +348,7 @@ public class ManagementApprovalService {
 
                 User managementUser = requireManagementUser();
 
-                boolean isSuperAdmin = managementUser.getRole() == RoleType.SUPER_ADMIN;
+                boolean isSuperAdmin = SuperAdminPolicy.hasActiveRole(managementUser);
 
                 OvertimeRequest request = requestRepository
                                 .findByIdForUpdate(requestId)

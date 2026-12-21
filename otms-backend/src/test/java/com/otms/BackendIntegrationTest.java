@@ -86,8 +86,8 @@ abstract class BackendIntegrationTest {
 
     protected Long createUserWithoutRoles(String username) {
         return roleLookupJdbc.queryForObject("""
-                INSERT INTO users (username, password_hash, full_name, role)
-                VALUES (?, 'unused', 'QA Permission User', 'EMPLOYEE')
+                INSERT INTO users (username, password_hash, full_name)
+                VALUES (?, 'unused', 'QA Permission User')
                 RETURNING id
                 """, Long.class, username);
     }
@@ -117,18 +117,16 @@ abstract class BackendIntegrationTest {
                 username,
                 password_hash,
                 full_name,
-                role,
                 active,
                 password_change_required
             )
-            VALUES (?, ?, ?, ?, TRUE, FALSE)
+            VALUES (?, ?, ?, TRUE, FALSE)
             RETURNING id
             """,
             Long.class,
             username,
             "unused",
-            "QA Super Admin",
-            "SUPER_ADMIN"
+            "QA Super Admin"
     );
 
     roleLookupJdbc.update(

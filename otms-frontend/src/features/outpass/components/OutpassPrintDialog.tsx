@@ -21,18 +21,13 @@ import type { OutpassPrintData } from
   "../types/outpass.types";
 
 import OutpassReceipt from "./OutpassReceipt";
+import { PRINTABLE_OUTPASS_STATUSES } from "../outpassFlowConfig";
 
 interface OutpassPrintDialogProps {
   open: boolean;
   data: OutpassPrintData | null;
   onClose: () => void;
 }
-
-const PRINTABLE_STATUSES = new Set([
-  "APPROVED",
-  "VERIFIED",
-  "EXITED",
-]);
 
 export default function OutpassPrintDialog({
   open,
@@ -56,7 +51,7 @@ export default function OutpassPrintDialog({
 
   const canPrint =
     data != null &&
-    PRINTABLE_STATUSES.has(data.status);
+    PRINTABLE_OUTPASS_STATUSES.has(data.status);
 
   const { printRef, handlePrint } =
     useThermalPrint(

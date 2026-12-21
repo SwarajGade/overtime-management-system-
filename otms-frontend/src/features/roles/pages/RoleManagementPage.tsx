@@ -23,6 +23,7 @@ import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 
 import PageHeader from "../../../components/common/PageHeader";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 import RoleSummaryCards from "../components/RoleSummaryCard";
 import RoleFilters from "../components/RoleFilters";
@@ -40,8 +41,6 @@ import type {
     Role,
     RoleFilter,
 } from "../types/role.types";
-
-const SUPER_ADMIN_ROLE = "SUPER_ADMIN";
 
 const DEFAULT_FILTER: RoleFilter = {
     search: "",
@@ -67,7 +66,7 @@ export default function RoleManagementPage() {
     const canCreate = rights.includes("ROLE_CREATE");
     const canUpdate = rights.includes("ROLE_UPDATE");
     const canUpdateStatus = rights.includes("ROLE_STATUS_UPDATE");
-    const canAssignPermissions = access.data?.roles.includes("SUPER_ADMIN") ?? false;
+    const canAssignPermissions = access.data?.roles.includes(SUPER_ADMIN_ROLE) ?? false;
 
     // API queries and mutations
 

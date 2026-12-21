@@ -37,6 +37,7 @@ import { useRoles } from "../../roles/hooks/useRoles";
 import { useAccess } from "../../auth/hooks/useAccess";
 import { useCreateUser } from "../hooks/useUsers";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -62,7 +63,7 @@ export default function CreateUserDialog({
   const access = useAccess();
 
   const canAssignRoles =
-    access.data?.roles.includes("SUPER_ADMIN") ?? false;
+    access.data?.roles.includes(SUPER_ADMIN_ROLE) ?? false;
 
   const { roles, rolesQuery } =
     useRoles(open && canAssignRoles);
@@ -70,7 +71,7 @@ export default function CreateUserDialog({
   const availableRoles = roles.filter(
     (role) =>
       role.active &&
-      role.code !== "SUPER_ADMIN"
+      role.code !== SUPER_ADMIN_ROLE
   );
   const [showPassword, setShowPassword] =
     useState(false);

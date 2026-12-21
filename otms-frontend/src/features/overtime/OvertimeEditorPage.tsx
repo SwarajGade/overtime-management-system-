@@ -42,24 +42,18 @@ import {
   type AssignedEmployee,
   type OvertimeRequest,
 } from "./overtimeApi";
+import { OT_API, OT_CONFIG } from "./overtimeEditorConfig";
+import {
+  defaultOtStart,
+  calculateEndTime,
+  calculateOvertimeHours,
+  formatDisplayTime,
+  isNextDay,
+} from "./overtimeTime";
 
 // ======================================================
 // 1. CONFIGURATION
 // ======================================================
-
-const OT_CONFIG = {
-  DEFAULT_HOURS: 1,
-  HOUR_OPTIONS: [1, 2, 3, 4, 5, 6,7,8,9,10],
-  MAX_EMPLOYEES: 100,
-  MAX_REASON_LENGTH: 500,
-  REQUESTS_PATH: "/overtime/requests",
-};
-
-const OT_API = {
-  BASE: "/overtime",
-  EMPLOYEES: "/employees/me",
-  DETAIL: (id: number | string) => `/overtime/${id}`,
-};
 
 // ======================================================
 // 2. TYPES AND INTERFACES
@@ -113,74 +107,6 @@ interface EmployeeSelectionProps {
   disabled: boolean;
   onToggle: (employeeId: number) => void;
   onToggleAll: (employeeIds: number[]) => void;
-}
-
-// ======================================================
-// 3. TIME UTILITIES
-// ======================================================
-
-function timeToMinutes(time: string): number {
-  const [hours, minutes] = time.split(":").map(Number);
-
-  return hours * 60 + minutes;
-}
-
-function minutesToTime(minutes: number): string {
-  const normalized = ((minutes % 1440) + 1440) % 1440;
-  return `${String(Math.floor(normalized / 60)).padStart(2, "0")}:${String(normalized % 60).padStart(2, "0")}`;
-}
-
-function defaultOtStart(employee: AssignedEmployee): string {
-  return minutesToTime(timeToMinutes(employee.shiftEndTime.slice(0, 5)) + employee.overtimeGraceMinutes);
-}
-
-function calculateEndTime(startTime: string, hours: number): string {
-  const startMinutes = timeToMinutes(
-    startTime,
-  );
-
-  const totalMinutes =
-    startMinutes + Math.round(hours * 60);
-
-  const normalizedMinutes = totalMinutes % 1440;
-
-  const endHour = Math.floor(normalizedMinutes / 60);
-
-  const endMinute = normalizedMinutes % 60;
-
-  return (
-    `${String(endHour).padStart(2, "0")}:` +
-    `${String(endMinute).padStart(2, "0")}`
-  );
-}
-
-function calculateOvertimeHours(
-  startTime: string,
-  endTime: string,
-): number {
-  const start = timeToMinutes(startTime);
-  const end = timeToMinutes(endTime);
-
-  return ((end - start + 1440) % 1440) / 60;
-}
-
-function formatDisplayTime(time: string): string {
-  const [hours, minutes] = time.split(":").map(Number);
-
-  const period = hours >= 12 ? "PM" : "AM";
-
-  return (
-    `${String(hours % 12 || 12).padStart(2, "0")}:` +
-    `${String(minutes).padStart(2, "0")} ${period}`
-  );
-}
-
-function isNextDay(startTime: string, hours: number): boolean {
-  return (
-    timeToMinutes(startTime) +
-      Math.round(hours * 60) >=
-    1440
-  );
 }
 
 // ======================================================

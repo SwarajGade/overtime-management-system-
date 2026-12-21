@@ -47,7 +47,11 @@ public class UserPermissionController {
     }
 
     private void requireUser(Long id) {
-        Boolean exists = jdbc.queryForObject("select exists(select 1 from users where id=? and role <> 'SUPER_ADMIN')", Boolean.class, id);
+        Boolean exists = jdbc.queryForObject("""
+                select exists(select 1 from users u where u.id=? and not exists (
+                    select 1 from user_roles ur join roles r on r.id=ur.role_id
+                    where ur.user_id=u.id and r.code='SUPER_ADMIN'))
+                """, Boolean.class, id);
         if (!Boolean.TRUE.equals(exists)) throw new ResourceNotFoundException("User not found");
     }
 }

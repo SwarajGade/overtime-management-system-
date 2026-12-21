@@ -1,17 +1,16 @@
 package com.otms.sanghi.role.service;
 
-import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.sanghi.role.entity.Role;
 import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.user.repository.UserRepository;
+import com.otms.sanghi.security.SuperAdminPolicy;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -51,7 +50,7 @@ public class RoleSelectionService {
         }
 
         if (roles.stream().anyMatch(role ->
-                "SUPER_ADMIN".equals(role.getCode()))) {
+                SuperAdminPolicy.ROLE_CODE.equals(role.getCode()))) {
 
             throw new BusinessException(
                     "Super Admin role cannot be assigned"
@@ -61,39 +60,11 @@ public class RoleSelectionService {
         return roles;
     }
 
-    public RoleType resolveLegacyRole(List<Role> roles) {
-
-        List<RoleType> legacyRoles =
-                Arrays.stream(RoleType.values())
-                        .filter(role ->
-                                role != RoleType.EMPLOYEE
-                                && role != RoleType.SUPER_ADMIN)
-                        .filter(role ->
-                                roles.stream().anyMatch(
-                                        assigned ->
-                                                assigned.getCode()
-                                                        .equals(role.name())
-                                ))
-                        .toList();
-
-        if (legacyRoles.size() > 1) {
-            throw new BusinessException(
-                    "Multiple legacy operational roles are not supported "
-                    + "until workflow authorization migration is completed"
-            );
-        }
-
-        return legacyRoles.isEmpty()
-                ? RoleType.EMPLOYEE
-                : legacyRoles.get(0);
-    }
-
     public void validateAdminRemoval(User user) {
 
         if (user.isActive()
-                && user.getRole() == RoleType.ADMIN
-                && userRepository.countByRoleAndActiveTrue(
-                        RoleType.ADMIN) <= 1) {
+                && user.getRoles().stream().anyMatch(role -> role.isActive() && "ADMIN".equals(role.getCode()))
+                && userRepository.countActiveUsersWithRoleCode("ADMIN") <= 1) {
 
             throw new BusinessException(
                     "The last active administrator cannot be removed"

@@ -28,11 +28,10 @@ import com.otms.common.service.MasterDataLock;
 import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.PermissionCodes;
 import com.otms.sanghi.security.EffectivePermissionService;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import com.otms.sanghi.user.repository.UserRepository;
-import com.otms.common.enums.RoleType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
-import com.otms.assignment.repository.ReportingHierarchyRepository;
 
 @Slf4j
 @Service
@@ -79,10 +78,7 @@ public class AssignmentService {
 
         public List<EligibleUser> eligibleUsers() {
                 return userRepository.findAll().stream()
-                                .filter(user -> user.isActive()
-                                                && user.getRole() != RoleType.SUPER_ADMIN
-                                                && user.getRoles().stream().noneMatch(
-                                                                role -> "SUPER_ADMIN".equals(role.getCode())))
+                                .filter(user -> user.isActive() && !SuperAdminPolicy.hasAssignedRole(user))
                                 .map(user -> {
                                         var rights = effectivePermissionService.resolve(user).permissions();
                                         return new EligibleUser(user.getId(), user.getUsername(), user.getFullName(),

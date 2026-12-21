@@ -1,5 +1,4 @@
 import type {
-  RoleType,
   OvertimeStatus,
 } from "../types/common.types";
 
@@ -7,11 +6,13 @@ export const APP_NAME = "Overtime Management System";
 
 export const APP_SHORT_NAME = "OTMS";
 
+export const SUPER_ADMIN_ROLE = "SUPER_ADMIN";
+
 export const DEFAULT_PAGE_SIZE = 20;
 
 export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
-export const ROLE_LABELS: Record<RoleType, string> = {
+export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Super Admin",
   ADMIN: "Administrator",
   SUPERVISOR: "Supervisor",

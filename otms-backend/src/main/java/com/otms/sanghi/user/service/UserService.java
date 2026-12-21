@@ -1,6 +1,5 @@
 package com.otms.sanghi.user.service;
 
-import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
@@ -17,12 +16,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.access.AccessDeniedException;
 import com.otms.sanghi.role.service.RoleSelectionService;
 import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.EffectivePermissionService;
 import com.otms.sanghi.security.PermissionCodes;
+import com.otms.sanghi.security.SuperAdminPolicy;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -52,7 +51,7 @@ public class UserService {
     public List<RoleFilterOption> roleFilterOptions() {
         authorizationService.requirePermission(PermissionCodes.USER_VIEW);
         return roleRepository.findAllByActiveTrueOrderByNameAsc().stream()
-                .filter(role -> isSuperAdmin() || !"SUPER_ADMIN".equals(role.getCode()))
+                .filter(role -> SuperAdminPolicy.isCurrentUser() || !SuperAdminPolicy.ROLE_CODE.equals(role.getCode()))
                 .map(role -> new RoleFilterOption(role.getId(), role.getName(), role.isActive()))
                 .toList();
     }
@@ -82,8 +81,6 @@ public class UserService {
         user.setEmail(normalizeEmail(request.email()));
         user.setPasswordHash(encodePassword(request.password()));
 
-        user.setRole(
-                roleSelectionService.resolveLegacyRole(assignedRoles));
         user.setActive(true);
         user.setPasswordChangeRequired(true);
 
@@ -106,14 +103,7 @@ public class UserService {
             return List.of();
         }
 
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        boolean superAdmin = authentication != null
-                && authentication.getAuthorities().stream()
-                        .anyMatch(authority -> "ROLE_SUPER_ADMIN"
-                                .equals(authority.getAuthority()));
-
-        if (!superAdmin) {
+        if (!SuperAdminPolicy.isCurrentUser()) {
             throw new AccessDeniedException(
                     "Only Super Admin can assign roles at present");
         }
@@ -123,7 +113,6 @@ public class UserService {
 
     public Page<UserResponse> getAllUsers(
             String search,
-            RoleType role,
             Long roleId,
             Boolean unassigned,
             Boolean active,
@@ -135,25 +124,14 @@ public class UserService {
 
                     var predicate = builder.conjunction();
 
-                    var authentication = SecurityContextHolder
-                            .getContext()
-                            .getAuthentication();
-
-                    boolean superAdmin = authentication != null
-                            && authentication.getAuthorities()
-                                    .stream()
-                                    .anyMatch(authority -> "ROLE_SUPER_ADMIN"
-                                            .equals(
-                                                    authority.getAuthority()));
-
-                    // Preserve Super Admin visibility restriction
-                    if (!superAdmin) {
-
-                        predicate = builder.and(
-                                predicate,
-                                builder.notEqual(
-                                        root.get("role"),
-                                        RoleType.SUPER_ADMIN));
+                    // Preserve Super Admin visibility restriction using assigned roles.
+                    if (!SuperAdminPolicy.isCurrentUser()) {
+                        var superAdminUsers = query.subquery(Long.class);
+                        var protectedRoot = superAdminUsers.from(User.class);
+                        var protectedRole = protectedRoot.join("roles");
+                        superAdminUsers.select(protectedRoot.get("id"))
+                                .where(builder.equal(protectedRole.get("code"), SuperAdminPolicy.ROLE_CODE));
+                        predicate = builder.and(predicate, builder.not(root.get("id").in(superAdminUsers)));
                     }
 
                     // Search filter
@@ -187,16 +165,6 @@ public class UserService {
                                                         root.get("email")),
                                                 pattern,
                                                 '!')));
-                    }
-
-                    // Legacy role filter
-                    if (role != null) {
-
-                        predicate = builder.and(
-                                predicate,
-                                builder.equal(
-                                        root.get("role"),
-                                        role));
                     }
 
                     // Dynamic role ID filter
@@ -239,7 +207,7 @@ public class UserService {
     public UserResponse getUserById(Long id) {
         authorizationService.requirePermission(PermissionCodes.USER_VIEW);
         User user = findUser(id);
-        if (isProtectedUser(user) && !isSuperAdmin()) {
+        if (isProtectedUser(user) && !SuperAdminPolicy.isCurrentUser()) {
             throw new ResourceNotFoundException("User not found with ID: " + id);
         }
         return userMapper.toResponse(user);
@@ -253,8 +221,7 @@ public class UserService {
 
         User user = findUser(id);
 
-        boolean protectedUser = user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()));
+        boolean protectedUser = isProtectedUser(user);
 
         if (protectedUser) {
             throw new BusinessException(
@@ -284,8 +251,7 @@ public class UserService {
 
         User user = findUser(id);
 
-        if (user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
+        if (isProtectedUser(user))
             throw new BusinessException("Super Admin account is protected");
 
         if (request.active()) {
@@ -311,8 +277,7 @@ public class UserService {
         authorizationService.requirePermission(PermissionCodes.USER_PASSWORD_RESET);
 
         User user = findUser(id);
-        if (user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
+        if (isProtectedUser(user))
             throw new BusinessException("Super Admin account is protected");
         requireNoHigherPrivileges(user);
 
@@ -356,19 +321,12 @@ public class UserService {
                         "User not found with ID: " + id));
     }
 
-    private boolean isSuperAdmin() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
-    }
-
     private boolean isProtectedUser(User user) {
-        return user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()));
+        return SuperAdminPolicy.hasAssignedRole(user);
     }
 
     private void requireNoHigherPrivileges(User user) {
-        if (!isSuperAdmin() && effectivePermissionService.potentialPermissions(user).stream()
+        if (!SuperAdminPolicy.isCurrentUser() && effectivePermissionService.potentialPermissions(user).stream()
                 .anyMatch(permission -> !authorizationService.hasPermission(permission))) {
             throw new AccessDeniedException("Cannot manage credentials for a user with higher privileges");
         }

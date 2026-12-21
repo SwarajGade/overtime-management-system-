@@ -23,6 +23,7 @@ import {
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
 import type { User } from "../types/user.types";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 interface UserTableProps {
   users: User[];
@@ -177,9 +178,8 @@ export default function UserTable({
             user.id === currentUserId;
 
           const isSuperAdmin =
-            user.role === "SUPER_ADMIN" ||
             !!user.assignedRoles?.some(
-              (role) => role.code === "SUPER_ADMIN"
+              (role) => role.code === SUPER_ADMIN_ROLE
             );
 
           const isProtected =
@@ -321,6 +321,7 @@ export default function UserTable({
       onResetPassword,
       onStatusChange,
       onRoles,
+      onRights,
       canAssignRoles,
       canUpdate,
       canUpdateStatus,

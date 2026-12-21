@@ -6,13 +6,14 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 import { usePermissions } from "../hooks/usePermissions";
 import type { Permission } from "../types/permission.types";
 import { useAccess } from "../../auth/hooks/useAccess";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 const EMPTY_PERMISSIONS: Permission[] = [];
 
 export default function PermissionManagementPage() {
   const access = useAccess();
   const canUpdate = access.data?.permissions.includes("PERMISSION_UPDATE") ?? false;
-  const canCreate = access.data?.roles.includes("SUPER_ADMIN") ?? false;
+  const canCreate = access.data?.roles.includes(SUPER_ADMIN_ROLE) ?? false;
   const { query, update, create, updateStatus } = usePermissions();
   const permissions = query.data ?? EMPTY_PERMISSIONS;
   const [search, setSearch] = useState("");

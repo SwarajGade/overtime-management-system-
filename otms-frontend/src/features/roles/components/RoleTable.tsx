@@ -19,6 +19,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 
 import type { Role } from "../types/role.types";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 interface Props {
     roles: Role[];
@@ -119,7 +120,7 @@ export default function RoleTable({
                 renderCell: ({ row }) => {
 
                     const isSuperAdmin =
-                        row.code === "SUPER_ADMIN";
+                        row.code === SUPER_ADMIN_ROLE;
 
                     return (
                         <Stack

@@ -1,8 +1,8 @@
 package com.otms.sanghi.user.config;
 
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.sanghi.role.repository.RoleRepository;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -38,16 +38,14 @@ public class SuperAdminRecovery implements ApplicationRunner {
         }
         var user = users.findWithRolesByUsername(username.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new IllegalArgumentException("Recovery account not found"));
-        boolean hasSuperAdminRole = user.getRoles().stream().anyMatch(role ->
-                "SUPER_ADMIN".equals(role.getCode()));
-        if (user.getRole() != RoleType.SUPER_ADMIN && !hasSuperAdminRole) {
+        boolean hasSuperAdminRole = SuperAdminPolicy.hasAssignedRole(user);
+        if (!hasSuperAdminRole) {
             throw new IllegalArgumentException("Recovery account is not a Super Admin");
         }
-        var superAdminRole = roles.findByCode("SUPER_ADMIN")
+        var superAdminRole = roles.findByCode(SuperAdminPolicy.ROLE_CODE)
                 .orElseThrow(() -> new IllegalArgumentException("Super Admin role is missing"));
         superAdminRole.setActive(true);
         user.getRoles().add(superAdminRole);
-        user.setRole(RoleType.SUPER_ADMIN);
         user.setPasswordHash(encoder.encode(temporaryPassword));
         user.setPasswordChangeRequired(true);
         user.setCredentialVersion(UUID.randomUUID());

@@ -1,6 +1,5 @@
 package com.otms.sanghi.security;
 
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.permission.entity.Permission;
 import com.otms.sanghi.permission.repository.PermissionRepository;
 import com.otms.sanghi.role.entity.Role;
@@ -52,7 +51,7 @@ public class EffectivePermissionService {
 
                 Set<String> permissions = new HashSet<>();
 
-                if (roles.contains("SUPER_ADMIN")) {
+                if (roles.contains(SuperAdminPolicy.ROLE_CODE)) {
 
                         roles.addAll(
                                         roleRepository
@@ -77,14 +76,6 @@ public class EffectivePermissionService {
                 roles.stream()
                                 .map(role -> "ROLE_" + role)
                                 .forEach(authorities::add);
-
-                // Temporary compatibility with existing role-based checks.
-                if (user.getRoles().isEmpty()
-                                && user.getRole() != null
-                                && user.getRole() != RoleType.EMPLOYEE) {
-
-                        authorities.add("ROLE_" + user.getRole().name());
-                }
 
                 return new EffectiveAccess(
                                 Set.copyOf(roles),

@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.user.repository.UserRepository;
 
@@ -15,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.transaction.annotation.Transactional;
 import com.otms.sanghi.role.repository.RoleRepository;
+import com.otms.sanghi.security.SuperAdminPolicy;
 
 @Component
 @ConditionalOnProperty(prefix = "app.bootstrap.super-admin", name = "enabled", havingValue = "true")
@@ -39,7 +39,7 @@ public class SuperAdminInitializer implements ApplicationRunner {
     @Transactional
     public void run(org.springframework.boot.ApplicationArguments args) {
 
-        if (userRepository.existsByRole(RoleType.SUPER_ADMIN)) {
+        if (userRepository.countUsersWithRoleCode(SuperAdminPolicy.ROLE_CODE) > 0) {
             log.info("Super Admin already exists. Skipping initialization.");
             return;
         }
@@ -65,9 +65,8 @@ public class SuperAdminInitializer implements ApplicationRunner {
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setPasswordChangeRequired(true);
         user.setFullName("Super Admin");
-        user.setRole(RoleType.SUPER_ADMIN);
         user.setActive(true);
-        user.getRoles().add(roleRepository.findByCode("SUPER_ADMIN")
+        user.getRoles().add(roleRepository.findByCode(SuperAdminPolicy.ROLE_CODE)
                 .orElseThrow(() -> new IllegalStateException("Super Admin role is missing")));
         log.info("Creating Super Admin user with username: {}", normalizedUsername);
         userRepository.save(user);

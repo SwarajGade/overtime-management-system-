@@ -152,7 +152,7 @@ export default function Header({
                 : "text.secondary",
             }}
           >
-            {user ? ROLE_LABELS[user.role] : ""}
+            {user ? ROLE_LABELS[user.role] ?? user.role : ""}
           </Typography>
         </Box>
 
@@ -239,7 +239,7 @@ export default function Header({
               variant="caption"
               color="text.secondary"
             >
-              {user ? ROLE_LABELS[user.role] : ""}
+              {user ? ROLE_LABELS[user.role] ?? user.role : ""}
             </Typography>
           </Box>
 

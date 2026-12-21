@@ -1,6 +1,5 @@
 package com.otms.sanghi.role.service;
 
-import com.otms.common.enums.RoleType;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.audit.service.AuditService;
@@ -8,6 +7,7 @@ import com.otms.sanghi.role.dto.AssignRolesRequest;
 import com.otms.sanghi.role.entity.Role;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.user.repository.UserRepository;
+import com.otms.sanghi.security.SuperAdminPolicy;
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,10 +45,7 @@ public class UserRoleService {
 
         User user = findUser(userId);
 
-        boolean protectedUser =
-                user.getRole() == RoleType.SUPER_ADMIN
-                || user.getRoles().stream().anyMatch(role ->
-                        "SUPER_ADMIN".equals(role.getCode()));
+        boolean protectedUser = SuperAdminPolicy.hasAssignedRole(user);
 
         if (protectedUser) {
             throw new BusinessException(
@@ -61,12 +58,7 @@ public class UserRoleService {
                         request.roleIds()
                 );
 
-        RoleType legacyRole =
-                roleSelectionService.resolveLegacyRole(
-                        selectedRoles
-                );
-
-        if (legacyRole != RoleType.ADMIN) {
+        if (selectedRoles.stream().noneMatch(role -> "ADMIN".equals(role.getCode()))) {
             roleSelectionService.validateAdminRemoval(user);
         }
 
@@ -81,17 +73,13 @@ public class UserRoleService {
                 .sorted()
                 .toList();
 
-        if (previousRoleIds.equals(newRoleIds)
-                && user.getRole() == legacyRole) {
+        if (previousRoleIds.equals(newRoleIds)) {
 
             return;
         }
 
         user.getRoles().clear();
         user.getRoles().addAll(selectedRoles);
-
-        // Synchronize the temporary legacy role.
-        user.setRole(legacyRole);
 
         // Revoke access tokens issued before the role change.
         user.setCredentialVersion(UUID.randomUUID());

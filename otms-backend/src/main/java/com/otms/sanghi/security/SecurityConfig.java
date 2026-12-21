@@ -116,7 +116,7 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/v1/auth/recovery-codes")
-                                                .hasRole("SUPER_ADMIN")
+                                                .hasRole(SuperAdminPolicy.ROLE_CODE)
 
                                                 // Application health
                                                 .requestMatchers("/actuator/health")
@@ -144,10 +144,10 @@ public class SecurityConfig {
 
                                                 .requestMatchers(
                                                                 "/api/v1/users/*/permissions")
-                                                .hasRole("SUPER_ADMIN")
+                                                .hasRole(SuperAdminPolicy.ROLE_CODE)
 
                                                 .requestMatchers("/api/v1/users/*/roles")
-                                                .hasRole("SUPER_ADMIN")
+                                                .hasRole(SuperAdminPolicy.ROLE_CODE)
 
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/users", "/api/v1/users/*")
                                                 .hasAuthority(PermissionCodes.USER_VIEW)
@@ -168,7 +168,7 @@ public class SecurityConfig {
 
                                                 .requestMatchers(
                                                                 "/api/v1/roles/*/permissions")
-                                                .hasRole("SUPER_ADMIN")
+                                                .hasRole(SuperAdminPolicy.ROLE_CODE)
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/roles", "/api/v1/roles/*")
                                                 .hasAuthority(PermissionCodes.ROLE_VIEW)
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/roles")
@@ -184,7 +184,7 @@ public class SecurityConfig {
                                                 // ==================================================
 
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/permissions")
-                                                .hasRole("SUPER_ADMIN")
+                                                .hasRole(SuperAdminPolicy.ROLE_CODE)
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/permissions",
                                                                 "/api/v1/permissions/**")
                                                 .hasAuthority(PermissionCodes.PERMISSION_VIEW)

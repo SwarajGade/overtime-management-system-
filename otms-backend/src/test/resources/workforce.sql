@@ -1,12 +1,12 @@
 -- These accounts use signed test tokens. Login and password tests create their own accounts.
-INSERT INTO users (id, username, password_hash, full_name, role) VALUES
-    (101, 'qa-admin', 'unused', 'QA Admin', 'ADMIN'),
-    (102, 'qa-supervisor', 'unused', 'QA Supervisor', 'SUPERVISOR'),
-    (103, 'qa-production', 'unused', 'QA Production', 'PRODUCTION_MANAGER'),
-    (104, 'qa-management', 'unused', 'QA Management', 'MANAGEMENT'),
-    (105, 'qa-other-supervisor', 'unused', 'Other Supervisor', 'SUPERVISOR'),
-    (106, 'qa-other-production', 'unused', 'Other Production', 'PRODUCTION_MANAGER'),
-    (107, 'qa-general-manager', 'unused', 'QA General Manager', 'GENERAL_MANAGER');
+INSERT INTO users (id, username, password_hash, full_name) VALUES
+    (101, 'qa-admin', 'unused', 'QA Admin'),
+    (102, 'qa-supervisor', 'unused', 'QA Supervisor'),
+    (103, 'qa-production', 'unused', 'QA Production'),
+    (104, 'qa-management', 'unused', 'QA Management'),
+    (105, 'qa-other-supervisor', 'unused', 'Other Supervisor'),
+    (106, 'qa-other-production', 'unused', 'Other Production'),
+    (107, 'qa-general-manager', 'unused', 'QA General Manager');
 
 -- Assign dynamic roles to integration test accounts
 INSERT INTO user_roles (
@@ -16,7 +16,11 @@ SELECT
     u.id, r.id
 FROM users u
 JOIN roles r
-    ON r.code = u.role
+    ON r.code = CASE u.id
+        WHEN 101 THEN 'ADMIN' WHEN 102 THEN 'SUPERVISOR'
+        WHEN 103 THEN 'PRODUCTION_MANAGER' WHEN 104 THEN 'MANAGEMENT'
+        WHEN 105 THEN 'SUPERVISOR' WHEN 106 THEN 'PRODUCTION_MANAGER'
+        WHEN 107 THEN 'GENERAL_MANAGER' END
 WHERE u.id IN (
     101,102,103,104,
     105,106,107

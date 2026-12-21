@@ -23,6 +23,7 @@ import { roleApi } from "../../roles/api/roleApi";
 import { useRoles } from "../../roles/hooks/useRoles";
 import { userKeys } from "../hooks/useUsers";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 import type { User } from "../types/user.types";
 
@@ -64,7 +65,7 @@ export default function UserRolesDialog({
   const availableRoles = roles.filter(
     (role) =>
       role.active &&
-      role.code !== "SUPER_ADMIN"
+      role.code !== SUPER_ADMIN_ROLE
   );
 
   const assignedIds = assigned.data ?? [];

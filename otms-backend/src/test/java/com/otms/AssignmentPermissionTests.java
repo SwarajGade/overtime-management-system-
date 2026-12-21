@@ -163,8 +163,8 @@ class AssignmentPermissionTests extends BackendIntegrationTest {
 
     private Long createUser(String username) {
         return jdbc.queryForObject("""
-                INSERT INTO users (username, password_hash, full_name, role)
-                VALUES (?, 'unused', 'QA Assignment User', 'EMPLOYEE') RETURNING id
+                INSERT INTO users (username, password_hash, full_name)
+                VALUES (?, 'unused', 'QA Assignment User') RETURNING id
                 """, Long.class, username);
     }
 }

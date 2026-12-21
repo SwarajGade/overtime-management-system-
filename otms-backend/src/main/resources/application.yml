@@ -3,7 +3,7 @@ spring:
     name: otms-backend
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/dynamicroles
+    url: jdbc:postgresql://localhost:5432/development
     username: postgres
     password: ${SPRING_DATASOURCE_PASSWORD:root123}
 

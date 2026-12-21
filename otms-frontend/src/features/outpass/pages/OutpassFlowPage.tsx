@@ -43,143 +43,25 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 import OutpassPrintDialog from "../components/OutpassPrintDialog";
 import OutpassGateScanner from "../components/OutpassGateScanner";
 import OutpassEmployeeAutocomplete from "../../outpass/components/OutpassEmployeeAutocomplete";
-
-type Mode =
-  | "create"
-  | "requests"
-  | "approvals"
-  | "verification"
-  | "gate"
-  | "outside"
-  | "reports";
-
-type OutpassAction =
-  | "approve"
-  | "reject"
-  | "verify"
-  | "verify-reject"
-  | "out"
-  | "in"
-  | "cancel";
-
-const PAGE_SIZE = 50;
-
-const LABELS: Record<Mode, string> = {
-  create: "Create Outpass",
-  requests: "Outpass Requests",
-  approvals: "Outpass Approvals",
-  verification: "Checking Centre",
-  gate: "Gate Entry / Exit",
-  outside: "Currently Outside",
-  reports: "Outpass Reports",
-};
-
-const STATUSES = [
-  "",
-  "PENDING_APPROVAL",
-  "APPROVED",
-  "VERIFIED",
-  "EXITED",
-  "COMPLETED",
-  "REJECTED",
-  "CANCELLED",
-];
-
-const PRINTABLE_STATUSES = new Set([
-  "APPROVED",
-  "VERIFIED",
-  "EXITED",
-]);
-
-const CANCELLABLE_STATUSES = new Set([
-  "PENDING_APPROVAL",
-  "APPROVED",
-  "VERIFIED",
-]);
-
-const CHECKPOINT_ACTIONS = new Set<OutpassAction>([
-  "verify",
-  "verify-reject",
-  "out",
-  "in",
-]);
-
-const REJECTION_ACTIONS = new Set<OutpassAction>([
-  "reject",
-  "verify-reject",
-]);
-
-function formatTime(value: string | null): string {
-  return value
-    ? new Date(value).toLocaleString()
-    : "—";
-}
-
-function formatMinutes(value: number | null): string {
-  return value == null ? "—" : `${value} min`;
-}
-
-function dateInput(date: Date): string {
-  const year = date.getFullYear();
-
-  const month = String(
-    date.getMonth() + 1,
-  ).padStart(2, "0");
-
-  const day = String(
-    date.getDate(),
-  ).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-function getStartDate(): string {
-  const date = new Date();
-
-  date.setDate(date.getDate() - 14);
-
-  return dateInput(date);
-}
-
-function getStatusColor(status: string) {
-  switch (status) {
-    case "APPROVED":
-    case "VERIFIED":
-    case "COMPLETED":
-      return "success" as const;
-
-    case "PENDING_APPROVAL":
-      return "warning" as const;
-
-    case "EXITED":
-      return "info" as const;
-
-    case "REJECTED":
-    case "CANCELLED":
-      return "error" as const;
-
-    default:
-      return "default" as const;
-  }
-}
-
-function downloadReport(blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "outpass-report.xlsx";
-
-  document.body.appendChild(link);
-
-  link.click();
-  link.remove();
-
-  window.setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
-}
+import {
+  OUTPASS_PAGE_SIZE as PAGE_SIZE,
+  OUTPASS_MODE_LABELS as LABELS,
+  OUTPASS_STATUSES as STATUSES,
+  PRINTABLE_OUTPASS_STATUSES as PRINTABLE_STATUSES,
+  CANCELLABLE_OUTPASS_STATUSES as CANCELLABLE_STATUSES,
+  CHECKPOINT_OUTPASS_ACTIONS as CHECKPOINT_ACTIONS,
+  REJECTION_OUTPASS_ACTIONS as REJECTION_ACTIONS,
+  type OutpassMode as Mode,
+  type OutpassAction,
+} from "../outpassFlowConfig";
+import {
+  formatOutpassTime as formatTime,
+  formatOutpassMinutes as formatMinutes,
+  dateInput,
+  getOutpassStartDate as getStartDate,
+  getOutpassStatusColor as getStatusColor,
+  downloadOutpassReport as downloadReport,
+} from "../outpassFormat";
 
 function OutpassFlowContent({
   mode,

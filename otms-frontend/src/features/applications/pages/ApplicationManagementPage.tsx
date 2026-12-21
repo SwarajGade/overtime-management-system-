@@ -9,6 +9,7 @@ import type { EnterpriseApplication } from "../../auth/types/access.types";
 import { applicationApi, type ApplicationUpdate } from "../api/applicationApi";
 import { applicationIconOptions, applicationIcons } from "../config/applications";
 import { useAccess } from "../../auth/hooks/useAccess";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 const empty = { code: "", name: "", description: "", iconIdentifier: "", displayOrder: 0 };
 type Draft = typeof empty & Omit<ApplicationUpdate, "version">;
@@ -17,7 +18,7 @@ export default function ApplicationManagementPage() {
   const access = useAccess();
   const canCreate = access.data?.permissions.includes("APPLICATION_CREATE") ?? false;
   const canUpdate = access.data?.permissions.includes("APPLICATION_UPDATE") ?? false;
-  const canManageAccess = access.data?.roles.includes("SUPER_ADMIN") ?? false;
+  const canManageAccess = access.data?.roles.includes(SUPER_ADMIN_ROLE) ?? false;
   const client = useQueryClient();
   const query = useQuery({ queryKey: ["applications-admin"], queryFn: ({ signal }) => applicationApi.list(signal) });
   const permissions = useQuery({ queryKey: ["permissions"], queryFn: ({ signal }) => permissionApi.list(signal), enabled: canManageAccess });

@@ -181,3 +181,9 @@ databaseChangeLog:
   - include:
       file: changes/059-verification-application-foundation.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/060-direct-employee-supervision-scope.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/061-remove-legacy-user-role.sql
+      relativeToChangelogFile: true

@@ -32,8 +32,6 @@ import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.PermissionCodes;
 
 import com.otms.assignment.dto.DepartmentAssignmentResponse;
-import com.otms.assignment.dto.SupervisorAssignmentResponse;
-
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.HashSet;

@@ -1,6 +1,5 @@
 package com.otms.sanghi.user.dto;
 
-import com.otms.common.enums.RoleType;
 
 import java.time.Instant;
 import java.util.List;
@@ -11,7 +10,7 @@ public record UserResponse(
         String username,
         String fullName,
         String email,
-        RoleType role,
+        String role,
         boolean active,
         boolean passwordChangeRequired,
         Instant createdAt,

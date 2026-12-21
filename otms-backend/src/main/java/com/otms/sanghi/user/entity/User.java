@@ -1,7 +1,6 @@
 package com.otms.sanghi.user.entity;
 
 import com.otms.common.entity.BaseEntity;
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.role.entity.Role;
 import com.otms.employee.entity.Employee;
 
@@ -43,10 +42,6 @@ public class User extends BaseEntity {
 
         @Column(name = "email", length = 150)
         private String email;
-
-        @Enumerated(EnumType.STRING)
-        @Column(name = "role", nullable = false, length = 30)
-        private RoleType role;
 
         @Column(name = "active", nullable = false)
         private boolean active = true;

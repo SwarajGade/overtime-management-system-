@@ -13,10 +13,10 @@ import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.OtmsPrincipal;
 import com.otms.sanghi.security.PermissionCodes;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
 import com.otms.department.repository.DepartmentRepository;
@@ -131,7 +131,7 @@ public class ProductionApprovalService {
                         Pageable pageable) {
 
                 requireApprovalAccess();
-                User manager = requireProductionManager();
+                User manager = requireCurrentUser();
 
                 List<Long> departmentIds = resolveDepartmentIds(
                                 manager,
@@ -195,25 +195,21 @@ public class ProductionApprovalService {
 
                 authorization.requirePermission(decisionPermission(dto));
 
-                User manager = requireProductionManager();
+                User manager = requireCurrentUser();
 
-                boolean isSuperAdmin = manager.getRole() == RoleType.SUPER_ADMIN;
+                boolean hasGlobalScope = authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL);
 
                 OvertimeRequest request = requestRepository
                                 .findByIdForUpdate(requestId)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Overtime request not found"));
 
-                if (!isSuperAdmin) {
-
-                        requireDepartmentAccess(
-                                        manager,
-                                        request.getDepartment().getId());
-
-                        if (request.getSupervisor().getId().equals(manager.getId())) {
-                                throw new AccessDeniedException(
-                                                "Cannot approve your own request");
-                        }
+                if (!hasGlobalScope) {
+                        requireDepartmentAccess(manager, request.getDepartment().getId());
+                }
+                if (!SuperAdminPolicy.hasActiveRole(manager)
+                                && request.getSupervisor().getId().equals(manager.getId())) {
+                        throw new AccessDeniedException("Cannot approve your own request");
                 }
 
                 if (request.getStatus() != OvertimeStatus.PENDING_PRODUCTION_APPROVAL) {
@@ -287,7 +283,7 @@ public class ProductionApprovalService {
         public ProductionDashboardResponse getDashboard(Long departmentId) {
 
                 requireApprovalAccess();
-                User manager = requireProductionManager();
+                User manager = requireCurrentUser();
 
                 List<Long> departmentIds = resolveDepartmentIds(
                                 manager,
@@ -413,20 +409,6 @@ public class ProductionApprovalService {
                 return decision.decision() == ApprovalDecision.APPROVED
                                 ? PermissionCodes.OT_PRODUCTION_APPROVE
                                 : PermissionCodes.OT_PRODUCTION_REJECT;
-        }
-
-        private User requireProductionManager() {
-
-                User user = requireCurrentUser();
-
-                if (user.getRole() != RoleType.PRODUCTION_MANAGER
-                                && user.getRole() != RoleType.SUPER_ADMIN) {
-
-                        throw new AccessDeniedException(
-                                        "Production Manager or Super Admin access required");
-                }
-
-                return user;
         }
 
         private void requireDepartmentAccess(

@@ -1,4 +1,3 @@
-import type { RoleType } from "../../../types/common.types";
 import type { PaginationParams } from "../../../types/api.types";
 
 export interface AssignedRole {
@@ -19,7 +18,7 @@ export interface User {
   username: string;
   fullName: string;
   email: string | null;
-  role: RoleType;
+  role: string;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -49,7 +48,6 @@ export interface ResetPasswordRequest {
 
 export interface UserFilters extends PaginationParams {
   search?: string;
-  role?: RoleType;
   roleId?: number;
   unassigned?: boolean;
   active?: boolean;

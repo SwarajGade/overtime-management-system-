@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export const roleSchema = z.enum([
-  "SUPER_ADMIN",
-  "ADMIN",
-  "SUPERVISOR",
-  "PRODUCTION_MANAGER",
-  "GENERAL_MANAGER",
-  "MANAGEMENT",
-  "EMPLOYEE",
-]);
-
 const usernameSchema = z
   .string()
   .trim()

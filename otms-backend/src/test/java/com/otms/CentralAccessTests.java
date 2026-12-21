@@ -22,14 +22,14 @@ class CentralAccessTests extends BackendIntegrationTest {
     @Autowired EntityManager entityManager;
 
     private void createRoot() {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        jdbc.update("insert into users (id, username, password_hash, full_name) values (108, 'qa-root', 'unused', 'QA Root')");
         jdbc.update("insert into user_roles(user_id, role_id) values (108, ?)", roleId("SUPER_ADMIN"));
         entityManager.clear();
     }
 
     @Test
     void eitherOsTicketPermissionMakesApplicationAvailable() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (109, 'qa-ticket', 'unused', 'QA Ticket', 'EMPLOYEE')");
+        jdbc.update("insert into users (id, username, password_hash, full_name) values (109, 'qa-ticket', 'unused', 'QA Ticket')");
         Number roleId = jdbc.queryForObject("select id from roles where code = 'EMPLOYEE'", Long.class);
         jdbc.update("insert into user_roles(user_id, role_id) values (109, ?)", roleId);
         jdbc.update("""
@@ -57,7 +57,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void eitherPerformancePermissionMakesReportApplicationAvailable() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (109, 'qa-performance', 'unused', 'QA Performance', 'EMPLOYEE')");
+        jdbc.update("insert into users (id, username, password_hash, full_name) values (109, 'qa-performance', 'unused', 'QA Performance')");
         Number roleId = jdbc.queryForObject("select id from roles where code = 'EMPLOYEE'", Long.class);
         jdbc.update("insert into user_roles(user_id, role_id) values (109, ?)", roleId);
         Number costing = jdbc.queryForObject("select id from permissions where code = 'PERFORMANCE_COSTING'", Long.class);
@@ -211,7 +211,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void customRoleGrantsAndRevokesOutpassAccessOnNextRequest() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (109, 'qa-security', 'unused', 'QA Security', 'EMPLOYEE')");
+        jdbc.update("insert into users (id, username, password_hash, full_name) values (109, 'qa-security', 'unused', 'QA Security')");
         jdbc.update("insert into roles (code, name) values ('SECURITY_OFFICER','Security Officer')");
         Number baseRole = jdbc.queryForObject("select id from roles where code='EMPLOYEE'", Long.class);
         Number customRole = jdbc.queryForObject("select id from roles where code='SECURITY_OFFICER'", Long.class);

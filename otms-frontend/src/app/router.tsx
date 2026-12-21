@@ -14,7 +14,6 @@ import AuthLayout from "../layouts/AuthLayout";
 
 import ProtectedRoute from "../routes/ProtectedRoute";
 import PublicRoute from "../routes/PublicRoute";
-import RoleRoute from "../routes/RoleRoute";
 import PermissionRoute from "../routes/PermissionRoute";
 
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
@@ -243,20 +242,6 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission="OT_VERIFICATION_VIEW" />, children: [
               { path: "approvals/verification", element: <OvertimeVerificationPage /> },
             ]
-          },
-
-          // ADMIN ROUTES
-          {
-            element: (
-              <RoleRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]} />
-            ),
-
-            children: [
-              {
-                path: "users",
-                element: <UsersPage />,
-              },
-            ],
           },
 
           {

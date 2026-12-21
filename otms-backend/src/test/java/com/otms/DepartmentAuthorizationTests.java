@@ -242,10 +242,9 @@ class DepartmentAuthorizationTests extends BackendIntegrationTest {
                 INSERT INTO users (
                     username,
                     password_hash,
-                    full_name,
-                    role
+                    full_name
                 )
-                VALUES (?, 'unused', 'QA Department User', 'EMPLOYEE')
+                VALUES (?, 'unused', 'QA Department User')
                 RETURNING id
                 """,
                 Long.class,

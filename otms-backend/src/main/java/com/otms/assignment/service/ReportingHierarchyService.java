@@ -105,7 +105,6 @@ public class ReportingHierarchyService {
                 WHERE u.active = TRUE
                   AND d.active = TRUE
                   AND ud.department_id = ?
-                  AND u.role <> 'SUPER_ADMIN'
                   AND NOT EXISTS (
                       SELECT 1
                       FROM user_roles ur
@@ -277,7 +276,6 @@ public class ReportingHierarchyService {
                               AND ud.department_id = ?
                               AND u.active = TRUE
                               AND d.active = TRUE
-                              AND u.role <> 'SUPER_ADMIN'
                               AND NOT EXISTS (
                                   SELECT 1
                                   FROM user_roles ur

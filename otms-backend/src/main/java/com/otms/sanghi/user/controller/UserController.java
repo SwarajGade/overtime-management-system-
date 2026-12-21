@@ -1,7 +1,6 @@
 package com.otms.sanghi.user.controller;
 
 import com.otms.common.dto.ApiResponse;
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.role.dto.AssignRolesRequest;
 import com.otms.sanghi.role.service.UserRoleService;
 import com.otms.sanghi.user.dto.*;
@@ -47,7 +46,6 @@ public class UserController {
         public ApiResponse<Page<UserResponse>> getAllUsers(
 
                         @RequestParam(required = false) String search,
-                        @RequestParam(required = false) RoleType role,
                         @RequestParam(required = false) Long roleId,
                         @RequestParam(required = false) Boolean unassigned,
                         @RequestParam(required = false) Boolean active,
@@ -55,7 +53,7 @@ public class UserController {
 
                 return ApiResponse.success(
                                 "Users retrieved successfully",
-                                userService.getAllUsers(search,role, roleId, unassigned,
+                                userService.getAllUsers(search, roleId, unassigned,
                                                 active,pageable));
         }
 

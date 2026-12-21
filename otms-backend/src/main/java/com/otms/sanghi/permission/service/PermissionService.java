@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -71,7 +71,7 @@ public class PermissionService {
     @PreAuthorize("hasAuthority('PERMISSION_UPDATE')")
     public PermissionResponse update(Long id, UpdatePermissionRequest request) {
         Permission permission = find(id);
-        if (permission.isSystemPermission() && !isSuperAdmin())
+        if (permission.isSystemPermission() && !SuperAdminPolicy.isCurrentUser())
             throw new AccessDeniedException("System permission metadata is protected");
         if (!Objects.equals(permission.getVersion(), request.version()))
             throw new ConflictException("Permission was modified by another request. Refresh and try again.");
@@ -88,7 +88,7 @@ public class PermissionService {
         Permission permission = find(id);
         if (permission.isSystemPermission())
             throw new BusinessException("System permission status cannot be changed");
-        if (request.active() && !permission.isActive() && !isSuperAdmin())
+        if (request.active() && !permission.isActive() && !SuperAdminPolicy.isCurrentUser())
             throw new AccessDeniedException("Only Super Admin can reactivate a permission");
         if (!Objects.equals(permission.getVersion(), request.version()))
             throw new ConflictException("Permission was modified by another request. Refresh and try again.");
@@ -101,12 +101,6 @@ public class PermissionService {
 
     private Permission find(Long id) {
         return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Permission not found: " + id));
-    }
-
-    private boolean isSuperAdmin() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
     }
 
     private PermissionResponse toResponse(Permission p) {

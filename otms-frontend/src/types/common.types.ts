@@ -1,15 +1,3 @@
-export type RoleType =
-  | "SUPER_ADMIN"
-  | "ADMIN"
-  | "SUPERVISOR"
-  | "PRODUCTION_MANAGER"
-  | "GENERAL_MANAGER"
-  | "MANAGEMENT"
-  | "EMPLOYEE";
-// export type AssignableRoleType = Exclude<
-//   RoleType,
-//   "SUPER_ADMIN"
-// >
 export type OvertimeStatus =
   | "DRAFT"
   | "PENDING_PRODUCTION_APPROVAL"

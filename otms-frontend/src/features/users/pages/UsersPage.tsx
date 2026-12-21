@@ -36,6 +36,7 @@ import {
 import { useAuth } from "../../auth/hooks/useAuth";
 import { useAccess } from "../../auth/hooks/useAccess";
 import { getErrorMessage } from "../../../utils/errorUtils";
+import { SUPER_ADMIN_ROLE } from "../../../config/constants";
 
 import type { User } from "../types/user.types";
 import { useQuery } from "@tanstack/react-query";
@@ -58,7 +59,7 @@ export default function UsersPage() {
   const canResetPassword = permissions.includes("USER_PASSWORD_RESET");
 
   const canAssignRoles =
-    access.data?.roles.includes("SUPER_ADMIN") ?? false;
+    access.data?.roles.includes(SUPER_ADMIN_ROLE) ?? false;
 
   const rolesQuery = useQuery({
     queryKey: ["users", "role-filter-options"],

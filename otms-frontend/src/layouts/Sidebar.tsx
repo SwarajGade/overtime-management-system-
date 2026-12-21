@@ -51,35 +51,27 @@ export default function Sidebar({
     "/users", "/departments", "/employees", "/assignments", "/profile",
   ].includes(pathname);
 
-  const items = navigationItems.filter(
-    (item) =>
-      user && (item.permissionAnyOf
-        ? item.permissionAnyOf.some(code => access.data?.permissions.includes(code))
-        : item.permission
-          ? access.data?.permissions.includes(item.permission)
-          : user.role === "SUPER_ADMIN" || item.roles.includes(user.role))
-  );
-
-  const outpassItems = outpassNavigationItems.filter(
-    (item) => user && (item.permissionAnyOf
+  const canSeeItem = (item: { permissionAnyOf?: string[]; permission?: string }) =>
+    Boolean(user) && (item.permissionAnyOf
       ? item.permissionAnyOf.some(code => access.data?.permissions.includes(code))
-      : item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role))
-  );
+      : item.permission ? access.data?.permissions.includes(item.permission) : true);
+  const items = navigationItems.filter(canSeeItem);
+
+  const outpassItems = outpassNavigationItems.filter(canSeeItem);
   const directItems = items.filter((item) => !item.section &&
     (isApplicationPage ? item.path === "/" : true));
   const masterItems = items.filter((item) => item.section === "master");
   const overtimeItems = items.filter((item) => item.section === "overtime");
 
   useEffect(() => {
-    const current = navigationItems.find((item) => item.path === pathname &&
-      user && (user.role === "SUPER_ADMIN" || item.roles.includes(user.role)));
+    const current = navigationItems.find((item) => item.path === pathname);
     const section = current?.section ||
       (pathname.startsWith("/overtime/") || pathname.startsWith("/approvals/")
         ? "overtime" : undefined);
     if (section) {
       setExpanded((previous) => ({ ...previous, [section]: true }));
     }
-  }, [pathname, user]);
+  }, [pathname]);
 
   const itemStyles = {
     borderRadius: 2,

@@ -1,6 +1,5 @@
 package com.otms.sanghi.user.repository;
 
-import com.otms.common.enums.RoleType;
 import com.otms.sanghi.user.entity.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,9 +25,11 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     boolean existsByEmployee_Id(Long employeeId);
 
-    long countByRoleAndActiveTrue(RoleType role);
+    @Query("select count(distinct u.id) from User u join u.roles r where u.active = true and r.active = true and r.code = :code")
+    long countActiveUsersWithRoleCode(@Param("code") String code);
 
-    Boolean existsByRole(RoleType role);
+    @Query("select count(distinct u.id) from User u join u.roles r where r.code = :code")
+    long countUsersWithRoleCode(@Param("code") String code);
 
     @Query("""
             SELECT u.username

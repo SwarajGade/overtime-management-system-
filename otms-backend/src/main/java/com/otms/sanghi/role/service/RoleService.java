@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.otms.sanghi.security.SuperAdminPolicy;
 
 import java.util.List;
 import java.util.Locale;
@@ -122,7 +122,7 @@ public class RoleService {
                             + "during authorization migration");
         }
 
-        if (request.active() && !role.isActive() && !role.getPermissions().isEmpty() && !isSuperAdmin()) {
+        if (request.active() && !role.isActive() && !role.getPermissions().isEmpty() && !SuperAdminPolicy.isCurrentUser()) {
             throw new AccessDeniedException("Only Super Admin can reactivate a role with permissions");
         }
 
@@ -138,12 +138,6 @@ public class RoleService {
         return roleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Role not found: " + id));
-    }
-
-    private boolean isSuperAdmin() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
     }
 
     private void validateVersion(

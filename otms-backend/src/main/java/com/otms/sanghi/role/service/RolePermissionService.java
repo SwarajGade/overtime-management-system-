@@ -9,6 +9,7 @@ import com.otms.sanghi.role.dto.AssignPermissionsRequest;
 import com.otms.sanghi.role.entity.Role;
 import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.audit.service.AuditService;
+import com.otms.sanghi.security.SuperAdminPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,7 @@ public class RolePermissionService {
     @Transactional
     public List<Long> assign(Long roleId, AssignPermissionsRequest request) {
         Role role = findRole(roleId);
-        if ("SUPER_ADMIN".equals(role.getCode()))
+        if (SuperAdminPolicy.ROLE_CODE.equals(role.getCode()))
             throw new BusinessException("Super Admin permissions are protected");
         if (!Objects.equals(role.getVersion(), request.version()))
             throw new ConflictException("Role was modified by another request. Refresh and try again.");
