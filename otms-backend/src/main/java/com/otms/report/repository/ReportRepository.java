@@ -22,26 +22,19 @@ public class ReportRepository {
         return jdbc.query("""
                 SELECT d.id, d.code, d.name
                 FROM departments d
-                WHERE :role IN ('SUPER_ADMIN', 'ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
-                   OR (
-                       :role IN ('SUPERVISOR', 'PRODUCTION_MANAGER')
-                       AND d.active = TRUE
-                       AND EXISTS (
+                WHERE :global = TRUE
+                   OR (d.active = TRUE AND EXISTS (
                            SELECT 1 FROM user_departments ud
                            WHERE ud.department_id = d.id AND ud.user_id = :userId
-                       )
-                   )
-                   OR (
-                       :role = 'SUPERVISOR'
-                       AND EXISTS (
+                       ))
+                   OR EXISTS (
                            SELECT 1 FROM ot_requests r
                            WHERE r.department_id = d.id AND r.supervisor_id = :userId
                        )
-                   )
                 ORDER BY d.name, d.id
                 """,
                 new MapSqlParameterSource()
-                        .addValue("role", scope.role().name())
+                        .addValue("global", scope.global())
                         .addValue("userId", scope.userId()),
                 (result, rowNumber) -> new ReportDepartmentOption(
                         result.getLong("id"), result.getString("code"), result.getString("name")));
@@ -69,16 +62,10 @@ public class ReportRepository {
                 )
 
                 AND (
-                    :role IN (
-                        'SUPER_ADMIN',
-                        'ADMIN',
-                        'GENERAL_MANAGER',
-                        'MANAGEMENT'
-                    )
+                    :global = TRUE
 
                     OR (
-                        :role = 'PRODUCTION_MANAGER'
-                        AND d.active = TRUE
+                        :departmentAccess = TRUE AND d.active = TRUE
                         AND EXISTS (
                             SELECT 1
                             FROM user_departments ud
@@ -88,8 +75,7 @@ public class ReportRepository {
                     )
 
                     OR (
-                        :role = 'SUPERVISOR'
-                        AND EXISTS (
+                        EXISTS (
                             SELECT 1
                             FROM ot_request_items i
                             JOIN ot_requests r
@@ -106,7 +92,8 @@ public class ReportRepository {
 
         MapSqlParameterSource parameters = new MapSqlParameterSource()
                 .addValue("departmentId", departmentId)
-                .addValue("role", scope.role().name())
+                .addValue("global", scope.global())
+                .addValue("departmentAccess", scope.departmentAccess())
                 .addValue("userId", scope.userId());
 
         return jdbc.query(
@@ -121,16 +108,14 @@ public class ReportRepository {
 
     private static final String SCOPE_CONDITION = """
             AND (
-                :role IN ('SUPER_ADMIN', 'ADMIN', 'GENERAL_MANAGER', 'MANAGEMENT')
+                :global = TRUE
 
                 OR (
-                    :role = 'SUPERVISOR'
-                    AND r.supervisor_id = :userId
+                    r.supervisor_id = :userId
                 )
 
                 OR (
-                    :role = 'PRODUCTION_MANAGER'
-                    AND r.status <> 'DRAFT'
+                    :departmentAccess = TRUE AND r.status <> 'DRAFT'
                     AND EXISTS (
                         SELECT 1
                         FROM user_departments ud
@@ -178,7 +163,8 @@ public class ReportRepository {
 
                 .addValue("userId", scope.userId())
 
-                .addValue("role", scope.role().name());
+                .addValue("global", scope.global())
+                .addValue("departmentAccess", scope.departmentAccess());
     }
 
     // DAILY APPROVED OVERTIME REPORT

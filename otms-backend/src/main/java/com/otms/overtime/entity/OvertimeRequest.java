@@ -38,6 +38,12 @@ public class OvertimeRequest extends BaseEntity {
     @Column(name = "work_date", nullable = false)
     private LocalDate workDate;
 
+    @Column(name = "backdate_reason", length = 500)
+    private String backdateReason;
+
+    @Column(name = "backdate_policy_applied", nullable = false)
+    private boolean backdatePolicyApplied;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 40)
     private OvertimeStatus status =

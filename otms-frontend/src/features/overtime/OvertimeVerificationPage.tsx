@@ -5,6 +5,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import type { ApiResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
+import { useAccess } from "../auth/hooks/useAccess";
 
 interface Summary { id: number; workDate: string; departmentName: string; employeeCount: number; verified: boolean }
 interface EmployeeLine { itemId: number; employeeCode: string; employeeName: string;
@@ -22,6 +23,9 @@ async function read<T>(path: string): Promise<T> {
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
 export default function OvertimeVerificationPage() {
+  const access = useAccess();
+  const canUpdate = access.data?.permissions.includes("OT_VERIFICATION_UPDATE") ?? false;
+  const canViewSalary = access.data?.permissions.includes("EMPLOYEE_SALARY_VIEW") ?? false;
   const client = useQueryClient();
   const [selectedId, setSelectedId] = useState<number | "">("");
   const [hours, setHours] = useState<Record<number, string>>({});
@@ -72,7 +76,7 @@ export default function OvertimeVerificationPage() {
       setValidationError("Enter valid completed hours for every employee (0 to less than 24 hours).");
       return;
     }
-    if (detail.data.employees.some(employee => employee.monthlySalaryInr === null)) {
+    if (canViewSalary && detail.data.employees.some(employee => employee.monthlySalaryInr === null)) {
       setValidationError("Set monthly salary for every employee before verification.");
       return;
     }
@@ -97,7 +101,7 @@ export default function OvertimeVerificationPage() {
     {detail.data && <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="h6">Request #{detail.data.requestId} · {detail.data.workDate} · {detail.data.departmentName}</Typography>
-        {!detail.data.verified && <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+        {!detail.data.verified && canUpdate && <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <Button variant="outlined" component="label" disabled={importFile.isPending}>
             {importFile.isPending ? "Reading Excel..." : "Import login/logout Excel"}
             <input type="file" hidden accept=".xlsx" onChange={event => {
@@ -134,12 +138,12 @@ export default function OvertimeVerificationPage() {
               </Typography>}</Box>
             <Typography>Planned: {(employee.plannedMinutes / 60).toFixed(2)} hrs</Typography>
             <TextField type="number" size="small" label="Completed hours" value={detail.data?.verified ? ((employee.completedMinutes ?? 0) / 60).toFixed(2) : hours[employee.itemId] ?? ""}
-              disabled={verify.isPending || detail.data?.verified || !!preview} onChange={event => setHours(current => ({ ...current, [employee.itemId]: event.target.value }))}
+              disabled={!canUpdate || verify.isPending || detail.data?.verified || !!preview} onChange={event => setHours(current => ({ ...current, [employee.itemId]: event.target.value }))}
               slotProps={{ htmlInput: { min: 0, max: 23.98, step: 0.25 } }} />
-            <Typography>{employee.monthlySalaryInr === null ? "Salary missing" : `Earned: ${detail.data?.verified ? money.format(employee.earningsInr ?? 0) : earnings === null ? "—" : money.format(earnings)}`}</Typography>
+            <Typography>{!canViewSalary ? "Earnings restricted" : employee.monthlySalaryInr === null ? "Salary missing" : `Earned: ${detail.data?.verified ? money.format(employee.earningsInr ?? 0) : earnings === null ? "—" : money.format(earnings)}`}</Typography>
           </Box>;
         })}
-        {!detail.data.verified && <Button variant="contained" onClick={submit} disabled={verify.isPending || detail.isFetching || importFile.isPending || !!preview?.errors.length}>Verify completed OT</Button>}
+        {!detail.data.verified && canUpdate && <Button variant="contained" onClick={submit} disabled={verify.isPending || detail.isFetching || importFile.isPending || !!preview?.errors.length}>Verify completed OT</Button>}
       </Stack>
     </Paper>}
   </Stack>;

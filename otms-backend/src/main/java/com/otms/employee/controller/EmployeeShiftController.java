@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.otms.sanghi.security.PermissionCodes;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalTime;
@@ -36,14 +37,14 @@ public class EmployeeShiftController {
     public record StatusRequest(boolean active) {}
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('EMPLOYEE_VIEW', 'EMPLOYEE_CREATE', 'EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionCodes.EMPLOYEE_VIEW + "', '" + PermissionCodes.EMPLOYEE_CREATE + "', '" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ApiResponse<List<ShiftResponse>> list() {
         return ApiResponse.success("Shifts retrieved", shifts.findAllByOrderByNameAsc().stream().map(ShiftResponse::from).toList());
     }
 
     @PostMapping
     @Transactional
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ResponseEntity<ApiResponse<ShiftResponse>> create(@Valid @RequestBody CreateRequest request) {
         validateTimes(request.startTime(), request.endTime());
         String code = request.code().trim().toUpperCase(java.util.Locale.ROOT);
@@ -60,7 +61,7 @@ public class EmployeeShiftController {
 
     @PutMapping("/{id}")
     @Transactional
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ApiResponse<ShiftResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateRequest request) {
         validateTimes(request.startTime(), request.endTime());
         Shift shift = find(id);
@@ -72,7 +73,7 @@ public class EmployeeShiftController {
 
     @PatchMapping("/{id}/status")
     @Transactional
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ApiResponse<ShiftResponse> status(@PathVariable Long id, @RequestBody StatusRequest request) {
         Shift shift = find(id);
         if (!request.active() && "GENERAL".equals(shift.getCode()))

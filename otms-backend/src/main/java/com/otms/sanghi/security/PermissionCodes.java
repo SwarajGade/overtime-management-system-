@@ -39,11 +39,15 @@ public final class PermissionCodes {
     public static final String EMPLOYEE_EXPORT = "EMPLOYEE_EXPORT";
     public static final String EMPLOYEE_TRANSFER = "EMPLOYEE_TRANSFER";
     public static final String EMPLOYEE_ASSIGN = "EMPLOYEE_ASSIGN";
+    public static final String EMPLOYEE_SALARY_VIEW = "EMPLOYEE_SALARY_VIEW";
+    public static final String WORKFORCE_SCOPE_ALL = "WORKFORCE_SCOPE_ALL";
+    public static final String ASSIGNMENT_SCOPE_ALL_READ = "ASSIGNMENT_SCOPE_ALL_READ";
 
     // Overtime management
     public static final String OT_DASHBOARD_VIEW = "OT_DASHBOARD_VIEW";
     public static final String OT_REQUEST_VIEW = "OT_REQUEST_VIEW";
     public static final String OT_REQUEST_CREATE = "OT_REQUEST_CREATE";
+    public static final String OT_REQUEST_BACKDATE_CREATE = "OT_REQUEST_BACKDATE_CREATE";
     public static final String OT_REQUEST_UPDATE = "OT_REQUEST_UPDATE";
     public static final String OT_REQUEST_SUBMIT = "OT_REQUEST_SUBMIT";
 
@@ -54,14 +58,17 @@ public final class PermissionCodes {
     // General manager approval
     public static final String OT_GENERAL_MANAGER_APPROVE = "OT_GENERAL_MANAGER_APPROVE";
     public static final String OT_GENERAL_MANAGER_REJECT = "OT_GENERAL_MANAGER_REJECT";
+    public static final String OT_GENERAL_MANAGER_SCOPE_ALL = "OT_GENERAL_MANAGER_SCOPE_ALL";
 
     // Management approval
     public static final String OT_MANAGEMENT_APPROVE = "OT_MANAGEMENT_APPROVE";
     public static final String OT_MANAGEMENT_REJECT = "OT_MANAGEMENT_REJECT";
+    public static final String OT_MANAGEMENT_SCOPE_ALL = "OT_MANAGEMENT_SCOPE_ALL";
 
     // Reports and verification
     public static final String OT_REPORT_VIEW = "OT_REPORT_VIEW";
     public static final String OT_REPORT_EXPORT = "OT_REPORT_EXPORT";
+    public static final String OT_REPORT_SCOPE_ALL = "OT_REPORT_SCOPE_ALL";
     public static final String OT_VERIFICATION_VIEW = "OT_VERIFICATION_VIEW";
     public static final String OT_VERIFICATION_UPDATE = "OT_VERIFICATION_UPDATE";
 
@@ -77,6 +84,13 @@ public final class PermissionCodes {
     public static final String OUTPASS_APPROVE = "OUTPASS_APPROVE";
     public static final String OUTPASS_VERIFY = "OUTPASS_VERIFY";
     public static final String OUTPASS_GATE = "OUTPASS_GATE";
+    public static final String OUTPASS_CHECKPOINT_VIEW = "OUTPASS_CHECKPOINT_VIEW";
+    public static final String OUTPASS_CHECKPOINT_MANAGE = "OUTPASS_CHECKPOINT_MANAGE";
+    public static final String OUTPASS_REPORT_VIEW = "OUTPASS_REPORT_VIEW";
+    public static final String OUTPASS_REPORT_EXPORT = "OUTPASS_REPORT_EXPORT";
+    public static final String OUTPASS_REPORT_SCOPE_ALL = "OUTPASS_REPORT_SCOPE_ALL";
+    public static final String OUTPASS_OPERATION_SCOPE_ALL = "OUTPASS_OPERATION_SCOPE_ALL";
+    public static final String OUTPASS_REQUEST_CANCEL = "OUTPASS_REQUEST_CANCEL";
 
     // Application management
     public static final String APPLICATION_VIEW = "APPLICATION_VIEW";

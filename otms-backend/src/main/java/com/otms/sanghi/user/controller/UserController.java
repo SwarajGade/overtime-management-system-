@@ -20,13 +20,19 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
 public class UserController {
 
         private final UserService userService;
         private final UserRoleService userRoleService;
 
+        @GetMapping("/role-options")
+        @PreAuthorize("hasAuthority('USER_VIEW')")
+        public ApiResponse<List<UserService.RoleFilterOption>> roleFilterOptions() {
+                return ApiResponse.success("Role filter options retrieved", userService.roleFilterOptions());
+        }
+
         @PostMapping
+        @PreAuthorize("hasAuthority('USER_CREATE')")
         public ResponseEntity<ApiResponse<UserResponse>> createUser(
                         @Valid @RequestBody CreateUserRequest request) {
 
@@ -37,6 +43,7 @@ public class UserController {
         }
 
         @GetMapping
+        @PreAuthorize("hasAuthority('USER_VIEW')")
         public ApiResponse<Page<UserResponse>> getAllUsers(
 
                         @RequestParam(required = false) String search,
@@ -53,6 +60,7 @@ public class UserController {
         }
 
         @GetMapping("/{id}")
+        @PreAuthorize("hasAuthority('USER_VIEW')")
         public ApiResponse<UserResponse> getUserById(
                         @PathVariable Long id) {
 
@@ -62,6 +70,7 @@ public class UserController {
         }
 
         @PutMapping("/{id}")
+        @PreAuthorize("hasAuthority('USER_UPDATE')")
         public ApiResponse<UserResponse> updateUser(
                         @PathVariable Long id,
                         @Valid @RequestBody UpdateUserRequest request) {
@@ -72,6 +81,7 @@ public class UserController {
         }
 
         @PatchMapping("/{id}/status")
+        @PreAuthorize("hasAuthority('USER_STATUS_UPDATE')")
         public ApiResponse<UserResponse> updateUserStatus(
                         @PathVariable Long id,
                         @Valid @RequestBody UpdateUserStatusRequest request) {
@@ -82,6 +92,7 @@ public class UserController {
         }
 
         @PatchMapping("/{id}/password")
+        @PreAuthorize("hasAuthority('USER_PASSWORD_RESET')")
         public ApiResponse<Void> resetPassword(
                         @PathVariable Long id,
                         @Valid @RequestBody ResetPasswordRequest request) {

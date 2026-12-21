@@ -27,6 +27,9 @@ interface Props {
     onEdit: (role: Role) => void;
     onStatusChange: (role: Role) => void;
     onPermissions: (role: Role) => void;
+    canUpdate: boolean;
+    canUpdateStatus: boolean;
+    canAssignPermissions: boolean;
 }
 
 export default function RoleTable({
@@ -36,6 +39,9 @@ export default function RoleTable({
     onEdit,
     onStatusChange,
     onPermissions,
+    canUpdate,
+    canUpdateStatus,
+    canAssignPermissions,
 }: Props) {
 
     const columns = useMemo<GridColDef<Role>[]>(
@@ -133,13 +139,13 @@ export default function RoleTable({
                                 }}
                             ></Stack>
 
-                            <Tooltip
+                            {canAssignPermissions && <Tooltip
                                 title={isSuperAdmin ? "Protected role" : "Assign permissions"}
                             >
                                 <span><IconButton size="small" aria-label={`Assign permissions to ${row.name}`} disabled={isSuperAdmin} onClick={() => onPermissions(row)}><VpnKeyOutlinedIcon fontSize="small" /></IconButton></span>
-                            </Tooltip>
+                            </Tooltip>}
 
-                            <Tooltip
+                            {canUpdate && <Tooltip
                                 title={
                                     isSuperAdmin
                                         ? "Protected role"
@@ -150,15 +156,15 @@ export default function RoleTable({
                                     <IconButton
                                         size="small"
                                         aria-label={`Edit ${row.name}`}
-                                        disabled={isSuperAdmin}
+                                        disabled={row.systemRole}
                                         onClick={() => onEdit(row)}
                                     >
                                         <EditOutlinedIcon fontSize="small" />
                                     </IconButton>
                                 </span>
-                            </Tooltip>
+                            </Tooltip>}
 
-                            <Tooltip
+                            {canUpdateStatus && <Tooltip
                                 title={
                                     row.systemRole
                                         ? "Protected system role"
@@ -193,7 +199,7 @@ export default function RoleTable({
                                         )}
                                     </IconButton>
                                 </span>
-                            </Tooltip>
+                            </Tooltip>}
 
                         </Stack>
                     );
@@ -201,7 +207,7 @@ export default function RoleTable({
             },
         ],
 
-        [onEdit, onStatusChange, onPermissions, statusUpdating]
+        [onEdit, onStatusChange, onPermissions, statusUpdating, canUpdate, canUpdateStatus, canAssignPermissions]
     );
 
     return (

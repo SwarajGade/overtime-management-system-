@@ -25,7 +25,9 @@ import java.util.UUID;
 
 @SpringBootTest(properties = {
         "logging.level.org.springframework.web=WARN",
-        "logging.level.org.springframework.security=WARN"
+        "logging.level.org.springframework.security=WARN",
+        "otms.overtime.normal-backdate-days=365",
+        "otms.overtime.authorized-backdate-days=365"
 })
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @Import(BackendIntegrationTest.TestDatabase.class)
@@ -80,6 +82,29 @@ abstract class BackendIntegrationTest {
                         """,
                 Long.class,
                 code);
+    }
+
+    protected Long createUserWithoutRoles(String username) {
+        return roleLookupJdbc.queryForObject("""
+                INSERT INTO users (username, password_hash, full_name, role)
+                VALUES (?, 'unused', 'QA Permission User', 'EMPLOYEE')
+                RETURNING id
+                """, Long.class, username);
+    }
+
+    protected void grantUserPermission(Long userId, String code) {
+        roleLookupJdbc.update("""
+                INSERT INTO user_permissions (user_id, permission_id, effect)
+                SELECT ?, id, 'GRANT' FROM permissions WHERE code = ?
+                """, userId, code);
+    }
+
+    protected void revokeRolePermission(String roleCode, String permissionCode) {
+        roleLookupJdbc.update("""
+                DELETE FROM role_permissions
+                WHERE role_id = (SELECT id FROM roles WHERE code = ?)
+                  AND permission_id = (SELECT id FROM permissions WHERE code = ?)
+                """, roleCode, permissionCode);
     }
     protected RequestPostProcessor asTestSuperAdmin() {
 

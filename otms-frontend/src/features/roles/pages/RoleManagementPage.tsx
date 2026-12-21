@@ -34,6 +34,7 @@ import RoleFormDialog, {
 } from "../components/RoleFormDialog";
 
 import { useRoles } from "../hooks/useRoles";
+import { useAccess } from "../../auth/hooks/useAccess";
 
 import type {
     Role,
@@ -61,6 +62,12 @@ function isProtectedRole(role: Role): boolean {
 }
 
 export default function RoleManagementPage() {
+    const access = useAccess();
+    const rights = access.data?.permissions ?? [];
+    const canCreate = rights.includes("ROLE_CREATE");
+    const canUpdate = rights.includes("ROLE_UPDATE");
+    const canUpdateStatus = rights.includes("ROLE_STATUS_UPDATE");
+    const canAssignPermissions = access.data?.roles.includes("SUPER_ADMIN") ?? false;
 
     // API queries and mutations
 
@@ -150,7 +157,7 @@ export default function RoleManagementPage() {
 
     const handleEdit = useCallback((role: Role) => {
 
-        if (isSuperAdminRole(role)) {
+        if (isProtectedRole(role) || !canUpdate) {
             return;
         }
 
@@ -161,7 +168,7 @@ export default function RoleManagementPage() {
             role,
         });
 
-    }, []);
+    }, [canUpdate]);
 
     // Close create/edit dialog
 
@@ -346,7 +353,7 @@ export default function RoleManagementPage() {
 
                 </Box>
 
-                <Button
+                {canCreate && <Button
                     variant="contained"
                     startIcon={<AddOutlinedIcon />}
                     onClick={handleCreate}
@@ -357,7 +364,7 @@ export default function RoleManagementPage() {
                     }}
                 >
                     Add Role
-                </Button>
+                </Button>}
 
             </Stack>
 
@@ -403,8 +410,11 @@ export default function RoleManagementPage() {
                 onEdit={handleEdit}
                 onStatusChange={handleStatusChange}
                 onPermissions={setPermissionsTarget}
+                canUpdate={canUpdate}
+                canUpdateStatus={canUpdateStatus}
+                canAssignPermissions={canAssignPermissions}
             />
-            {permissionsTarget && <RolePermissionsDialog role={permissionsTarget} onClose={() => setPermissionsTarget(null)} onSaved={() => { setPermissionsTarget(null); setSuccessMessage("Role permissions updated successfully."); }} />}
+            {permissionsTarget && canAssignPermissions && <RolePermissionsDialog role={permissionsTarget} onClose={() => setPermissionsTarget(null)} onSaved={() => { setPermissionsTarget(null); setSuccessMessage("Role permissions updated successfully."); }} />}
 
             {/* Create/Edit role dialog */}
 

@@ -53,11 +53,17 @@ export default function Sidebar({
 
   const items = navigationItems.filter(
     (item) =>
-      user && (user.role === "SUPER_ADMIN" || (item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role)))
+      user && (item.permissionAnyOf
+        ? item.permissionAnyOf.some(code => access.data?.permissions.includes(code))
+        : item.permission
+          ? access.data?.permissions.includes(item.permission)
+          : user.role === "SUPER_ADMIN" || item.roles.includes(user.role))
   );
 
   const outpassItems = outpassNavigationItems.filter(
-    (item) => user && (user.role === "SUPER_ADMIN" || (item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role)))
+    (item) => user && (item.permissionAnyOf
+      ? item.permissionAnyOf.some(code => access.data?.permissions.includes(code))
+      : item.permission ? access.data?.permissions.includes(item.permission) : item.roles.includes(user.role))
   );
   const directItems = items.filter((item) => !item.section &&
     (isApplicationPage ? item.path === "/" : true));

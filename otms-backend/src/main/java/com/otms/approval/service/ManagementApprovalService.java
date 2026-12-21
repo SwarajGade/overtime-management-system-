@@ -11,7 +11,9 @@ import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
+import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
 
@@ -53,6 +55,8 @@ public class ManagementApprovalService {
     private final DepartmentRepository departmentRepository;
 
     private final AssignmentAccessService assignmentAccessService;
+    private final AssignmentRepository assignmentRepository;
+    private final AuthorizationService authorization;
 
     private final UserRepository userRepository;
 
@@ -115,7 +119,7 @@ public class ManagementApprovalService {
 
             Pageable pageable) {
 
-        requireManagementUser();
+        requireApprovalAccess();
 
         if (status == OvertimeStatus.DRAFT) {
 
@@ -156,6 +160,7 @@ public class ManagementApprovalService {
                 );
             }
 
+            requireScope(departmentId);
             return requestRepository
                     .findManagementRequestsByDepartment(
 
@@ -172,6 +177,12 @@ public class ManagementApprovalService {
                     ).map(overtimeMapper::toResponse);
         }
 
+        if (!authorization.hasPermission(PermissionCodes.OT_MANAGEMENT_SCOPE_ALL)) {
+            var ids = assignmentRepository.findAssignedDepartmentIds(assignmentAccessService.getCurrentUserId());
+            return ids.isEmpty() ? Page.empty(pageable) : requestRepository
+                    .findDepartmentRequests(ids, statuses, from, to, pageable)
+                    .map(overtimeMapper::toResponse);
+        }
         return requestRepository
                 .findManagementRequests(
 
@@ -197,8 +208,8 @@ public class ManagementApprovalService {
 
         masterDataLock.acquire();
 
-        User managementUser =
-                requireManagementUser();
+        authorization.requirePermission(decisionPermission(dto));
+        User managementUser = requireManagementUser();
 
         OvertimeRequest request =
                 requestRepository
@@ -208,6 +219,9 @@ public class ManagementApprovalService {
                                         "Overtime request not found"
                                 )
                         );
+        requireScope(request.getDepartment().getId());
+        if (request.getSupervisor().getId().equals(managementUser.getId()))
+            throw new AccessDeniedException("Cannot approve your own request");
 
         // Validate current status
 
@@ -330,7 +344,8 @@ public class ManagementApprovalService {
 
     public ManagementDashboardResponse getDashboard() {
 
-        requireManagementUser();
+        requireApprovalAccess();
+        authorization.requirePermission(PermissionCodes.OT_MANAGEMENT_SCOPE_ALL);
 
         long pendingRequests =
                 requestRepository.countByStatus(
@@ -445,6 +460,22 @@ public class ManagementApprovalService {
 
     // MANAGEMENT AUTHORIZATION
 
+    private void requireApprovalAccess() {
+        authorization.requireAnyPermission(PermissionCodes.OT_MANAGEMENT_APPROVE,
+                PermissionCodes.OT_MANAGEMENT_REJECT);
+    }
+
+    private String decisionPermission(ApprovalDecisionRequest decision) {
+        if (decision.decision() == null) throw new BusinessException("Approval decision is required");
+        return decision.decision() == ApprovalDecision.APPROVED
+                ? PermissionCodes.OT_MANAGEMENT_APPROVE : PermissionCodes.OT_MANAGEMENT_REJECT;
+    }
+
+    private void requireScope(Long departmentId) {
+        if (!authorization.hasPermission(PermissionCodes.OT_MANAGEMENT_SCOPE_ALL))
+            assignmentAccessService.requireDepartmentAccess(departmentId);
+    }
+
     private User requireManagementUser() {
 
         Long userId =
@@ -458,8 +489,7 @@ public class ManagementApprovalService {
                                 )
                         );
 
-        if (!user.isActive() || (user.getRole() != RoleType.MANAGEMENT
-                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
+        if (!user.isActive()) {
 
             throw new AccessDeniedException(
                     "Management access required"

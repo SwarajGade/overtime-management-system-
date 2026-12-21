@@ -35,32 +35,32 @@ public class OvertimeVerificationController {
     public record ImportPreview(List<ImportLine> employees, List<String> errors) {}
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OT_VERIFICATION_VIEW')")
     public ApiResponse<List<RequestSummary>> list() {
         return ApiResponse.success("Approved OT awaiting verification", service.list());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OT_VERIFICATION_VIEW')")
     public ApiResponse<Detail> detail(@PathVariable Long id) {
         return ApiResponse.success("OT verification details", service.detail(id));
     }
 
     @PostMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OT_VERIFICATION_UPDATE')")
     public ApiResponse<Detail> verify(@PathVariable Long id, @Valid @RequestBody VerifyRequest request) {
         return ApiResponse.success("OT verified", service.verify(id, request));
     }
 
     @PostMapping(path = "/{id}/import", consumes = "multipart/form-data")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OT_VERIFICATION_UPDATE')")
     public ApiResponse<ImportPreview> importAttendance(@PathVariable Long id,
             @RequestPart("file") org.springframework.web.multipart.MultipartFile file) {
         return ApiResponse.success("Attendance preview ready", service.importAttendance(id, file));
     }
 
     @GetMapping("/{id}/template")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OT_VERIFICATION_VIEW')")
     public org.springframework.http.ResponseEntity<byte[]> template(@PathVariable Long id) {
         byte[] bytes = service.template(id);
         return org.springframework.http.ResponseEntity.ok()

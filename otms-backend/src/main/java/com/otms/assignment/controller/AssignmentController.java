@@ -27,8 +27,26 @@ public class AssignmentController {
 
         private final AssignmentService assignmentService;
 
+        @GetMapping("/eligible-users")
+        @PreAuthorize("hasAnyAuthority('EMPLOYEE_ASSIGN', 'ASSIGNMENT_SCOPE_ALL_READ')")
+        public ApiResponse<List<AssignmentService.EligibleUser>> eligibleUsers() {
+                return ApiResponse.success("Eligible users retrieved", assignmentService.eligibleUsers());
+        }
+
+        @GetMapping("/options/departments")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
+        public ApiResponse<List<AssignmentService.DepartmentOption>> departmentOptions() {
+                return ApiResponse.success("Assignment departments retrieved", assignmentService.departmentOptions());
+        }
+
+        @GetMapping("/options/employees")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
+        public ApiResponse<List<AssignmentService.EmployeeOption>> employeeOptions() {
+                return ApiResponse.success("Assignment employees retrieved", assignmentService.employeeOptions());
+        }
+
         @PostMapping("/departments")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
         public ResponseEntity<ApiResponse<Void>> assignDepartment(@Valid @RequestBody AssignDepartmentRequest request) {
                 log.info("assignDepartment CONTROLLER");
                 assignmentService.assignDepartment(request);
@@ -40,7 +58,7 @@ public class AssignmentController {
         }
 
         @PostMapping("/employees")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
         public ResponseEntity<ApiResponse<Void>> assignEmployees(
 
                         @Valid @RequestBody AssignEmployeesRequest request) {
@@ -54,7 +72,7 @@ public class AssignmentController {
         }
 
         @GetMapping("/users/{userId}/departments")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAnyAuthority('EMPLOYEE_VIEW', 'EMPLOYEE_ASSIGN')")
         public ApiResponse<List<DepartmentAssignmentResponse>> getDepartmentAssignments(
 
                         @PathVariable Long userId) {
@@ -68,7 +86,7 @@ public class AssignmentController {
         }
 
         @GetMapping("/supervisors/{supervisorId}/employees")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAnyAuthority('EMPLOYEE_VIEW', 'EMPLOYEE_ASSIGN')")
         public ApiResponse<List<SupervisorAssignmentResponse>> getSupervisorAssignments(
 
                         @PathVariable Long supervisorId) {
@@ -82,7 +100,7 @@ public class AssignmentController {
         }
 
         @DeleteMapping("/users/{userId}/departments/{departmentId}")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
         public ApiResponse<Void> removeDepartment(
 
                         @PathVariable Long userId,
@@ -98,7 +116,7 @@ public class AssignmentController {
         }
 
         @DeleteMapping("/supervisors/{supervisorId}/employees/{employeeId}")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+        @PreAuthorize("hasAuthority('EMPLOYEE_ASSIGN')")
         public ApiResponse<Void> removeEmployee(
 
                         @PathVariable Long supervisorId,

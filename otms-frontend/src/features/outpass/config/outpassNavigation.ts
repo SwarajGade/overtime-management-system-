@@ -20,6 +20,7 @@ interface OutpassNavigationItem {
   roles: RoleType[];
   comingSoon?: boolean;
   permission?: string;
+  permissionAnyOf?: string[];
 }
 
 const ALL_ROLES: RoleType[] = [
@@ -45,7 +46,7 @@ export const outpassNavigationItems:
       path: "/outpass/dashboard",
       icon: DashboardOutlinedIcon,
       roles: ALL_ROLES,
-      permission: "OUTPASS_PASS_TYPE_VIEW",
+      permission: "OUTPASS_REPORT_VIEW",
     },
     {
       label: "Create Outpass",
@@ -100,7 +101,7 @@ export const outpassNavigationItems:
       path: "/outpass/reports",
       icon: AssessmentOutlinedIcon,
       roles: ["ADMIN", "SUPER_ADMIN", "MANAGEMENT"],
-      permission: "OUTPASS_REQUEST_VIEW",
+      permissionAnyOf: ["OUTPASS_REPORT_VIEW", "OUTPASS_REPORT_EXPORT"],
     },
     {
       label: "Pass Type Management",
@@ -114,7 +115,7 @@ export const outpassNavigationItems:
       path: "/outpass/checkpoints",
       icon: SettingsOutlinedIcon,
       roles: ["ADMIN", "SUPER_ADMIN"],
-      permission: "OUTPASS_PASS_TYPE_CREATE",
+      permissionAnyOf: ["OUTPASS_CHECKPOINT_VIEW", "OUTPASS_CHECKPOINT_MANAGE"],
     },
     {
       label: "Audit Logs",

@@ -39,6 +39,9 @@ interface UserTableProps {
   onRoles: (user: User) => void;
   onRights: (user: User) => void;
   canAssignRoles: boolean;
+  canUpdate: boolean;
+  canUpdateStatus: boolean;
+  canResetPassword: boolean;
 }
 
 export default function UserTable({
@@ -54,6 +57,9 @@ export default function UserTable({
   onRights,
   onRoles,
   canAssignRoles,
+  canUpdate,
+  canUpdateStatus,
+  canResetPassword,
 }: UserTableProps) {
   const columns = useMemo<GridColDef<User>[]>(
     () => [
@@ -233,7 +239,7 @@ export default function UserTable({
 
                 </>
               )}
-              <Tooltip
+              {canUpdate && <Tooltip
                 title={
                   isProtected
                     ? "Protected user account"
@@ -251,10 +257,10 @@ export default function UserTable({
                     <EditIcon fontSize="small" />
                   </IconButton>
                 </span>
-              </Tooltip>
+              </Tooltip>}
 
               {/* Reset Password */}
-              <Tooltip
+              {canResetPassword && <Tooltip
                 title={
                   isProtected
                     ? "Use profile to change your own password"
@@ -272,10 +278,10 @@ export default function UserTable({
                     <LockIcon fontSize="small" />
                   </IconButton>
                 </span>
-              </Tooltip>
+              </Tooltip>}
 
               {/* Activate / Deactivate */}
-              <Tooltip
+              {canUpdateStatus && <Tooltip
                 title={
                   isProtected
                     ? "Protected user account"
@@ -303,7 +309,7 @@ export default function UserTable({
                     )}
                   </IconButton>
                 </span>
-              </Tooltip>
+              </Tooltip>}
             </Stack>
           );
         },
@@ -316,6 +322,9 @@ export default function UserTable({
       onStatusChange,
       onRoles,
       canAssignRoles,
+      canUpdate,
+      canUpdateStatus,
+      canResetPassword,
     ]
   );
 

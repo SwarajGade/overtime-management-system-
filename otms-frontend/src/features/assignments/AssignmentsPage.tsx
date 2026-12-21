@@ -21,12 +21,19 @@ import {
 import PageHeader from "../../components/common/PageHeader";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { apiClient } from "../../services/apiClient";
-import type {
-  ApiResponse,
-  PageResponse,
-} from "../../types/api.types";
+import type { ApiResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
-import type { User } from "../users/types/user.types";
+import { useAccess } from "../auth/hooks/useAccess";
+import { useAuth } from "../auth/hooks/useAuth";
+
+interface EligibleUser {
+  id: number;
+  username: string;
+  fullName: string;
+  employeeId: number | null;
+  canCreateOt: boolean;
+  canApproveProduction: boolean;
+}
 
 // Interfaces
 
@@ -76,53 +83,21 @@ type AssignmentOperation =
   | "employees"
   | "remove";
 
-const ASSIGNABLE_ROLES = [
-  "SUPERVISOR",
-  "PRODUCTION_MANAGER",
-] as const;
-
 const MAX_EMPLOYEE_SELECTION = 500;
-
-// Paginated API helper
-
-async function readAll<T>(
-  path: string,
-  signal: AbortSignal,
-  filters: Record<string, unknown> = {},
-): Promise<T[]> {
-  const results: T[] = [];
-
-  for (let page = 0; ; page += 1) {
-    const response = await apiClient.get<
-      ApiResponse<PageResponse<T>>
-    >(path, {
-      signal,
-      params: {
-        ...filters,
-        page,
-        size: 100,
-        sort: "id,asc",
-      },
-    });
-
-    const pageData = response.data.data;
-
-    results.push(...pageData.content);
-
-    if (pageData.last) {
-      return results;
-    }
-  }
-}
 
 // Assignments Page
 
 export default function AssignmentsPage() {
   const client = useQueryClient();
+  const access = useAccess();
+  const { user: currentUser } = useAuth();
+  const canAssign = access.data?.permissions.includes("EMPLOYEE_ASSIGN") ?? false;
+  const canRead = canAssign ||
+    (access.data?.permissions.includes("ASSIGNMENT_SCOPE_ALL_READ") ?? false);
 
   // State
 
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<EligibleUser | null>(null);
 
   const [selectedDepartments, setSelectedDepartments] =
     useState<Department[]>([]);
@@ -137,7 +112,8 @@ export default function AssignmentsPage() {
 
   // User scope and API paths
 
-  const supervisor = user?.role === "SUPERVISOR";
+  const canCreateOt = user?.canCreateOt ?? false;
+  const selfSelected = user?.id === currentUser?.id;
 
   const scope = ["assignments", user?.id];
 
@@ -152,18 +128,9 @@ export default function AssignmentsPage() {
   const users = useQuery({
     queryKey: ["users", "assignment-options"],
 
-    queryFn: async ({ signal }) => {
-      const groups = await Promise.all(
-        ASSIGNABLE_ROLES.map((role) =>
-          readAll<User>("/users", signal, {
-            active: true,
-            role,
-          }),
-        ),
-      );
-
-      return groups.flat();
-    },
+    enabled: canRead,
+    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EligibleUser[]>>(
+      "/assignments/eligible-users", { signal })).data.data,
   });
 
   // Fetch active departments
@@ -171,10 +138,9 @@ export default function AssignmentsPage() {
   const departmentOptions = useQuery({
     queryKey: ["departments", "assignment-options"],
 
-    queryFn: ({ signal }) =>
-      readAll<Department>("/departments", signal, {
-        active: true,
-      }),
+    enabled: canAssign,
+    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<Department[]>>(
+      "/assignments/options/departments", { signal })).data.data,
   });
 
   // Fetch active employees
@@ -182,12 +148,10 @@ export default function AssignmentsPage() {
   const employeeOptions = useQuery({
     queryKey: ["employees", "assignment-options"],
 
-    queryFn: ({ signal }) =>
-      readAll<Employee>("/employees", signal, {
-        active: true,
-      }),
+    queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<Employee[]>>(
+      "/assignments/options/employees", { signal })).data.data,
 
-    enabled: supervisor,
+    enabled: canAssign && canCreateOt,
   });
 
   // Fetch assigned departments
@@ -195,7 +159,7 @@ export default function AssignmentsPage() {
   const assignedDepartments = useQuery({
     queryKey: [...scope, "departments"],
 
-    enabled: !!user,
+    enabled: !!user && canRead,
 
     queryFn: async ({ signal }) => {
       const response = await apiClient.get<
@@ -211,7 +175,7 @@ export default function AssignmentsPage() {
   const assignedEmployees = useQuery({
     queryKey: [...scope, "employees"],
 
-    enabled: supervisor,
+    enabled: canRead && canCreateOt,
 
     queryFn: async ({ signal }) => {
       const response = await apiClient.get<
@@ -230,6 +194,9 @@ export default function AssignmentsPage() {
     ) => {
       if (!user) {
         throw new Error("Please select a user.");
+      }
+      if (!canAssign || selfSelected) {
+        throw new Error("You cannot assign access to this user.");
       }
 
       switch (operation) {
@@ -256,9 +223,9 @@ export default function AssignmentsPage() {
         }
 
         case "employees": {
-          if (!supervisor) {
+          if (!canCreateOt) {
             throw new Error(
-              "Employees can only be assigned to supervisors.",
+              "The selected user needs the OT request creation permission.",
             );
           }
 
@@ -337,7 +304,7 @@ export default function AssignmentsPage() {
 
   const departments = assignedDepartments.data ?? [];
 
-  const currentEmployees = supervisor
+  const currentEmployees = canCreateOt
     ? assignedEmployees.data ?? []
     : [];
 
@@ -377,13 +344,13 @@ export default function AssignmentsPage() {
     users.error ??
     departmentOptions.error ??
     assignedDepartments.error ??
-    (supervisor
+    (canCreateOt
       ? employeeOptions.error ?? assignedEmployees.error
       : null);
 
   // Event handlers
 
-  const handleUserChange = (value: User | null) => {
+  const handleUserChange = (value: EligibleUser | null) => {
     setUser(value);
     setSelectedDepartments([]);
     setEmployees([]);
@@ -425,6 +392,7 @@ export default function AssignmentsPage() {
           value={user}
           loading={users.isFetching}
           disabled={mutation.isPending}
+          getOptionDisabled={(option) => option.id === currentUser?.id}
           isOptionEqualToValue={(option, value) =>
             option.id === value.id
           }
@@ -437,7 +405,7 @@ export default function AssignmentsPage() {
           renderInput={(params) => (
             <TextField
               {...params}
-              label="Supervisor or production manager"
+              label="User eligible for workforce assignments"
             />
           )}
         />
@@ -464,7 +432,7 @@ export default function AssignmentsPage() {
                   secondaryAction={
                     <Button
                       color="error"
-                      disabled={mutation.isPending}
+                      disabled={mutation.isPending || !canAssign || selfSelected}
                       onClick={() =>
                         setRemove({
                           path:
@@ -495,7 +463,7 @@ export default function AssignmentsPage() {
                 )}
             </List>
 
-            <Stack
+            {canAssign && <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
               sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
@@ -511,6 +479,7 @@ export default function AssignmentsPage() {
                 loading={departmentOptions.isFetching}
                 disabled={
                   mutation.isPending ||
+                  !canAssign || selfSelected ||
                   !assignedDepartments.isSuccess
                 }
                 sx={{ flex: 1 }}
@@ -542,6 +511,7 @@ export default function AssignmentsPage() {
                   !selectedDepartments.length ||
                   !assignedDepartments.isSuccess ||
                   mutation.isPending
+                  || !canAssign || selfSelected
                 }
                 onClick={() =>
                   mutation.mutate("department")
@@ -550,13 +520,13 @@ export default function AssignmentsPage() {
               >
                 Assign Departments
               </Button>
-            </Stack>
+            </Stack>}
           </Paper>
         )}
 
-        {/* Employee assignments — supervisors only */}
+        {/* Employee assignments for OT request creators */}
 
-        {supervisor && (
+        {canCreateOt && (
           <Paper variant="outlined" sx={{ p: 2 }}>
             <Typography variant="h6">
               Assigned Employees
@@ -576,7 +546,7 @@ export default function AssignmentsPage() {
                   secondaryAction={
                     <Button
                       color="error"
-                      disabled={mutation.isPending}
+                      disabled={mutation.isPending || !canAssign || selfSelected}
                       onClick={() =>
                         setRemove({
                           path:
@@ -616,7 +586,7 @@ export default function AssignmentsPage() {
                 </Alert>
               )}
 
-            <Stack
+            {canAssign && <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
               sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
@@ -630,6 +600,7 @@ export default function AssignmentsPage() {
                 loading={employeeOptions.isFetching}
                 disabled={
                   mutation.isPending ||
+                  !canAssign || selfSelected ||
                   !assignedDepartments.isSuccess ||
                   !assignedEmployees.isSuccess ||
                   !departments.length
@@ -671,6 +642,7 @@ export default function AssignmentsPage() {
                   !assignedDepartments.isSuccess ||
                   !assignedEmployees.isSuccess ||
                   mutation.isPending
+                  || !canAssign || selfSelected
                 }
                 onClick={() =>
                   mutation.mutate("employees")
@@ -679,7 +651,7 @@ export default function AssignmentsPage() {
               >
                 Assign Employees
               </Button>
-            </Stack>
+            </Stack>}
           </Paper>
         )}
       </Stack>

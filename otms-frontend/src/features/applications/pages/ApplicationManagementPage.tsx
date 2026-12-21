@@ -8,14 +8,19 @@ import { permissionApi } from "../../permissions/api/permissionApi";
 import type { EnterpriseApplication } from "../../auth/types/access.types";
 import { applicationApi, type ApplicationUpdate } from "../api/applicationApi";
 import { applicationIconOptions, applicationIcons } from "../config/applications";
+import { useAccess } from "../../auth/hooks/useAccess";
 
 const empty = { code: "", name: "", description: "", iconIdentifier: "", displayOrder: 0 };
 type Draft = typeof empty & Omit<ApplicationUpdate, "version">;
 
 export default function ApplicationManagementPage() {
+  const access = useAccess();
+  const canCreate = access.data?.permissions.includes("APPLICATION_CREATE") ?? false;
+  const canUpdate = access.data?.permissions.includes("APPLICATION_UPDATE") ?? false;
+  const canManageAccess = access.data?.roles.includes("SUPER_ADMIN") ?? false;
   const client = useQueryClient();
   const query = useQuery({ queryKey: ["applications-admin"], queryFn: ({ signal }) => applicationApi.list(signal) });
-  const permissions = useQuery({ queryKey: ["permissions"], queryFn: ({ signal }) => permissionApi.list(signal) });
+  const permissions = useQuery({ queryKey: ["permissions"], queryFn: ({ signal }) => permissionApi.list(signal), enabled: canManageAccess });
   const [target, setTarget] = useState<EnterpriseApplication | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>({ ...empty, internalRoute: null, externalUrl: null, availability: "UPCOMING", active: true, showUpcomingToAll: true, requiredPermissions: [] });
   const [error, setError] = useState("");
@@ -32,10 +37,10 @@ export default function ApplicationManagementPage() {
     { field: "availability", headerName: "Availability", width: 150, renderCell: ({ row }) => <Chip size="small" label={row.availability} color={row.availability === "ACTIVE" ? "success" : "default"} /> },
     { field: "active", headerName: "Enabled", width: 100, renderCell: ({ row }) => row.active ? "Yes" : "No" },
     { field: "displayOrder", headerName: "Order", width: 90 },
-    { field: "actions", headerName: "Actions", width: 100, renderCell: ({ row }) => <Button size="small" onClick={() => edit(row)}>Edit</Button> },
+    { field: "actions", headerName: "Actions", width: 100, renderCell: ({ row }) => canUpdate ? <Button size="small" onClick={() => edit(row)}>Edit</Button> : null },
   ];
   return <Stack spacing={3}>
-    <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }} spacing={2}><PageHeader title="Application Management" /><Button variant="contained" onClick={() => { setTarget("new"); setError(""); setDraft({ ...empty, internalRoute: null, externalUrl: null, availability: "UPCOMING", active: true, showUpcomingToAll: true, requiredPermissions: [] }); }}>Register Application</Button></Stack>
+    <Stack direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }} spacing={2}><PageHeader title="Application Management" />{canCreate && <Button variant="contained" onClick={() => { setTarget("new"); setError(""); setDraft({ ...empty, internalRoute: null, externalUrl: null, availability: "UPCOMING", active: true, showUpcomingToAll: true, requiredPermissions: [] }); }}>Register Application</Button>}</Stack>
     <Typography color="text.secondary">Register applications and control their availability and permission requirements.</Typography>
     {query.isError && <Alert severity="error" action={<Button onClick={() => void query.refetch()}>Retry</Button>}>{getErrorMessage(query.error)}</Alert>}
     <Paper variant="outlined"><DataGrid rows={query.data ?? []} columns={columns} loading={query.isPending} autoHeight disableRowSelectionOnClick pageSizeOptions={[10, 25]} /></Paper>
@@ -57,7 +62,7 @@ export default function ApplicationManagementPage() {
           </MenuItem>;
         })}
       </TextField>
-      {target !== "new" && <><TextField label="Internal route" value={draft.internalRoute ?? ""} onChange={e => setDraft({ ...draft, internalRoute: e.target.value || null, externalUrl: e.target.value ? null : draft.externalUrl })} /><TextField label="External URL" value={draft.externalUrl ?? ""} onChange={e => setDraft({ ...draft, externalUrl: e.target.value || null, internalRoute: e.target.value ? null : draft.internalRoute })} /><TextField select label="Availability" value={draft.availability} onChange={e => setDraft({ ...draft, availability: e.target.value as Draft["availability"] })}>{["ACTIVE", "UPCOMING", "MAINTENANCE", "DISABLED"].map(value => <MenuItem value={value} key={value}>{value}</MenuItem>)}</TextField><TextField select label="Required permissions" value={draft.requiredPermissions} onChange={e => setDraft({ ...draft, requiredPermissions: typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value })} slotProps={{ select: { multiple: true } }}>{(permissions.data ?? []).filter(p => p.active).map(p => <MenuItem value={p.code} key={p.code}>{p.name}</MenuItem>)}</TextField><FormControlLabel control={<Switch checked={draft.active} onChange={e => setDraft({ ...draft, active: e.target.checked })} />} label="Enabled" /><FormControlLabel control={<Switch checked={draft.showUpcomingToAll} onChange={e => setDraft({ ...draft, showUpcomingToAll: e.target.checked })} />} label="Show upcoming application to everyone" /></>}
+      {target !== "new" && canManageAccess && <><TextField label="Internal route" value={draft.internalRoute ?? ""} onChange={e => setDraft({ ...draft, internalRoute: e.target.value || null, externalUrl: e.target.value ? null : draft.externalUrl })} /><TextField label="External URL" value={draft.externalUrl ?? ""} onChange={e => setDraft({ ...draft, externalUrl: e.target.value || null, internalRoute: e.target.value ? null : draft.internalRoute })} /><TextField select label="Availability" value={draft.availability} onChange={e => setDraft({ ...draft, availability: e.target.value as Draft["availability"] })}>{["ACTIVE", "UPCOMING", "MAINTENANCE", "DISABLED"].map(value => <MenuItem value={value} key={value}>{value}</MenuItem>)}</TextField><TextField select label="Required permissions" value={draft.requiredPermissions} onChange={e => setDraft({ ...draft, requiredPermissions: typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value })} slotProps={{ select: { multiple: true } }}>{(permissions.data ?? []).filter(p => p.active).map(p => <MenuItem value={p.code} key={p.code}>{p.name}</MenuItem>)}</TextField><FormControlLabel control={<Switch checked={draft.active} onChange={e => setDraft({ ...draft, active: e.target.checked })} />} label="Enabled" /><FormControlLabel control={<Switch checked={draft.showUpcomingToAll} onChange={e => setDraft({ ...draft, showUpcomingToAll: e.target.checked })} />} label="Show upcoming application to everyone" /></>}
       <TextField label="Display order" type="number" value={draft.displayOrder} onChange={e => setDraft({ ...draft, displayOrder: Number(e.target.value) })} />
     </Stack></DialogContent><DialogActions><Button onClick={() => setTarget(null)} disabled={mutation.isPending}>Cancel</Button><Button variant="contained" disabled={mutation.isPending} onClick={() => { setError(""); mutation.mutate(undefined, { onError: e => setError(getErrorMessage(e)) }); }}>Save</Button></DialogActions></Dialog>
     {success && <Alert severity="success" onClose={() => setSuccess("")}>{success}</Alert>}

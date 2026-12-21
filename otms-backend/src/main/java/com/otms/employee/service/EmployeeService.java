@@ -28,12 +28,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import com.otms.assignment.dto.DepartmentAssignmentResponse;
 import com.otms.assignment.dto.SupervisorAssignmentResponse;
 
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.HashSet;
 import java.util.List;
@@ -44,6 +45,12 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class EmployeeService {
         private final AuditService audit;
+
+        private EmployeeResponse toVisibleResponse(Employee employee) {
+                return authorizationService.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW)
+                                ? employeeMapper.toResponseWithSalary(employee)
+                                : employeeMapper.toResponse(employee);
+        }
 
         private final EmployeeRepository employeeRepository;
 
@@ -56,6 +63,7 @@ public class EmployeeService {
         private final AssignmentRepository assignmentRepository;
 
         private final AssignmentAccessService assignmentAccessService;
+        private final AuthorizationService authorizationService;
 
         private final MasterDataLock masterDataLock;
         private final JdbcTemplate jdbc;
@@ -85,7 +93,7 @@ public class EmployeeService {
                 List<Employee> savedEmployees = employeeRepository.saveAllAndFlush(employees);
 
                 return savedEmployees.stream()
-                                .map(employeeMapper::toResponseWithSalary)
+                                .map(this::toVisibleResponse)
                                 .toList();
         }
 
@@ -142,6 +150,9 @@ public class EmployeeService {
                                 : findActiveShift(request.shiftId()));
                 if (request.overtimeGraceMinutes() != null) {
                         employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
+                }
+                if (request.monthlySalaryInr() != null) {
+                        authorizationService.requirePermission(PermissionCodes.EMPLOYEE_SALARY_VIEW);
                 }
                 employee.setMonthlySalaryInr(request.monthlySalaryInr());
 
@@ -216,19 +227,19 @@ public class EmployeeService {
 
                 return employeeRepository
                                 .findAll(specification, pageable)
-                                .map(employeeMapper::toResponseWithSalary);
+                                .map(this::toVisibleResponse);
         }
 
         public EmployeeResponse getEmployeeById(Long id) {
 
-                return employeeMapper.toResponseWithSalary(
+                return toVisibleResponse(
                                 findEmployee(id));
         }
 
         public List<EmployeeResponse> getMainKarigers(Long departmentId) {
                 return employeeRepository.findByDepartment_IdAndMainKarigerTrue(departmentId)
                                 .stream().filter(Employee::isActive)
-                                .map(employeeMapper::toResponseWithSalary).toList();
+                                .map(this::toVisibleResponse).toList();
         }
 
         public List<EmployeeFilterOption> getFilterOptions(Long departmentId, Long mainKarigerId) {
@@ -276,7 +287,12 @@ public class EmployeeService {
                 if (request.overtimeGraceMinutes() != null) {
                         employee.setOvertimeGraceMinutes(request.overtimeGraceMinutes());
                 }
-                employee.setMonthlySalaryInr(request.monthlySalaryInr());
+                if (authorizationService.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW)) {
+                        employee.setMonthlySalaryInr(request.monthlySalaryInr());
+                } else if (request.monthlySalaryInr() != null
+                                && !request.monthlySalaryInr().equals(employee.getMonthlySalaryInr())) {
+                        throw new AccessDeniedException("Salary update access denied");
+                }
 
                 if (request.mainKariger() != null || request.mainKarigerId() != null) {
                         setMainKariger(employee, request.mainKariger(), request.mainKarigerId());
@@ -296,7 +312,7 @@ public class EmployeeService {
                                 savedEmployee.getId(),
                                 "Employee details updated");
 
-                return employeeMapper.toResponseWithSalary(savedEmployee);
+                return toVisibleResponse(savedEmployee);
         }
 
         @Transactional
@@ -321,7 +337,7 @@ public class EmployeeService {
 
                 employee.setActive(request.active());
 
-                return employeeMapper.toResponseWithSalary(
+                return toVisibleResponse(
                                 employeeRepository.saveAndFlush(employee));
         }
 
@@ -359,7 +375,7 @@ public class EmployeeService {
                 Employee saved = employeeRepository.saveAndFlush(employee);
                 audit.record("EMPLOYEE_TRANSFER", "EMPLOYEE", saved.getId(),
                                 "Department ID: " + request.departmentId());
-                return employeeMapper.toResponseWithSalary(saved);
+                return toVisibleResponse(saved);
         }
 
         private Employee findEmployee(Long id) {
@@ -401,12 +417,8 @@ public class EmployeeService {
 
                 Long userId = assignmentAccessService.getCurrentUserId();
 
-                var authentication = SecurityContextHolder.getContext()
-                                .getAuthentication();
-
                 var specification = EmployeeSpecification.filter(search, departmentId, null, null, active);
-                if (authentication.getAuthorities().stream()
-                                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
+                if (authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)) {
                         return employeeRepository.findAll(specification.and(
                                         (root, query, builder) -> builder.isTrue(root.get("department").get("active"))),
                                         pageable).map(employeeMapper::toResponse);
@@ -418,17 +430,15 @@ public class EmployeeService {
                                 .map(DepartmentAssignmentResponse::departmentId)
                                 .toList();
 
-                boolean supervisor = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPERVISOR"));
+                if (authorizationService.hasPermission(PermissionCodes.OT_PRODUCTION_APPROVE)) {
 
-                boolean productionManager = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_PRODUCTION_MANAGER"));
+                        specification = specification.and(
+                                        EmployeeSpecification.assignedDepartments(departmentIds));
 
-                if (supervisor) {
+                } else if (authorizationService.hasAnyPermission(
+                                PermissionCodes.OT_REQUEST_CREATE,
+                                PermissionCodes.OT_REQUEST_UPDATE,
+                                PermissionCodes.OT_REQUEST_SUBMIT)) {
 
                         List<Long> employeeIds = assignmentRepository
                                         .findSupervisorAssignments(userId)
@@ -442,17 +452,10 @@ public class EmployeeService {
                                                         employeeIds,
                                                         departmentIds));
 
-                } else if (productionManager) {
-
-                        specification = specification.and(
-                                        EmployeeSpecification.assignedDepartments(
-                                                        departmentIds));
-
                 } else {
 
                         throw new AccessDeniedException(
-                                        "This operation is restricted to "
-                                                        + "supervisors and production managers");
+                                        "Insufficient permissions for assigned employees");
                 }
 
                 return employeeRepository

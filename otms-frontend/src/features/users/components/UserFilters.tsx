@@ -9,12 +9,12 @@ import {
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 
-import type { Role } from "../../roles/types/role.types";
+import type { RoleFilterOption } from "../types/user.types";
 
 interface UserFiltersProps {
   search: string;
   role: string;
-  roles: Role[];
+  roles: RoleFilterOption[];
   rolesLoading: boolean;
   rolesError?: string;
   status: string;

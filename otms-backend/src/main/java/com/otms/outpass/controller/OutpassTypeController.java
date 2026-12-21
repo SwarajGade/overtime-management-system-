@@ -30,7 +30,7 @@ public class OutpassTypeController {
     private final OutpassTypeService outpassTypeService;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_CREATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_CREATE')")
     public ResponseEntity<ApiResponse<OutpassTypeResponse>> createOutpassType(
 
             @Valid @RequestBody CreateOutpassTypeRequest request) {
@@ -46,7 +46,7 @@ public class OutpassTypeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
     public ApiResponse<Page<OutpassTypeResponse>> getAllOutpassTypes(
 
             @RequestParam(required = false) Boolean active,
@@ -63,7 +63,7 @@ public class OutpassTypeController {
     }
 
     @GetMapping("/active")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW') or hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR','PRODUCTION_MANAGER','GENERAL_MANAGER','MANAGEMENT')")
+    @PreAuthorize("hasAnyAuthority('OUTPASS_PASS_TYPE_VIEW','OUTPASS_REQUEST_CREATE')")
     public ApiResponse<List<OutpassTypeResponse>> getActiveOutpassTypes() {
 
         return ApiResponse.success(
@@ -74,7 +74,7 @@ public class OutpassTypeController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW') or hasAnyRole('ADMIN', 'SUPER_ADMIN', 'MANAGEMENT')")
+    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
     public ApiResponse<OutpassTypeResponse> getOutpassTypeById(@PathVariable Long id) {
 
         return ApiResponse.success(
@@ -85,7 +85,7 @@ public class OutpassTypeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_UPDATE')")
     public ApiResponse<OutpassTypeResponse> updateOutpassType(
 
             @PathVariable Long id,
@@ -102,7 +102,7 @@ public class OutpassTypeController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_STATUS_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_STATUS_UPDATE')")
     public ApiResponse<OutpassTypeResponse> updateOutpassTypeStatus(
 
             @PathVariable Long id,

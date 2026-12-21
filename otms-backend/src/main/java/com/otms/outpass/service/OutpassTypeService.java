@@ -8,6 +8,8 @@ import com.otms.outpass.dto.*;
 import com.otms.outpass.entity.OutpassType;
 import com.otms.outpass.mapper.OutpassTypeMapper;
 import com.otms.outpass.repository.OutpassTypeRepository;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,10 +30,12 @@ public class OutpassTypeService {
     private final OutpassTypeRepository outpassTypeRepository;
 
     private final OutpassTypeMapper outpassTypeMapper;
+    private final AuthorizationService authorization;
 
     @Transactional
     public OutpassTypeResponse createOutpassType(
             CreateOutpassTypeRequest request) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_PASS_TYPE_CREATE);
 
         String code = request.code()
                 .trim()
@@ -101,6 +105,7 @@ public class OutpassTypeService {
     public Page<OutpassTypeResponse> getAllOutpassTypes(
             Boolean active,
             Pageable pageable) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_PASS_TYPE_VIEW);
 
         Page<OutpassType> outpassTypes;
 
@@ -120,6 +125,7 @@ public class OutpassTypeService {
     }
 
     public List<OutpassTypeResponse> getActiveOutpassTypes() {
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_PASS_TYPE_VIEW, PermissionCodes.OUTPASS_REQUEST_CREATE);
 
         return outpassTypeRepository
                 .findAllByActiveTrueOrderByNameAsc()
@@ -130,6 +136,7 @@ public class OutpassTypeService {
 
     public OutpassTypeResponse getOutpassTypeById(
             Long id) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_PASS_TYPE_VIEW);
 
         return outpassTypeMapper.toResponse(
                 findOutpassType(id));
@@ -139,6 +146,7 @@ public class OutpassTypeService {
     public OutpassTypeResponse updateOutpassType(
             Long id,
             UpdateOutpassTypeRequest request) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_PASS_TYPE_UPDATE);
 
         OutpassType outpassType = findOutpassType(id);
         requireCurrentVersion(outpassType, request.version());
@@ -194,6 +202,7 @@ public class OutpassTypeService {
     public OutpassTypeResponse updateOutpassTypeStatus(
             Long id,
             UpdateOutpassTypeStatusRequest request) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_PASS_TYPE_STATUS_UPDATE);
 
         OutpassType outpassType = findOutpassType(id);
         requireCurrentVersion(outpassType, request.version());

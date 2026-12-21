@@ -162,7 +162,7 @@ public class EmployeeController {
         }
 
         @GetMapping("/me")
-        @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'SUPERVISOR', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyAuthority('WORKFORCE_SCOPE_ALL', 'OT_REQUEST_CREATE', 'OT_REQUEST_UPDATE', 'OT_REQUEST_SUBMIT', 'OT_PRODUCTION_APPROVE')")
         public ApiResponse<Page<EmployeeResponse>> getMyEmployees(
 
                         @RequestParam(required = false) String search,

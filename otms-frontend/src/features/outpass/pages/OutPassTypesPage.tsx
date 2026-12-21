@@ -27,7 +27,6 @@ import RefreshOutlinedIcon from
 import ConfirmationNumberOutlinedIcon from
   "@mui/icons-material/ConfirmationNumberOutlined";
 
-import { useAuth } from "../../auth/hooks/useAuth";
 import { useAccess } from "../../auth/hooks/useAccess";
 
 import { getErrorMessage } from
@@ -61,10 +60,8 @@ import type {
 
 export default function OutpassTypesPage() {
 
-  const { user } = useAuth();
-
   const access = useAccess();
-  const has = (permission: string) => user?.role === "ADMIN" || !!access.data?.permissions.includes(permission);
+  const has = (permission: string) => !!access.data?.permissions.includes(permission);
   const canCreate = has("OUTPASS_PASS_TYPE_CREATE");
   const canEdit = has("OUTPASS_PASS_TYPE_UPDATE");
   const canChangeStatus = has("OUTPASS_PASS_TYPE_STATUS_UPDATE");

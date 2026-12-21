@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +27,6 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('SUPER_ADMIN')")
 public class RoleService {
 
     private final RoleRepository roleRepository;
@@ -33,6 +34,7 @@ public class RoleService {
     private final AuditService audit;
 
     @Transactional
+    @PreAuthorize("hasAuthority('ROLE_CREATE')")
     public RoleResponse createRole(
             CreateRoleRequest request) {
 
@@ -59,7 +61,7 @@ public class RoleService {
         return roleMapper.toResponse(saved);
     }
 
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_VIEW')")
     public List<RoleResponse> getAllRoles(
             String search,
             Boolean active) {
@@ -73,12 +75,14 @@ public class RoleService {
                 .toList();
     }
 
+    @PreAuthorize("hasAuthority('ROLE_VIEW')")
     public RoleResponse getRoleById(Long id) {
 
         return roleMapper.toResponse(findRole(id));
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     public RoleResponse updateRole(
             Long id,
             UpdateRoleRequest request) {
@@ -87,10 +91,10 @@ public class RoleService {
 
         validateVersion(role, request.version());
 
-        if ("SUPER_ADMIN".equals(role.getCode())) {
+        if (role.isSystemRole()) {
 
             throw new BusinessException(
-                    "Super Admin role cannot be modified");
+                    "System roles cannot be modified");
         }
 
         role.setName(request.name().trim());
@@ -102,6 +106,7 @@ public class RoleService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('ROLE_STATUS_UPDATE')")
     public RoleResponse updateRoleStatus(
             Long id,
             UpdateRoleStatusRequest request) {
@@ -117,6 +122,10 @@ public class RoleService {
                             + "during authorization migration");
         }
 
+        if (request.active() && !role.isActive() && !role.getPermissions().isEmpty() && !isSuperAdmin()) {
+            throw new AccessDeniedException("Only Super Admin can reactivate a role with permissions");
+        }
+
         role.setActive(request.active());
 
         Role saved = roleRepository.saveAndFlush(role);
@@ -129,6 +138,12 @@ public class RoleService {
         return roleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Role not found: " + id));
+    }
+
+    private boolean isSuperAdmin() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
     }
 
     private void validateVersion(

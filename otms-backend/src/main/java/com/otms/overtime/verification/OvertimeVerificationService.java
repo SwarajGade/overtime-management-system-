@@ -4,6 +4,9 @@ import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.audit.service.AuditService;
 import com.otms.overtime.verification.OvertimeVerificationController.*;
+import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,19 +28,31 @@ public class OvertimeVerificationService {
     private final JdbcTemplate jdbc;
     private final AuditService audit;
     private final OvertimeAttendanceParser parser;
+    private final AssignmentAccessService assignments;
+    private final AuthorizationService authorization;
 
     public List<RequestSummary> list() {
+        authorization.requirePermission(PermissionCodes.OT_VERIFICATION_VIEW);
         return jdbc.query("""
                 SELECT r.id, r.work_date, d.name, COUNT(i.id) AS employee_count, r.verified_at IS NOT NULL AS verified
                 FROM ot_requests r JOIN departments d ON d.id = r.department_id
                 JOIN ot_request_items i ON i.ot_request_id = r.id
                 WHERE r.status = 'APPROVED'
+                  AND (? OR EXISTS (SELECT 1 FROM user_departments ud
+                                    WHERE ud.user_id = ? AND ud.department_id = r.department_id))
                 GROUP BY r.id, r.work_date, d.name ORDER BY verified ASC, r.work_date DESC, r.id DESC
                 """, (rs, row) -> new RequestSummary(rs.getLong(1), rs.getDate(2).toLocalDate(),
-                rs.getString(3), rs.getInt(4), rs.getBoolean(5)));
+                rs.getString(3), rs.getInt(4), rs.getBoolean(5)),
+                authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL), assignments.getCurrentUserId());
     }
 
     public Detail detail(Long id) {
+        authorization.requirePermission(PermissionCodes.OT_VERIFICATION_VIEW);
+        requireScope(id);
+        return visible(loadDetail(id));
+    }
+
+    private Detail loadDetail(Long id) {
         var headers = jdbc.query("""
                 SELECT r.work_date, d.name, r.verified_at IS NOT NULL FROM ot_requests r
                 JOIN departments d ON d.id = r.department_id
@@ -59,24 +74,34 @@ public class OvertimeVerificationService {
     }
 
     public ImportPreview importAttendance(Long id, MultipartFile file) {
-        Detail detail = detail(id);
+        authorization.requirePermission(PermissionCodes.OT_VERIFICATION_UPDATE);
+        requireScope(id);
+        Detail detail = loadDetail(id);
         if (detail.verified()) throw new BusinessException("This OT request is already verified");
-        return parser.parse(detail, file);
+        ImportPreview preview = parser.parse(detail, file);
+        return authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW) ? preview
+                : new ImportPreview(preview.employees().stream().map(line -> new ImportLine(
+                        line.itemId(), line.employeeCode(), line.employeeName(), line.loginAt(),
+                        line.logoutAt(), line.completedMinutes(), null)).toList(), preview.errors());
     }
 
     public byte[] template(Long id) {
-        return parser.template(detail(id));
+        authorization.requirePermission(PermissionCodes.OT_VERIFICATION_VIEW);
+        requireScope(id);
+        return parser.template(loadDetail(id));
     }
 
     @Transactional
     public Detail verify(Long id, VerifyRequest request) {
+        authorization.requirePermission(PermissionCodes.OT_VERIFICATION_UPDATE);
+        requireScope(id);
         var states = jdbc.query("SELECT status, verified_at FROM ot_requests WHERE id = ? FOR UPDATE",
                 (rs, row) -> new Object[]{rs.getString(1), rs.getTimestamp(2)}, id);
         if (states.isEmpty()) throw new ResourceNotFoundException("OT request not found: " + id);
         if (!"APPROVED".equals(states.getFirst()[0]) || states.getFirst()[1] != null)
             throw new BusinessException("Only approved, unverified OT can be verified");
 
-        Detail detail = detail(id);
+        Detail detail = loadDetail(id);
         Map<Long, CompletedLine> completed = new HashMap<>();
         for (CompletedLine line : request.employees()) {
             if (line.completedMinutes() >= 1440 || completed.putIfAbsent(line.itemId(), line) != null)
@@ -114,7 +139,24 @@ public class OvertimeVerificationService {
         Long verifierId = jdbc.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
         jdbc.update("UPDATE ot_requests SET verified_at = CURRENT_TIMESTAMP, verified_by = ? WHERE id = ?", verifierId, id);
         audit.record("OT_VERIFIED", "OT_REQUEST", id, "Completed hours and earnings recorded");
-        return detail(id);
+        return visible(loadDetail(id));
+    }
+
+    private void requireScope(Long requestId) {
+        Long departmentId = jdbc.query("SELECT department_id FROM ot_requests WHERE id = ? AND status = 'APPROVED'",
+                rs -> rs.next() ? rs.getLong(1) : null, requestId);
+        if (departmentId == null) throw new ResourceNotFoundException("Approved OT request not found: " + requestId);
+        if (!authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL))
+            assignments.requireDepartmentAccess(departmentId);
+    }
+
+    private Detail visible(Detail detail) {
+        if (authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW)) return detail;
+        return new Detail(detail.requestId(), detail.workDate(), detail.departmentName(), detail.verified(),
+                detail.employees().stream().map(line -> new EmployeeLine(line.itemId(), line.employeeId(),
+                        line.employeeCode(), line.employeeName(), line.plannedMinutes(), null,
+                        line.completedMinutes(), null, line.plannedStartAt(), line.plannedEndAt(),
+                        line.actualLoginAt(), line.actualLogoutAt())).toList());
     }
 
     private static LocalDateTime later(LocalDateTime a, LocalDateTime b) { return a.isAfter(b) ? a : b; }

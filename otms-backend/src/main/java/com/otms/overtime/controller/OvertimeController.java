@@ -5,6 +5,7 @@ import com.otms.common.enums.OvertimeStatus;
 
 import com.otms.overtime.dto.*;
 import com.otms.overtime.service.OvertimeService;
+import com.otms.overtime.service.OvertimeBackdatePolicy;
 
 import jakarta.validation.Valid;
 
@@ -31,9 +32,16 @@ import java.time.LocalDate;
 public class OvertimeController {
 
         private final OvertimeService overtimeService;
+        private final OvertimeBackdatePolicy backdatePolicy;
+
+        @GetMapping("/backdate-policy")
+        @PreAuthorize("hasAnyAuthority('OT_REQUEST_CREATE','OT_REQUEST_UPDATE')")
+        public ApiResponse<OvertimeBackdatePolicy.Limits> backdatePolicy() {
+                return ApiResponse.success("OT backdate policy retrieved", backdatePolicy.limits());
+        }
 
         @PostMapping
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
+        @PreAuthorize("hasAuthority('OT_REQUEST_CREATE')")
         public ResponseEntity<ApiResponse<OvertimeResponse>> createDraft(
 
                         @Valid @RequestBody CreateOvertimeRequest request) {
@@ -48,7 +56,7 @@ public class OvertimeController {
         }
 
         @PutMapping("/{id}")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
+        @PreAuthorize("hasAuthority('OT_REQUEST_UPDATE')")
         public ApiResponse<OvertimeResponse> updateDraft(
 
                         @PathVariable Long id,
@@ -63,7 +71,7 @@ public class OvertimeController {
         }
 
         @PostMapping("/{id}/submit")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
+        @PreAuthorize("hasAuthority('OT_REQUEST_SUBMIT')")
         public ApiResponse<OvertimeResponse> submitRequest(
 
                         @PathVariable Long id) {
@@ -76,7 +84,7 @@ public class OvertimeController {
         }
 
         @DeleteMapping("/{id}")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN','SUPERVISOR')")
+        @PreAuthorize("hasAuthority('OT_REQUEST_UPDATE')")
         public ApiResponse<Void> deleteDraft(
 
                         @PathVariable Long id) {
@@ -88,16 +96,7 @@ public class OvertimeController {
         }
 
         @GetMapping("/{id}")
-        @PreAuthorize("""
-                        hasAnyRole(
-                            'SUPER_ADMIN',
-                            'ADMIN',
-                            'SUPERVISOR',
-                            'PRODUCTION_MANAGER',
-                            'GENERAL_MANAGER',
-                            'MANAGEMENT'
-                        )
-                        """)
+        @PreAuthorize("hasAnyAuthority('OT_REQUEST_VIEW','OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT','OT_GENERAL_MANAGER_APPROVE','OT_GENERAL_MANAGER_REJECT','OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
         public ApiResponse<OvertimeResponse> getRequestById(
 
                         @PathVariable Long id) {
@@ -110,7 +109,7 @@ public class OvertimeController {
         }
 
         @GetMapping("/my-requests")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'SUPERVISOR')")
+        @PreAuthorize("hasAuthority('OT_REQUEST_VIEW')")
         public ApiResponse<Page<OvertimeResponse>> getMyRequests(
 
                         @RequestParam(required = false) OvertimeStatus status,

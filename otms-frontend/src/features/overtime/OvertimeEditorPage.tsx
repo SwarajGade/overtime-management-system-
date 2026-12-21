@@ -34,6 +34,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { getTodayDate } from "../../utils/dateUtils";
+import { useAccess } from "../auth/hooks/useAccess";
 
 import {
   readApi,
@@ -66,6 +67,7 @@ const OT_API = {
 
 interface OvertimeDetails {
   workDate: string;
+  backdateReason: string;
   departmentId: number;
   hours: number;
   reason: string;
@@ -83,7 +85,19 @@ interface EmployeeTimeOverride { startTime: string; endTime: string }
 interface OvertimePayload {
   departmentId: number;
   workDate: string;
+  backdateReason: string;
   employees: OvertimeEmployeePayload[];
+}
+
+interface BackdatePolicy {
+  today: string;
+  normalBackdateDays: number;
+  authorizedBackdateDays: number;
+}
+
+function daysBefore(date: string, days: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10);
 }
 
 interface EditorProps {
@@ -187,6 +201,7 @@ function initializeOvertimeDetails(
 
   return {
     workDate: draft?.workDate ?? getTodayDate(),
+    backdateReason: draft?.backdateReason ?? "",
 
     departmentId: draft?.departmentId ?? 0,
 
@@ -319,6 +334,7 @@ function buildOvertimePayload(
     departmentId: details.departmentId,
 
     workDate: details.workDate,
+    backdateReason: details.backdateReason.trim(),
 
     employees: selectedIds.map((employeeId) => {
       const employee = byId.get(employeeId);
@@ -855,6 +871,11 @@ export default function OvertimeEditorPage() {
 
 function Editor({ draft }: EditorProps) {
   const navigate = useNavigate();
+  const access = useAccess();
+  const canSave = access.data?.permissions.includes(
+    draft ? "OT_REQUEST_UPDATE" : "OT_REQUEST_CREATE") ?? false;
+  const returnPath = access.data?.permissions.includes("OT_REQUEST_VIEW")
+    ? OT_CONFIG.REQUESTS_PATH : "/my-employees";
 
   const client = useQueryClient();
 
@@ -898,6 +919,21 @@ function Editor({ draft }: EditorProps) {
       ),
   });
 
+  const backdatePolicy = useQuery({
+    queryKey: ["overtime", "backdate-policy"],
+    queryFn: ({ signal }) => readApi<BackdatePolicy>("/overtime/backdate-policy", signal),
+  });
+
+  const permittedMinDate = backdatePolicy.data
+    ? daysBefore(backdatePolicy.data.today,
+        access.data?.permissions.includes("OT_REQUEST_BACKDATE_CREATE")
+          ? backdatePolicy.data.authorizedBackdateDays
+          : backdatePolicy.data.normalBackdateDays)
+    : "";
+  const dateChanged = !draft || details.workDate !== draft.workDate;
+  const requiresBackdateReason = !!backdatePolicy.data &&
+    details.workDate < daysBefore(backdatePolicy.data.today, backdatePolicy.data.normalBackdateDays);
+
   // --------------------------------------------------
   // Derived data
   // --------------------------------------------------
@@ -939,7 +975,7 @@ function Editor({ draft }: EditorProps) {
         }),
       ]);
 
-      navigate(OT_CONFIG.REQUESTS_PATH);
+      navigate(returnPath);
     },
   });
 
@@ -1097,6 +1133,21 @@ function Editor({ draft }: EditorProps) {
       return;
     }
 
+    if (!backdatePolicy.data) {
+      setValidationError("Work-date policy is unavailable. Refresh and try again.");
+      return;
+    }
+
+    if (dateChanged && details.workDate < permittedMinDate) {
+      setValidationError(`Work date must be ${permittedMinDate} or later for your permissions.`);
+      return;
+    }
+
+    if (dateChanged && requiresBackdateReason && !details.backdateReason.trim()) {
+      setValidationError("Enter a reason for registering this overtime late.");
+      return;
+    }
+
     if (invalidEmployeeIds.length) {
       setValidationError(
         "Remove employees who are no longer eligible.",
@@ -1122,12 +1173,14 @@ function Editor({ draft }: EditorProps) {
   // --------------------------------------------------
 
   const isSaveDisabled =
+    !canSave ||
     !details.workDate ||
     !details.departmentId ||
     !details.reason.trim() ||
     !selectedIds.length ||
     selectedIds.length > OT_CONFIG.MAX_EMPLOYEES ||
     !employees.isSuccess ||
+    !backdatePolicy.isSuccess ||
     invalidEmployeeIds.length > 0 ||
     save.isPending;
 
@@ -1196,6 +1249,7 @@ function Editor({ draft }: EditorProps) {
               }
               slotProps={{
                 inputLabel: { shrink: true },
+                htmlInput: { min: draft && draft.workDate < permittedMinDate ? draft.workDate : permittedMinDate },
               }}
             />
 
@@ -1225,6 +1279,22 @@ function Editor({ draft }: EditorProps) {
               ))}
             </TextField>
           </Stack>
+
+          {backdatePolicy.isError && <Alert severity="error">{getErrorMessage(backdatePolicy.error)}</Alert>}
+          {permittedMinDate && <Typography variant="body2" color="text.secondary">
+            You can select work dates from {permittedMinDate} onward. Existing draft dates may remain unchanged.
+          </Typography>}
+          {requiresBackdateReason && <TextField
+            label="Reason for late OT registration"
+            value={details.backdateReason}
+            onChange={event => updateDetails({ backdateReason: event.target.value })}
+            required={dateChanged}
+            multiline
+            minRows={2}
+            fullWidth
+            helperText="Separate from the employee OT reason. Existing older drafts need this reason before submission."
+            slotProps={{ htmlInput: { maxLength: 500 } }}
+          />}
 
           {/* Common overtime details */}
 
@@ -1308,7 +1378,7 @@ function Editor({ draft }: EditorProps) {
           >
             <Button
               component={Link}
-              to={OT_CONFIG.REQUESTS_PATH}
+              to={returnPath}
               disabled={save.isPending}
             >
               Cancel

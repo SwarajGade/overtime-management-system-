@@ -5,10 +5,14 @@ import PageHeader from "../../../components/common/PageHeader";
 import { getErrorMessage } from "../../../utils/errorUtils";
 import { usePermissions } from "../hooks/usePermissions";
 import type { Permission } from "../types/permission.types";
+import { useAccess } from "../../auth/hooks/useAccess";
 
 const EMPTY_PERMISSIONS: Permission[] = [];
 
 export default function PermissionManagementPage() {
+  const access = useAccess();
+  const canUpdate = access.data?.permissions.includes("PERMISSION_UPDATE") ?? false;
+  const canCreate = access.data?.roles.includes("SUPER_ADMIN") ?? false;
   const { query, update, create, updateStatus } = usePermissions();
   const permissions = query.data ?? EMPTY_PERMISSIONS;
   const [search, setSearch] = useState("");
@@ -56,8 +60,8 @@ export default function PermissionManagementPage() {
     { field: "systemPermission", headerName: "Permission Type", width: 150, renderCell: ({ row }) => row.systemPermission ? "System" : "Custom" },
     { field: "active", headerName: "Status", width: 110, renderCell: ({ row }) => <Chip size="small" label={row.active ? "Active" : "Inactive"} color={row.active ? "success" : "default"} /> },
     { field: "actions", headerName: "Actions", width: 210, sortable: false, renderCell: ({ row }) => <Stack direction="row" spacing={1}>
-      <Button size="small" onClick={() => open(row)}>Edit</Button>
-      {!row.systemPermission && <Button size="small" color={row.active ? "warning" : "success"}
+      {canUpdate && (canCreate || !row.systemPermission) && <Button size="small" onClick={() => open(row)}>Edit</Button>}
+      {canUpdate && !row.systemPermission && (row.active || canCreate) && <Button size="small" color={row.active ? "warning" : "success"}
         disabled={updateStatus.isPending}
         onClick={() => { setError(""); updateStatus.mutate({ id: row.id, active: !row.active, version: row.version }, {
           onSuccess: () => setSuccess(`Permission ${row.active ? "deactivated" : "activated"}.`),
@@ -70,7 +74,7 @@ export default function PermissionManagementPage() {
   return <Stack spacing={3}>
     <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}>
       <Box><PageHeader title="Permission Management" /><Typography variant="body2" color="text.secondary">Create permissions, then assign them to roles in Role Management.</Typography></Box>
-      <Button variant="contained" onClick={() => { setCreating(true); setSelected(null); setCode(""); setModuleCode(""); setName(""); setDescription(""); setError(""); }}>Add Permission</Button>
+      {canCreate && <Button variant="contained" onClick={() => { setCreating(true); setSelected(null); setCode(""); setModuleCode(""); setName(""); setDescription(""); setError(""); }}>Add Permission</Button>}
     </Stack>
     <Alert severity="info">A new permission can control application access when selected in Application Management. Existing API actions must explicitly check its code before it controls those actions.</Alert>
     {error && !selected && !creating && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}

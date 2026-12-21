@@ -26,6 +26,7 @@ interface NavigationItem {
   section?: "master" | "overtime";
   comingSoon?: boolean;
   permission?: string;
+  permissionAnyOf?: string[];
 }
 
 
@@ -51,6 +52,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/roles",
     icon: AdminPanelSettingsOutlinedIcon,
     roles: ["SUPER_ADMIN"],
+    permission: "ROLE_VIEW",
     section: "master",
   },
   {
@@ -58,6 +60,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/permissions",
     icon: VpnKeyOutlinedIcon,
     roles: ["SUPER_ADMIN"],
+    permission: "PERMISSION_VIEW",
     section: "master",
   },
   {
@@ -65,6 +68,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/applications/manage",
     icon: AppsOutlinedIcon,
     roles: ["SUPER_ADMIN"],
+    permission: "APPLICATION_VIEW",
     section: "master",
   },
   {
@@ -72,6 +76,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/audit-logs",
     icon: HistoryOutlinedIcon,
     roles: ["SUPER_ADMIN"],
+    permission: "AUDIT_VIEW",
     section: "master",
   },
   {
@@ -86,6 +91,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/users",
     icon: PeopleOutlineIcon,
     roles: ["SUPER_ADMIN","ADMIN"],
+    permissionAnyOf: ["USER_VIEW", "USER_CREATE"],
     section: "master",
   },
   {
@@ -109,6 +115,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/assignments",
     icon: AccountTreeOutlinedIcon,
     roles: ["ADMIN","SUPER_ADMIN"],
+    permissionAnyOf: ["EMPLOYEE_ASSIGN", "ASSIGNMENT_SCOPE_ALL_READ"],
     section: "master",
   },
   {
@@ -116,6 +123,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/my-employees",
     icon: PeopleOutlineIcon,
     roles: ["SUPERVISOR"],
+    permissionAnyOf: ["WORKFORCE_SCOPE_ALL", "OT_REQUEST_CREATE", "OT_REQUEST_UPDATE", "OT_REQUEST_SUBMIT", "OT_PRODUCTION_APPROVE"],
     section: "master",
   },
   {
@@ -123,6 +131,7 @@ export const navigationItems: NavigationItem[] = [
     path: "/overtime/create",
     icon: AddCircleOutlineIcon,
     roles: ["ADMIN","SUPER_ADMIN", "SUPERVISOR"],
+    permission: "OT_REQUEST_CREATE",
     section: "overtime",
   },
   {
@@ -130,34 +139,39 @@ export const navigationItems: NavigationItem[] = [
     path: "/overtime/requests",
     icon: AssignmentOutlinedIcon,
     roles: ["ADMIN","SUPER_ADMIN","SUPERVISOR"],
+    permission: "OT_REQUEST_VIEW",
     section: "overtime",
   },
   {
     label: "Production Approvals",
     path: "/approvals/production",
     icon: FactCheckOutlinedIcon,
-    roles: ["ADMIN", "SUPER_ADMIN","PRODUCTION_MANAGER"],
+    roles: [],
+    permissionAnyOf: ["OT_PRODUCTION_APPROVE", "OT_PRODUCTION_REJECT"],
     section: "overtime",
   },
   {
     label: "General Manager Approvals",
     path: "/approvals/general-manager",
     icon: VerifiedOutlinedIcon,
-    roles: ["ADMIN","SUPER_ADMIN", "GENERAL_MANAGER"],
+    roles: [],
+    permissionAnyOf: ["OT_GENERAL_MANAGER_APPROVE", "OT_GENERAL_MANAGER_REJECT"],
     section: "overtime",
   },
   {
     label: "Final Approvals",
     path: "/approvals/management",
     icon: VerifiedOutlinedIcon,
-    roles: ["ADMIN","SUPER_ADMIN", "MANAGEMENT"],
+    roles: [],
+    permissionAnyOf: ["OT_MANAGEMENT_APPROVE", "OT_MANAGEMENT_REJECT"],
     section: "overtime",
   },
   {
     label: "OT Verification",
     path: "/approvals/verification",
     icon: VerifiedOutlinedIcon,
-    roles: ["ADMIN","SUPER_ADMIN"],
+    roles: [],
+    permission: "OT_VERIFICATION_VIEW",
     section: "overtime",
   },
   {
@@ -165,5 +179,6 @@ export const navigationItems: NavigationItem[] = [
     path: "/reports",
     icon: AssessmentOutlinedIcon,
     roles: ALL_ROLES,
+    permission: "OT_REPORT_VIEW",
   },
 ];

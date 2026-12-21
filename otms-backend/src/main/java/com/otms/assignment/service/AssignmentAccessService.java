@@ -1,6 +1,7 @@
 package com.otms.assignment.service;
 
 import com.otms.assignment.repository.AssignmentRepository;
+import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
 
@@ -43,13 +44,12 @@ public class AssignmentAccessService {
     public void requireSupervisorEmployeeAccess(
             Long employeeId) {
 
-        requirePermission("OT_REQUEST_CREATE", "ROLE_SUPERVISOR");
+        requirePermission(PermissionCodes.OT_REQUEST_CREATE);
+        requireEmployeeAccess(employeeId);
+    }
 
-        Long supervisorId = getCurrentUserId();
-
-        if (!assignmentRepository.hasEmployee(
-                supervisorId,
-                employeeId)) {
+    public void requireEmployeeAccess(Long employeeId) {
+        if (!assignmentRepository.hasEmployee(getCurrentUserId(), employeeId)) {
 
             throw new AccessDeniedException(
                     "You do not have access to this employee"
@@ -57,24 +57,21 @@ public class AssignmentAccessService {
         }
     }
 
-    public void requireProductionManagerDepartmentAccess(
-            Long departmentId) {
-
-        requirePermission("OT_PRODUCTION_APPROVE", "ROLE_PRODUCTION_MANAGER");
-
-        Long managerId = getCurrentUserId();
-
-        if (!assignmentRepository.hasDepartment(
-                managerId,
-                departmentId)) {
-
-            throw new AccessDeniedException(
-                    "You do not have access to this department"
-            );
+    public void requireDepartmentAccess(Long departmentId) {
+        if (!assignmentRepository.hasDepartment(getCurrentUserId(), departmentId)) {
+            throw new AccessDeniedException("You do not have access to this department");
         }
     }
 
-    private void requirePermission(String permission, String legacyRole) {
+    public void requireProductionManagerDepartmentAccess(
+            Long departmentId) {
+
+        requirePermission(PermissionCodes.OT_PRODUCTION_APPROVE);
+
+        requireDepartmentAccess(departmentId);
+    }
+
+    private void requirePermission(String permission) {
 
         Authentication authentication =
                 SecurityContextHolder
@@ -87,7 +84,7 @@ public class AssignmentAccessService {
                 .stream()
                 .anyMatch(authority ->
                         authority.getAuthority()
-                                .equals(permission) || authority.getAuthority().equals(legacyRole)
+                                .equals(permission)
                 );
 
         if (!authorized) {

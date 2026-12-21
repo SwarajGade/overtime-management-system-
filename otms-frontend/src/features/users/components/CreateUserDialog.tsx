@@ -34,9 +34,9 @@ import type {
 } from "../schemas/userSchemas";
 
 import { useRoles } from "../../roles/hooks/useRoles";
+import { useAccess } from "../../auth/hooks/useAccess";
 import { useCreateUser } from "../hooks/useUsers";
 import { getErrorMessage } from "../../../utils/errorUtils";
-import { useAuth } from "../../auth/hooks/useAuth";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -59,10 +59,10 @@ export default function CreateUserDialog({
   onSuccess,
 }: CreateUserDialogProps) {
   const createUser = useCreateUser();
-  const { user: currentUser } = useAuth();
+  const access = useAccess();
 
   const canAssignRoles =
-    currentUser?.role === "SUPER_ADMIN";
+    access.data?.roles.includes("SUPER_ADMIN") ?? false;
 
   const { roles, rolesQuery } =
     useRoles(open && canAssignRoles);

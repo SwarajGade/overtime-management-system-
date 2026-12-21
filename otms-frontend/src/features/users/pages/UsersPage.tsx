@@ -34,10 +34,12 @@ import {
 } from "../hooks/useUsers";
 
 import { useAuth } from "../../auth/hooks/useAuth";
+import { useAccess } from "../../auth/hooks/useAccess";
 import { getErrorMessage } from "../../../utils/errorUtils";
 
 import type { User } from "../types/user.types";
-import { useRoles } from "../../roles/hooks/useRoles";
+import { useQuery } from "@tanstack/react-query";
+import { userApi } from "../api/userApi";
 
 type Notification = {
   message: string;
@@ -47,17 +49,23 @@ type Notification = {
 export default function UsersPage() {
 
   const { user: currentUser } = useAuth();
+  const access = useAccess();
+  const permissions = access.data?.permissions ?? [];
+  const canView = permissions.includes("USER_VIEW");
+  const canCreate = permissions.includes("USER_CREATE");
+  const canUpdate = permissions.includes("USER_UPDATE");
+  const canUpdateStatus = permissions.includes("USER_STATUS_UPDATE");
+  const canResetPassword = permissions.includes("USER_PASSWORD_RESET");
 
   const canAssignRoles =
-    currentUser?.role === "SUPER_ADMIN";
+    access.data?.roles.includes("SUPER_ADMIN") ?? false;
 
-  const { roles, rolesQuery } = useRoles();
-
-  const filterRoles = canAssignRoles
-    ? roles
-    : roles.filter(
-      (role) => role.code !== "SUPER_ADMIN"
-    );
+  const rolesQuery = useQuery({
+    queryKey: ["users", "role-filter-options"],
+    queryFn: userApi.getRoleFilterOptions,
+    enabled: canView,
+  });
+  const filterRoles = rolesQuery.data ?? [];
 
   // Filters
   const [search, setSearch] = useState("");
@@ -113,7 +121,7 @@ export default function UsersPage() {
       status
         ? status === "active"
         : undefined,
-  });
+  }, canView);
 
   const updateStatus = useUpdateUserStatus();
 
@@ -205,16 +213,22 @@ export default function UsersPage() {
       <PageHeader
         title="User Management"
         description="Manage application users and access permissions."
-        actions={
+        actions={canCreate ?
           <Button
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setCreateOpen(true)}
           >
             Add User
-          </Button>
+          </Button> : undefined
         }
       />
+
+      {!canView && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          User creation is available. Viewing the user directory requires USER_VIEW.
+        </Alert>
+      )}
 
       {/* User Summary */}
       <Paper
@@ -305,9 +319,9 @@ export default function UsersPage() {
           search={search}
           role={role}
           roles={filterRoles}
-          rolesLoading={rolesQuery.isPending}
+          rolesLoading={canView && rolesQuery.isPending}
           rolesError={
-            rolesQuery.isError
+            canView && rolesQuery.isError
               ? getErrorMessage(rolesQuery.error)
               : undefined
           }
@@ -333,20 +347,23 @@ export default function UsersPage() {
           onRoles={setRolesUser}
           onRights={setRightsUser}
           canAssignRoles={canAssignRoles}
+          canUpdate={canUpdate}
+          canUpdateStatus={canUpdateStatus}
+          canResetPassword={canResetPassword}
         />
       </Paper>
 
       {/* Create User Dialog */}
-      <CreateUserDialog
+      {canCreate && <CreateUserDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() =>
           showSuccess("User created successfully")
         }
-      />
+      />}
 
       {/* Edit User Dialog */}
-      {editUser && (
+      {editUser && canUpdate && (
         <EditUserDialog
           key={editUser.id}
           user={editUser}
@@ -390,7 +407,7 @@ export default function UsersPage() {
       )}
 
       {/* Reset Password Dialog */}
-      {passwordUser && (
+      {passwordUser && canResetPassword && (
         <ResetPasswordDialog
           key={passwordUser.id}
           user={passwordUser}

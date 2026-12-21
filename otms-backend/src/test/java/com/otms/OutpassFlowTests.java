@@ -23,14 +23,14 @@ class OutpassFlowTests extends BackendIntegrationTest {
     JdbcTemplate jdbc;
 
     @Test
-    void issuedPassIsApprovedAndRequiresVerificationBeforeExit()
+    void approvalRequiredPassNeedsExplicitApprovalAndVerificationBeforeExit()
             throws Exception {
 
         Long type = type(true, true, true);
         Long check = checkpoint("CHECKING_CENTRE");
         Long gate = checkpoint("ENTRY_EXIT_GATE");
 
-        // Issue pass directly in APPROVED status
+        // Approval-required passes stay pending until a separate decision.
         mvc.perform(post(BASE_URL + "/requests")
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
@@ -44,21 +44,26 @@ class OutpassFlowTests extends BackendIntegrationTest {
                                 """.formatted(type)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status")
-                        .value("APPROVED"));
+                        .value("PENDING_APPROVAL"));
 
         Long id = findRequestId(301L);
 
-        // Exit must be blocked without physical stamp verification
+        mvc.perform(post(BASE_URL + "/requests/{id}/approve", id)
+                        .with(as(ADMIN)).contentType(APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("APPROVED"));
+
+        // Exit must be blocked until checking centre verification.
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
                         .with(as(ADMIN))
                         .contentType(APPLICATION_JSON)
                         .content(outBody(gate, false)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errorCode")
-                        .value("BUSINESS_ERROR"))
+                        .value("RESOURCE_CONFLICT"))
                 .andExpect(jsonPath("$.message")
-                        .value("Physical checking centre stamp must be verified"));
+                        .value("Outpass requires checking centre verification before exit"));
 
         // Checking centre verification
         mvc.perform(post(BASE_URL + "/requests/{id}/verify", id)
@@ -89,6 +94,10 @@ class OutpassFlowTests extends BackendIntegrationTest {
                         .value("EXITED"))
                 .andExpect(jsonPath("$.data.expectedReturnAt")
                         .isNotEmpty());
+
+        mvc.perform(get(BASE_URL + "/requests/{id}/qr", id).with(as(ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"));
 
         // Prevent duplicate exit
         mvc.perform(post(BASE_URL + "/requests/{id}/out", id)
@@ -122,11 +131,10 @@ class OutpassFlowTests extends BackendIntegrationTest {
                 .andExpect(jsonPath("$.data.events")
                         .isNotEmpty());
 
-        // Verify QR generation
+        // Completed passes retain history but no longer expose a movement QR.
         mvc.perform(get(BASE_URL + "/requests/{id}/qr", id)
                         .with(as(ADMIN)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType("image/png"));
+                .andExpect(status().isConflict());
 
         String today = LocalDate.now(
                 ZoneId.of("Asia/Kolkata")

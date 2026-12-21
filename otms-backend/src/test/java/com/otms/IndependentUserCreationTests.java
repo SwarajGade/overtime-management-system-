@@ -25,6 +25,7 @@ class IndependentUserCreationTests extends BackendIntegrationTest {
     JdbcTemplate jdbc;
 
     @Test
+    @WithMockUser(authorities = "USER_CREATE")
     void userCanBeCreatedWithoutEmployee() {
 
         Long before = jdbc.queryForObject(
@@ -62,6 +63,7 @@ class IndependentUserCreationTests extends BackendIntegrationTest {
     }
 
     @Test
+    @WithMockUser(authorities = "USER_CREATE")
     void duplicateUsernameIsRejected() {
 
         var request = new CreateUserRequest(
@@ -81,7 +83,7 @@ class IndependentUserCreationTests extends BackendIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "qa-admin", roles = "ADMIN")
+    @WithMockUser(username = "qa-admin", authorities = {"ROLE_ADMIN", "USER_CREATE"})
     void administratorCannotCreateAnotherAdministrator() {
 
         var request = new CreateUserRequest(

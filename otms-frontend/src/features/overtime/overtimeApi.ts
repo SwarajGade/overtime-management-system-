@@ -29,6 +29,7 @@ export interface OvertimeRequest {
   departmentId: number;
   departmentName: string;
   workDate: string;
+  backdateReason: string | null;
   status: keyof typeof statuses;
   totalEmployees: number;
   totalOvertimeMinutes: number;

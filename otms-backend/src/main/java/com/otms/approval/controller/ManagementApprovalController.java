@@ -25,7 +25,6 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/v1/approvals/management")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN', 'MANAGEMENT')")
 public class ManagementApprovalController {
 
     private final ManagementApprovalService
@@ -34,6 +33,7 @@ public class ManagementApprovalController {
     // PENDING MANAGEMENT APPROVALS
 
     @GetMapping("/pending")
+    @PreAuthorize("hasAnyAuthority('OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
     public ApiResponse<Page<OvertimeResponse>>
     getPendingRequests(
 
@@ -80,6 +80,7 @@ public class ManagementApprovalController {
     // ALL SUBMITTED OVERTIME REQUESTS
 
     @GetMapping("/requests")
+    @PreAuthorize("hasAnyAuthority('OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
     public ApiResponse<Page<OvertimeResponse>>
     getRequests(
 
@@ -130,6 +131,7 @@ public class ManagementApprovalController {
     // FINAL APPROVAL OR REJECTION
 
     @PostMapping("/{requestId}/decision")
+    @PreAuthorize("hasAnyAuthority('OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
     public ApiResponse<ApprovalResponse> decide(
 
             @PathVariable Long requestId,
@@ -154,6 +156,7 @@ public class ManagementApprovalController {
     // MANAGEMENT DASHBOARD
 
     @GetMapping("/dashboard")
+    @PreAuthorize("hasAnyAuthority('OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
     public ApiResponse<ManagementDashboardResponse>
     getDashboard() {
 

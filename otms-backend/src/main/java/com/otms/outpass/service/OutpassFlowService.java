@@ -4,6 +4,9 @@ import com.google.zxing.BarcodeFormat;
 import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.common.BitMatrix;
 import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.assignment.repository.AssignmentRepository;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
@@ -13,9 +16,8 @@ import com.otms.outpass.dto.GateScanRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,8 @@ import java.util.UUID;
 public class OutpassFlowService {
     private final JdbcTemplate jdbc;
     private final AssignmentAccessService access;
+    private final AssignmentRepository assignments;
+    private final AuthorizationService authorization;
 
     private static final String DETAIL = """
             select r.id, r.pass_number as "passNumber", r.employee_id as "employeeId",
@@ -63,6 +67,7 @@ public class OutpassFlowService {
             """;
 
     public List<Map<String, Object>> employees(String search) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_CREATE);
         Long actor = access.getCurrentUserId();
         String term = "%" + search.trim() + "%";
         return jdbc.queryForList("""
@@ -80,6 +85,19 @@ public class OutpassFlowService {
 
     public List<Map<String, Object>> requests(String status, int page, LocalDate fromDate, LocalDate toDate,
             String employeeCode) {
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_REQUEST_VIEW, PermissionCodes.OUTPASS_APPROVE,
+                PermissionCodes.OUTPASS_VERIFY, PermissionCodes.OUTPASS_GATE);
+        return queryRequests(status, page, fromDate, toDate, employeeCode, isGlobal() || hasOperationScope());
+    }
+
+    public List<Map<String, Object>> report(LocalDate fromDate, LocalDate toDate, String employeeCode, int page) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_REPORT_VIEW);
+        return queryRequests(null, page, fromDate, toDate, employeeCode, isGlobal() ||
+                authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL));
+    }
+
+    private List<Map<String, Object>> queryRequests(String status, int page, LocalDate fromDate, LocalDate toDate,
+            String employeeCode, boolean global) {
         if (page < 0) {
             throw new BusinessException("Page must be zero or greater");
         }
@@ -102,10 +120,11 @@ public class OutpassFlowService {
                 status, status, fromDate, fromDate, toDate, toDate,
                 employeeCode == null || employeeCode.isBlank() ? null : employeeCode,
                 employeeCode == null || employeeCode.isBlank() ? null : employeeCode,
-                isGlobal(), actor, actor, page * 50);
+                global, actor, actor, page * 50);
     }
 
     public byte[] export(LocalDate fromDate, LocalDate toDate, String employeeCode) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_REPORT_EXPORT);
         if (fromDate == null || toDate == null) {
             throw new BusinessException("Report dates are required");
         }
@@ -122,7 +141,8 @@ public class OutpassFlowService {
                     "overdueMinutes", "status", "reason" };
             int rowIndex = 1;
             for (int page = 0; page < 200; page++) {
-                var items = requests(null, page, fromDate, toDate, employeeCode);
+                var items = queryRequests(null, page, fromDate, toDate, employeeCode, isGlobal() ||
+                        authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL));
                 for (var item : items) {
                     var row = sheet.createRow(rowIndex++);
                     for (int i = 0; i < fields.length; i++) {
@@ -147,6 +167,8 @@ public class OutpassFlowService {
     }
 
     public Map<String, Object> request(Long id) {
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_REQUEST_CREATE, PermissionCodes.OUTPASS_REQUEST_VIEW, PermissionCodes.OUTPASS_APPROVE,
+                PermissionCodes.OUTPASS_VERIFY, PermissionCodes.OUTPASS_GATE, PermissionCodes.OUTPASS_REPORT_VIEW);
         Map<String, Object> row = find(DETAIL + " where r.id=?", id);
         requireDepartment(((Number) row.get("departmentId")).longValue(),
                 ((Number) row.get("employeeId")).longValue());
@@ -161,6 +183,8 @@ public class OutpassFlowService {
     }
 
     public Map<String, Object> lookup(String passNumber) {
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_REQUEST_VIEW, PermissionCodes.OUTPASS_APPROVE,
+                PermissionCodes.OUTPASS_VERIFY, PermissionCodes.OUTPASS_GATE);
         return request(findRequestId(passNumber));
     }
 
@@ -186,7 +210,7 @@ public class OutpassFlowService {
 
     @Transactional
     public Map<String, Object> issue(IssueRequest body) {
-        requireIssueApprovalAuthority();
+        authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_CREATE);
         Long actor = access.getCurrentUserId();
         Map<String, Object> employee = find(
                 "select id, department_id as \"departmentId\" from employees where id=? and active", body.employeeId());
@@ -212,7 +236,7 @@ public class OutpassFlowService {
             throw new BusinessException("Reason is too long");
         }
         boolean approval = (boolean) type.get("approvalRequired");
-        String initialStatus = "APPROVED";
+        String initialStatus = approval ? "PENDING_APPROVAL" : "APPROVED";
         String number = UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
         Long id = jdbc.queryForObject("""
                 insert into outpass_requests(
@@ -234,8 +258,7 @@ public class OutpassFlowService {
                     approved_at
                 )
                 values (
-                    ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,
-                    current_timestamp
+                    ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
                 )
                 returning id
                 """,
@@ -254,12 +277,10 @@ public class OutpassFlowService {
                 reason,
                 initialStatus,
                 actor,
-                actor);
+                null,
+                null);
 
         event(id, "ISSUED", actor, null);
-
-        event(id, "APPROVE", actor,
-                "Approved during issuance");
 
         return request(id);
     }
@@ -270,6 +291,7 @@ public class OutpassFlowService {
      */
     @Transactional
     public Map<String, Object> scanGate(GateScanRequest body) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_GATE);
         Long id = findRequestId(body.passNumber());
 
         return transition(
@@ -339,12 +361,8 @@ public class OutpassFlowService {
 
         switch (action) {
             case "APPROVE" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_APPROVE);
                 require(status, "PENDING_APPROVAL");
-
-                if (!isGlobal()
-                        && ((Number) row.get("issuedBy")).longValue() == actor.longValue()) {
-                    throw new AccessDeniedException("Issuer cannot approve their own outpass");
-                }
 
                 next = "APPROVED";
                 sql = """
@@ -356,6 +374,7 @@ public class OutpassFlowService {
             }
 
             case "REJECT" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_APPROVE);
                 require(status, "PENDING_APPROVAL");
                 requireRejectionReason(eventRemarks);
 
@@ -369,6 +388,7 @@ public class OutpassFlowService {
             }
 
             case "VERIFY" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_VERIFY);
                 require(status, "APPROVED");
 
                 if (!Boolean.TRUE.equals(row.get("verificationRequired"))) {
@@ -385,6 +405,7 @@ public class OutpassFlowService {
             }
 
             case "VERIFY_REJECT" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_VERIFY);
                 require(status, "APPROVED");
                 requireRejectionReason(eventRemarks);
 
@@ -398,12 +419,17 @@ public class OutpassFlowService {
             }
 
             case "OUT" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_GATE);
                 if (!Set.of("APPROVED", "VERIFIED").contains(status)) {
                     throw new ConflictException("Outpass is not ready for exit");
                 }
 
                 boolean verificationRequired =
                         Boolean.TRUE.equals(row.get("verificationRequired"));
+
+                if (verificationRequired && !"VERIFIED".equals(status)) {
+                    throw new ConflictException("Outpass requires checking centre verification before exit");
+                }
 
                 if (verificationRequired && !stampVerified) {
                     throw new BusinessException(
@@ -440,6 +466,7 @@ public class OutpassFlowService {
             }
 
             case "IN" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_GATE);
                 require(status, "EXITED");
                 requireSameReturnGate(id, checkpointId);
 
@@ -453,6 +480,7 @@ public class OutpassFlowService {
             }
 
             case "CANCEL" -> {
+                authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_CANCEL);
                 if (!Set.of("PENDING_APPROVAL", "APPROVED", "VERIFIED").contains(status)) {
                     throw new ConflictException("This outpass cannot be cancelled");
                 }
@@ -511,12 +539,52 @@ public class OutpassFlowService {
     }
 
     public List<Map<String, Object>> checkpoints() {
+        authorization.requireAnyPermission(PermissionCodes.OUTPASS_CHECKPOINT_VIEW, PermissionCodes.OUTPASS_CHECKPOINT_MANAGE, PermissionCodes.OUTPASS_VERIFY,
+                PermissionCodes.OUTPASS_GATE);
         return jdbc.queryForList(
                 "select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints order by name");
     }
 
     @Transactional
     public Map<String, Object> createCheckpoint(CheckpointRequest body) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_CHECKPOINT_MANAGE);
+        validateCheckpoint(body);
+        Long id;
+        try {
+            id = jdbc.queryForObject(
+                    "insert into outpass_checkpoints(code,name,checkpoint_type) values (?,?,?) returning id",
+                    Long.class, body.code(), body.name().trim(), body.checkpointType());
+        } catch (DuplicateKeyException ex) {
+            throw new ConflictException("Checkpoint code already exists");
+        }
+        return find(
+                "select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?",
+                id);
+    }
+
+    @Transactional
+    public Map<String, Object> updateCheckpoint(Long id, CheckpointRequest body) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_CHECKPOINT_MANAGE);
+        validateCheckpoint(body);
+        if (body.version() == null) {
+            throw new BusinessException("Checkpoint version is required");
+        }
+        int updated;
+        try {
+            updated = jdbc.update("""
+                    update outpass_checkpoints set code=?, name=?, checkpoint_type=?, version=version+1
+                    where id=? and version=?
+                    """, body.code(), body.name().trim(), body.checkpointType(), id, body.version());
+        } catch (DuplicateKeyException ex) {
+            throw new ConflictException("Checkpoint code already exists");
+        }
+        if (updated == 0) {
+            throw new ConflictException("Checkpoint changed. Refresh and try again.");
+        }
+        return find("select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?", id);
+    }
+
+    private void validateCheckpoint(CheckpointRequest body) {
         if (body.code() == null || !body.code().matches("[A-Z0-9_]{1,40}") || body.name() == null
                 || body.name().isBlank() || body.name().length() > 120)
             throw new BusinessException("Valid checkpoint code and name are required");
@@ -524,16 +592,11 @@ public class OutpassFlowService {
                 || !Set.of("CHECKING_CENTRE", "INTERNAL_GATE", "EXIT_GATE", "ENTRY_GATE", "ENTRY_EXIT_GATE")
                         .contains(body.checkpointType()))
             throw new BusinessException("Invalid checkpoint type");
-        Long id = jdbc.queryForObject(
-                "insert into outpass_checkpoints(code,name,checkpoint_type) values (?,?,?) returning id",
-                Long.class, body.code(), body.name().trim(), body.checkpointType());
-        return find(
-                "select id, code, name, checkpoint_type as \"checkpointType\", active, version from outpass_checkpoints where id=?",
-                id);
     }
 
     @Transactional
     public Map<String, Object> checkpointStatus(Long id, CheckpointRequest body) {
+        authorization.requirePermission(PermissionCodes.OUTPASS_CHECKPOINT_MANAGE);
         if (body.active() == null || body.version() == null)
             throw new BusinessException("Active status and version are required");
         int updated = jdbc.update("update outpass_checkpoints set active=?, version=version+1 where id=? and version=?",
@@ -605,6 +668,7 @@ public class OutpassFlowService {
     }
 
     public Map<String, Object> dashboard() {
+        authorization.requirePermission(PermissionCodes.OUTPASS_REPORT_VIEW);
         Long actor = access.getCurrentUserId();
         return jdbc.queryForMap(
                 """
@@ -618,11 +682,23 @@ public class OutpassFlowService {
                           (? or exists (select 1 from user_departments ud where ud.user_id=? and ud.department_id=r.department_id)
                             or exists (select 1 from supervisor_employees s where s.supervisor_id=? and s.employee_id=r.employee_id))
                         """,
-                isGlobal(), actor, actor);
+                isGlobal() || authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL), actor, actor);
     }
 
     public byte[] qr(Long id) {
-        String passNumber = (String) request(id).get("passNumber");
+        authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_VIEW);
+        Map<String, Object> pass = request(id);
+        long departmentId = ((Number) pass.get("departmentId")).longValue();
+        long employeeId = ((Number) pass.get("employeeId")).longValue();
+        Long actor = access.getCurrentUserId();
+        if (!isGlobal() && !assignments.hasDepartment(actor, departmentId)
+                && !assignments.hasEmployeeSupervision(actor, employeeId)) {
+            throw new AccessDeniedException("No access to this outpass QR");
+        }
+        if (!Set.of("APPROVED", "VERIFIED", "EXITED").contains(pass.get("status"))) {
+            throw new ConflictException("Movement QR is unavailable for this outpass status");
+        }
+        String passNumber = (String) pass.get("passNumber");
         try (var output = new ByteArrayOutputStream()) {
             BitMatrix matrix = new MultiFormatWriter().encode(passNumber, BarcodeFormat.QR_CODE, 280, 280);
             BufferedImage image = new BufferedImage(matrix.getWidth(), matrix.getHeight(), BufferedImage.TYPE_INT_RGB);
@@ -643,37 +719,26 @@ public class OutpassFlowService {
     }
 
     private void requireDepartment(long departmentId, long employeeId) {
-        if (isGlobal()) {
+        if (isGlobal() || hasOperationScope() ||
+                (authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_VIEW) &&
+                 authorization.hasPermission(PermissionCodes.OUTPASS_REPORT_SCOPE_ALL))) {
             return;
         }
         Long actor = access.getCurrentUserId();
-        Boolean allowed = jdbc.queryForObject("""
-                select exists(select 1 from user_departments where user_id=? and department_id=?)
-                    or exists(select 1 from supervisor_employees where supervisor_id=? and employee_id=?)
-                """, Boolean.class, actor, departmentId, actor, employeeId);
-        if (!Boolean.TRUE.equals(allowed)) {
+        if (!assignments.hasDepartment(actor, departmentId)
+                && !assignments.hasEmployeeSupervision(actor, employeeId)) {
             throw new AccessDeniedException("No access to this employee's department");
         }
     }
 
-    private void requireIssueApprovalAuthority() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new AccessDeniedException("Authentication required");
-        }
-        if (!isGlobal() && auth.getAuthorities().stream()
-                .noneMatch(a -> "OUTPASS_APPROVE".equals(a.getAuthority()))) {
-            throw new AccessDeniedException("You are not authorized to approve outpasses");
-        }
+    private boolean isGlobal() {
+        return authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL);
     }
 
-    private boolean isGlobal() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return auth != null
-                && auth.isAuthenticated()
-                && auth.getAuthorities().stream()
-                        .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority())
-                                || "ROLE_SUPER_ADMIN".equals(a.getAuthority()));
+    private boolean hasOperationScope() {
+        return authorization.hasPermission(PermissionCodes.OUTPASS_OPERATION_SCOPE_ALL)
+                && authorization.hasAnyPermission(PermissionCodes.OUTPASS_APPROVE,
+                        PermissionCodes.OUTPASS_VERIFY, PermissionCodes.OUTPASS_GATE);
     }
 
     private Map<String, Object> find(String sql, Object... args) {

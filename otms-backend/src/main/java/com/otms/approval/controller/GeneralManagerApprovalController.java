@@ -25,12 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/approvals/general-manager")
-@PreAuthorize("hasAnyRole('ADMIN', 'GENERAL_MANAGER')")
 @RequiredArgsConstructor
 public class GeneralManagerApprovalController {
     private final GeneralManagerApprovalService service;
 
     @GetMapping("/pending")
+    @PreAuthorize("hasAnyAuthority('OT_GENERAL_MANAGER_APPROVE','OT_GENERAL_MANAGER_REJECT')")
     public ApiResponse<Page<OvertimeResponse>> pending(
             @RequestParam(required = false) Long departmentId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
@@ -42,6 +42,7 @@ public class GeneralManagerApprovalController {
     }
 
     @GetMapping("/requests")
+    @PreAuthorize("hasAnyAuthority('OT_GENERAL_MANAGER_APPROVE','OT_GENERAL_MANAGER_REJECT')")
     public ApiResponse<Page<OvertimeResponse>> requests(
             @RequestParam(required = false) OvertimeStatus status,
             @RequestParam(required = false) Long departmentId,
@@ -54,6 +55,7 @@ public class GeneralManagerApprovalController {
     }
 
     @PostMapping("/{requestId}/decision")
+    @PreAuthorize("hasAnyAuthority('OT_GENERAL_MANAGER_APPROVE','OT_GENERAL_MANAGER_REJECT')")
     public ApiResponse<ApprovalResponse> decide(@PathVariable Long requestId,
             @Valid @RequestBody ApprovalDecisionRequest request) {
         return ApiResponse.success("General manager decision recorded",

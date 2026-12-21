@@ -7,6 +7,7 @@ import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.sanghi.user.dto.*;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.role.entity.Role;
+import com.otms.sanghi.role.repository.RoleRepository;
 import com.otms.sanghi.user.mapper.UserMapper;
 import com.otms.sanghi.user.repository.UserRepository;
 import com.otms.sanghi.audit.service.AuditService;
@@ -19,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.access.AccessDeniedException;
 import com.otms.sanghi.role.service.RoleSelectionService;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.EffectivePermissionService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -39,9 +43,23 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuditService audit;
     private final RoleSelectionService roleSelectionService;
+    private final RoleRepository roleRepository;
+    private final AuthorizationService authorizationService;
+    private final EffectivePermissionService effectivePermissionService;
+
+    public record RoleFilterOption(Long id, String name, boolean active) {}
+
+    public List<RoleFilterOption> roleFilterOptions() {
+        authorizationService.requirePermission(PermissionCodes.USER_VIEW);
+        return roleRepository.findAllByActiveTrueOrderByNameAsc().stream()
+                .filter(role -> isSuperAdmin() || !"SUPER_ADMIN".equals(role.getCode()))
+                .map(role -> new RoleFilterOption(role.getId(), role.getName(), role.isActive()))
+                .toList();
+    }
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
+        authorizationService.requirePermission(PermissionCodes.USER_CREATE);
 
         String username = request.username()
                 .trim()
@@ -110,6 +128,7 @@ public class UserService {
             Boolean unassigned,
             Boolean active,
             Pageable pageable) {
+        authorizationService.requirePermission(PermissionCodes.USER_VIEW);
 
         return userRepository.findAll(
                 (root, query, builder) -> {
@@ -218,14 +237,19 @@ public class UserService {
     }
 
     public UserResponse getUserById(Long id) {
-
-        return userMapper.toResponse(findUser(id));
+        authorizationService.requirePermission(PermissionCodes.USER_VIEW);
+        User user = findUser(id);
+        if (isProtectedUser(user) && !isSuperAdmin()) {
+            throw new ResourceNotFoundException("User not found with ID: " + id);
+        }
+        return userMapper.toResponse(user);
     }
 
     @Transactional
     public UserResponse updateUser(
             Long id,
             UpdateUserRequest request) {
+        authorizationService.requirePermission(PermissionCodes.USER_UPDATE);
 
         User user = findUser(id);
 
@@ -236,6 +260,7 @@ public class UserService {
             throw new BusinessException(
                     "Super Admin account is protected");
         }
+        requireNoHigherPrivileges(user);
 
         user.setFullName(request.fullName().trim());
         user.setEmail(normalizeEmail(request.email()));
@@ -255,12 +280,17 @@ public class UserService {
     public UserResponse updateUserStatus(
             Long id,
             UpdateUserStatusRequest request) {
+        authorizationService.requirePermission(PermissionCodes.USER_STATUS_UPDATE);
 
         User user = findUser(id);
 
         if (user.getRole() == RoleType.SUPER_ADMIN
                 || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
             throw new BusinessException("Super Admin account is protected");
+
+        if (request.active()) {
+            requireNoHigherPrivileges(user);
+        }
 
         if (!request.active()) {
             roleSelectionService.validateAdminRemoval(user);
@@ -278,11 +308,13 @@ public class UserService {
     public void resetPassword(
             Long id,
             ResetPasswordRequest request) {
+        authorizationService.requirePermission(PermissionCodes.USER_PASSWORD_RESET);
 
         User user = findUser(id);
         if (user.getRole() == RoleType.SUPER_ADMIN
                 || user.getRoles().stream().anyMatch(r -> "SUPER_ADMIN".equals(r.getCode())))
             throw new BusinessException("Super Admin account is protected");
+        requireNoHigherPrivileges(user);
 
         user.setPasswordHash(
                 encodePassword(request.newPassword()));
@@ -322,6 +354,24 @@ public class UserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "User not found with ID: " + id));
+    }
+
+    private boolean isSuperAdmin() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
+    }
+
+    private boolean isProtectedUser(User user) {
+        return user.getRole() == RoleType.SUPER_ADMIN
+                || user.getRoles().stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getCode()));
+    }
+
+    private void requireNoHigherPrivileges(User user) {
+        if (!isSuperAdmin() && effectivePermissionService.potentialPermissions(user).stream()
+                .anyMatch(permission -> !authorizationService.hasPermission(permission))) {
+            throw new AccessDeniedException("Cannot manage credentials for a user with higher privileges");
+        }
     }
 
 

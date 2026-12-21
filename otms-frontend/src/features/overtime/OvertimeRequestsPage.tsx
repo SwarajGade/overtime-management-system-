@@ -11,7 +11,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import type { PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
-import { useAuth } from "../auth/hooks/useAuth";
+import { useAccess } from "../auth/hooks/useAccess";
 import { getTodayDate } from "../../utils/dateUtils";
 
 import { readApi, statuses, type OvertimeRequest } from "./overtimeApi";
@@ -32,7 +32,14 @@ const titles = { supervisor: "My OT Requests", production: "Production Approvals
   "general-manager": "General Manager Approvals", management: "Final Approvals" };
 
 export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
-  const { user } = useAuth();
+  const access = useAccess();
+  const canCreate = access.data?.permissions.includes("OT_REQUEST_CREATE") ?? false;
+  const canUpdate = access.data?.permissions.includes("OT_REQUEST_UPDATE") ?? false;
+  const canSubmit = access.data?.permissions.includes("OT_REQUEST_SUBMIT") ?? false;
+  const approvalPrefix = mode === "production" ? "OT_PRODUCTION"
+    : mode === "general-manager" ? "OT_GENERAL_MANAGER" : "OT_MANAGEMENT";
+  const canApprove = access.data?.permissions.includes(`${approvalPrefix}_APPROVE`) ?? false;
+  const canReject = access.data?.permissions.includes(`${approvalPrefix}_REJECT`) ?? false;
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
   const [filter, setFilter] = useState(mode === "supervisor" ? "" : "pending");
@@ -127,7 +134,7 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
 
   return (
     <>
-      <PageHeader title={!approval && user?.role === "ADMIN" ? "OT Requests" : titles[mode]} actions={!approval &&
+      <PageHeader title={titles[mode]} actions={!approval && canCreate &&
         <Button component={Link} to="/overtime/create" variant="contained">Create Overtime</Button>} />
       <Stack spacing={2}>
         {notice && <Alert severity="success" onClose={() => setNotice("")}>{notice}</Alert>}
@@ -200,14 +207,14 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
         </DialogContent>
         <DialogActions>
           <Button disabled={mutation.isPending} onClick={() => setSelected(null)}>Close</Button>
-          {draft && <>
+          {draft && canUpdate && <>
             <Button component={Link} to={`/overtime/${request.id}/edit`}>Edit Draft</Button>
             <Button color="error" onClick={() => setAction("delete")}>Delete Draft</Button>
-            <Button variant="contained" onClick={() => setAction("submit")}>Submit</Button>
           </>}
+          {draft && canSubmit && <Button variant="contained" onClick={() => setAction("submit")}>Submit</Button>}
           {canDecide && !decisionAction && <>
-            <Button color="error" onClick={() => setAction("REJECTED")}>Reject</Button>
-            <Button variant="contained" onClick={() => setAction("APPROVED")}>Approve</Button>
+            {canReject && <Button color="error" onClick={() => setAction("REJECTED")}>Reject</Button>}
+            {canApprove && <Button variant="contained" onClick={() => setAction("APPROVED")}>Approve</Button>}
           </>}
           {canDecide && decisionAction && <Button variant="contained"
             disabled={mutation.isPending || (action === "REJECTED" && !remarks.trim())}

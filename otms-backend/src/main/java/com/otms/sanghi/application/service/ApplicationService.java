@@ -10,6 +10,9 @@ import com.otms.sanghi.permission.entity.Permission;
 import com.otms.sanghi.permission.repository.PermissionRepository;
 import com.otms.sanghi.audit.service.AuditService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
@@ -30,6 +33,7 @@ public class ApplicationService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('APPLICATION_CREATE')")
     public ApplicationResponse create(CreateApplicationRequest request) {
         if (repository.existsByCode(request.code())) throw new ConflictException("Application code already exists");
         EnterpriseApplication app = new EnterpriseApplication();
@@ -44,11 +48,21 @@ public class ApplicationService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('APPLICATION_UPDATE')")
     public ApplicationResponse update(Long id, UpdateApplicationRequest request) {
         EnterpriseApplication app = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found: " + id));
         if (!Objects.equals(app.getVersion(), request.version()))
             throw new ConflictException("Application was modified by another request. Refresh and try again.");
+        if (!isSuperAdmin() && (!Objects.equals(app.getInternalRoute(), request.internalRoute())
+                || !Objects.equals(app.getExternalUrl(), request.externalUrl())
+                || app.getAvailability() != request.availability()
+                || app.isActive() != request.active()
+                || app.isShowUpcomingToAll() != request.showUpcomingToAll()
+                || !app.getPermissions().stream().map(Permission::getCode)
+                        .collect(java.util.stream.Collectors.toSet()).equals(request.requiredPermissions()))) {
+            throw new AccessDeniedException("Only Super Admin can change application access settings");
+        }
         validateLocation(request.internalRoute(), request.externalUrl());
         if (request.availability() == ApplicationAvailability.ACTIVE && (request.internalRoute() == null && request.externalUrl() == null))
             throw new BusinessException("Active applications require a route or URL");
@@ -88,6 +102,12 @@ public class ApplicationService {
                     throw new BusinessException("Invalid external URL");
             } catch (IllegalArgumentException e) { throw new BusinessException("Invalid external URL"); }
         }
+    }
+
+    private boolean isSuperAdmin() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
     }
 
     public ApplicationResponse toResponse(EnterpriseApplication app) {

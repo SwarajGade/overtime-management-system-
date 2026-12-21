@@ -219,6 +219,16 @@ public class AssignmentRepository {
         );
     }
 
+    public boolean hasEmployeeSupervision(Long userId, Long employeeId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM supervisor_employees se
+                    JOIN employees e ON e.id = se.employee_id
+                    JOIN departments d ON d.id = e.department_id
+                    WHERE se.supervisor_id = :userId AND se.employee_id = :employeeId
+                      AND e.active = TRUE AND d.active = TRUE)
+                """, Map.of("userId", userId, "employeeId", employeeId), Boolean.class));
+    }
+
     public List<DepartmentAssignmentResponse>
     findDepartmentAssignments(Long userId) {
 

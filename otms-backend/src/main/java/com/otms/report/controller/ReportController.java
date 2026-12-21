@@ -26,16 +26,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/reports")
 @RequiredArgsConstructor
-@PreAuthorize("""
-                hasAnyRole(
-                    'SUPER_ADMIN',
-                    'ADMIN',
-                    'SUPERVISOR',
-                    'PRODUCTION_MANAGER',
-                    'GENERAL_MANAGER',
-                    'MANAGEMENT'
-                )
-                """)
 public class ReportController {
 
         private final ReportService reportService;
@@ -43,11 +33,13 @@ public class ReportController {
         private final ExcelExportService excelExportService;
 
         @GetMapping("/department-options")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<ReportDepartmentOption>> getDepartmentOptions() {
                 return ApiResponse.success("Report departments retrieved", reportService.getDepartmentOptions());
         }
 
         @GetMapping("/employee-options")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<ReportEmployeeOption>> getEmployeeOptions(
                         @RequestParam(required = false) Long departmentId) {
 
@@ -58,6 +50,7 @@ public class ReportController {
         // DAILY REPORT
 
         @GetMapping("/daily")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<DailyOvertimeResponse>> getDailyReport(
 
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -82,6 +75,7 @@ public class ReportController {
         // MONTHLY REPORT
 
         @GetMapping("/monthly")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<MonthlyOvertimeResponse>> getMonthlyReport(
 
                         @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month,
@@ -106,6 +100,7 @@ public class ReportController {
         // EMPLOYEE REPORT
 
         @GetMapping("/employees/{employeeId}")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<DailyOvertimeResponse>> getEmployeeReport(
 
                         @PathVariable Long employeeId,
@@ -130,6 +125,7 @@ public class ReportController {
         // DEPARTMENT REPORT
 
         @GetMapping("/departments")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<DepartmentOvertimeResponse>> getDepartmentReport(
 
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
@@ -158,6 +154,7 @@ public class ReportController {
         // APPROVAL STATUS REPORT
 
         @GetMapping("/approval-status")
+        @PreAuthorize("hasAuthority('OT_REPORT_VIEW')")
         public ApiResponse<List<ApprovalStatusResponse>> getApprovalStatusReport(
 
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
@@ -186,7 +183,7 @@ public class ReportController {
         // MONTHLY EXCEL EXPORT
 
         @GetMapping("/export/monthly")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('OT_REPORT_EXPORT')")
         public ResponseEntity<byte[]> exportMonthlyReport(
 
                         @RequestParam(required = false) @DateTimeFormat(pattern = "uuuu-MM") YearMonth month,
@@ -236,7 +233,7 @@ public class ReportController {
         }
 
         @GetMapping("/export")
-        @PreAuthorize("hasAnyRole('ADMIN', 'MANAGEMENT')")
+        @PreAuthorize("hasAuthority('OT_REPORT_EXPORT')")
         public ResponseEntity<byte[]> exportReport(
 
                         @RequestParam String reportType,

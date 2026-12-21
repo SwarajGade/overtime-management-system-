@@ -125,23 +125,33 @@ export const router = createBrowserRouter([
           { element: <PermissionRoute permission="OT_DASHBOARD_VIEW" />, children: [
             { path: "dashboard", element: <DashboardPage /> },
           ] },
-          { element: <PermissionRoute permission="OUTPASS_PASS_TYPE_VIEW" />, children: [
+          { element: <PermissionRoute permission="OUTPASS_REPORT_VIEW" />, children: [
             { path: "outpass/dashboard", element: <OutpassDashboardPage /> },
+          ] },
+          { element: <PermissionRoute anyOf={["OUTPASS_REPORT_VIEW", "OUTPASS_REPORT_EXPORT"]} />, children: [
+            { path: "outpass/reports", element: <OutpassFlowPage mode="reports" /> },
+          ] },
+          { element: <PermissionRoute permission="OUTPASS_PASS_TYPE_VIEW" />, children: [
             { path: "outpass/types", element: <OutpassTypesPage /> },
           ] },
           { element: <PermissionRoute permission="OUTPASS_REQUEST_CREATE" />, children: [
             { path: "outpass/create", element: <OutpassFlowPage mode="create" /> },
           ] },
-          { element: <PermissionRoute permission="OUTPASS_PASS_TYPE_CREATE" />, children: [
+          { element: <PermissionRoute anyOf={["OUTPASS_CHECKPOINT_VIEW", "OUTPASS_CHECKPOINT_MANAGE"]} />, children: [
             { path: "outpass/checkpoints", element: <OutpassCheckpointsPage /> },
           ] },
-          { element: <PermissionRoute anyOf={["OUTPASS_REQUEST_VIEW", "OUTPASS_APPROVE", "OUTPASS_VERIFY", "OUTPASS_GATE"]} />, children: [
+          { element: <PermissionRoute permission="OUTPASS_REQUEST_VIEW" />, children: [
             { path: "outpass/requests", element: <OutpassFlowPage mode="requests" /> },
-            { path: "outpass/approvals", element: <OutpassFlowPage mode="approvals" /> },
-            { path: "outpass/verification", element: <OutpassFlowPage mode="verification" /> },
-            { path: "outpass/gate", element: <OutpassFlowPage mode="gate" /> },
             { path: "outpass/outside", element: <OutpassFlowPage mode="outside" /> },
-            { path: "outpass/reports", element: <OutpassFlowPage mode="reports" /> },
+          ] },
+          { element: <PermissionRoute permission="OUTPASS_APPROVE" />, children: [
+            { path: "outpass/approvals", element: <OutpassFlowPage mode="approvals" /> },
+          ] },
+          { element: <PermissionRoute permission="OUTPASS_VERIFY" />, children: [
+            { path: "outpass/verification", element: <OutpassFlowPage mode="verification" /> },
+          ] },
+          { element: <PermissionRoute permission="OUTPASS_GATE" />, children: [
+            { path: "outpass/gate", element: <OutpassFlowPage mode="gate" /> },
           ] },
           { element: <PermissionRoute permission="DEPARTMENT_VIEW" />, children: [
             { path: "departments", element: <DepartmentsPage /> },
@@ -159,34 +169,30 @@ export const router = createBrowserRouter([
             element: <ForbiddenPage />,
           },
 
-          {
-            path: "reports",
-            element: <ReportsPage />,
-          },
+          { element: <PermissionRoute permission="OT_REPORT_VIEW" />, children: [
+            { path: "reports", element: <ReportsPage /> },
+          ] },
 
-          // SUPER ADMIN ROUTES
-          {
-            element: (
-              <RoleRoute allowedRoles={["SUPER_ADMIN"]} />
-            ),
+          { element: <PermissionRoute permission="ROLE_VIEW" />, children: [
+            { path: "roles", element: <RoleManagementPage /> },
+          ] },
+          { element: <PermissionRoute permission="PERMISSION_VIEW" />, children: [
+            { path: "permissions", element: <PermissionManagementPage /> },
+          ] },
+          { element: <PermissionRoute permission="APPLICATION_VIEW" />, children: [
+            { path: "applications/manage", element: <ApplicationManagementPage /> },
+          ] },
+          { element: <PermissionRoute permission="AUDIT_VIEW" />, children: [
+            { path: "audit-logs", element: <AuditLogsPage /> },
+          ] },
 
-            children: [
-              {
-                path: "roles",
-                element: <RoleManagementPage />,
-              },
-              {
-                path: "permissions",
-                element: <PermissionManagementPage />,
-              },
-              { path: "applications/manage", element: <ApplicationManagementPage /> },
-              { path: "audit-logs", element: <AuditLogsPage /> },
-              {
-                path: "users",
-                element: <UsersPage />,
-              },
-            ],
-          },
+          { element: <PermissionRoute anyOf={["USER_VIEW", "USER_CREATE"]} />, children: [
+            { path: "users", element: <UsersPage /> },
+          ] },
+
+          { element: <PermissionRoute permission="OT_VERIFICATION_VIEW" />, children: [
+            { path: "approvals/verification", element: <OvertimeVerificationPage /> },
+          ] },
 
           // ADMIN ROUTES
           {
@@ -195,52 +201,35 @@ export const router = createBrowserRouter([
             ),
 
             children: [
-              { path: "approvals/verification", element: <OvertimeVerificationPage /> },
               {
                 path: "users",
                 element: <UsersPage />,
               },
-              {
-                path: "assignments",
-                element: <AssignmentsPage />,
-              },
             ],
           },
+
+          { element: <PermissionRoute anyOf={["EMPLOYEE_ASSIGN", "ASSIGNMENT_SCOPE_ALL_READ"]} />, children: [
+            { path: "assignments", element: <AssignmentsPage /> },
+          ] },
 
           // SUPERVISOR ROUTES
-          {
-            element: (
-              <RoleRoute
-                allowedRoles={["ADMIN", "SUPERVISOR"]}
-              />
-            ),
-
-            children: [
-              {
-                path: "my-employees",
-                element: <AssignedEmployeesPage />,
-              },
-              {
-                path: "overtime/create",
-                element: <OvertimeEditorPage />,
-              },
-              {
-                path: "overtime/:id/edit",
-                element: <OvertimeEditorPage />,
-              },
-              {
-                path: "overtime/requests",
-                element: <OvertimeRequestsPage key="supervisor" mode="supervisor" />,
-              },
-            ],
-          },
+          { element: <PermissionRoute anyOf={["WORKFORCE_SCOPE_ALL", "OT_REQUEST_CREATE", "OT_REQUEST_UPDATE", "OT_REQUEST_SUBMIT", "OT_PRODUCTION_APPROVE"]} />, children: [
+            { path: "my-employees", element: <AssignedEmployeesPage /> },
+          ] },
+          { element: <PermissionRoute permission="OT_REQUEST_CREATE" />, children: [
+            { path: "overtime/create", element: <OvertimeEditorPage /> },
+          ] },
+          { element: <PermissionRoute permission="OT_REQUEST_UPDATE" />, children: [
+            { path: "overtime/:id/edit", element: <OvertimeEditorPage /> },
+          ] },
+          { element: <PermissionRoute permission="OT_REQUEST_VIEW" />, children: [
+            { path: "overtime/requests", element: <OvertimeRequestsPage key="supervisor" mode="supervisor" /> },
+          ] },
 
           // PRODUCTION MANAGER ROUTES
           {
             element: (
-              <RoleRoute
-                allowedRoles={["ADMIN", "PRODUCTION_MANAGER"]}
-              />
+              <PermissionRoute anyOf={["OT_PRODUCTION_APPROVE", "OT_PRODUCTION_REJECT"]} />
             ),
 
             children: [
@@ -254,7 +243,7 @@ export const router = createBrowserRouter([
           // MANAGEMENT ROUTES
           {
             element: (
-              <RoleRoute allowedRoles={["ADMIN", "GENERAL_MANAGER"]} />
+              <PermissionRoute anyOf={["OT_GENERAL_MANAGER_APPROVE", "OT_GENERAL_MANAGER_REJECT"]} />
             ),
             children: [{
               path: "approvals/general-manager",
@@ -265,9 +254,7 @@ export const router = createBrowserRouter([
 
           {
             element: (
-              <RoleRoute
-                allowedRoles={["ADMIN", "MANAGEMENT"]}
-              />
+              <PermissionRoute anyOf={["OT_MANAGEMENT_APPROVE", "OT_MANAGEMENT_REJECT"]} />
             ),
 
             children: [

@@ -44,6 +44,19 @@ class OutpassTypeTests extends BackendIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void adminRoleCannotBypassRevokedPassTypePermissionAndDirectGrantWorks() throws Exception {
+        Long id = createType();
+        revokeRolePermission("ADMIN", "OUTPASS_PASS_TYPE_STATUS_UPDATE");
+        String body = "{\"version\":0,\"active\":false}";
+        mvc.perform(patch("/api/v1/outpass/types/{id}/status", id).with(as("qa-admin"))
+                .contentType(APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        long actor = createUserWithoutRoles("qa-direct-pass-type");
+        grantUserPermission(actor, "OUTPASS_PASS_TYPE_STATUS_UPDATE");
+        mvc.perform(patch("/api/v1/outpass/types/{id}/status", id).with(as("qa-direct-pass-type"))
+                .contentType(APPLICATION_JSON).content(body)).andExpect(status().isOk());
+    }
+
     private Long createType() {
         return jdbc.queryForObject("""
                 insert into outpass_types (code, name, color_code, movement_type,

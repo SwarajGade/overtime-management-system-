@@ -25,6 +25,13 @@ import java.util.HashSet;
 import java.util.List;
 
 import com.otms.common.service.MasterDataLock;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
+import com.otms.sanghi.security.EffectivePermissionService;
+import com.otms.sanghi.user.repository.UserRepository;
+import com.otms.common.enums.RoleType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
 
 @Slf4j
 @Service
@@ -41,9 +48,79 @@ public class AssignmentService {
         private final UserDetailsService userDetailsService;
 
         private final MasterDataLock masterDataLock;
+        private final AssignmentAccessService assignmentAccessService;
+        private final AuthorizationService authorizationService;
+        private final EffectivePermissionService effectivePermissionService;
+        private final UserRepository userRepository;
+        private final JdbcTemplate jdbc;
+
+        public record EligibleUser(Long id, String username, String fullName,
+                                   Long employeeId, boolean canCreateOt, boolean canApproveProduction,
+                                   boolean canUseScopedData) {}
+        public record DepartmentOption(Long id, String code, String name) {}
+        public record EmployeeOption(Long id, String employeeCode, String fullName,
+                                     Long departmentId) {}
+
+        private static final java.util.Set<String> SCOPED_DATA_RIGHTS = java.util.Set.of(
+                PermissionCodes.OT_DASHBOARD_VIEW, PermissionCodes.OT_REPORT_VIEW,
+                PermissionCodes.OT_REPORT_EXPORT, PermissionCodes.OT_VERIFICATION_VIEW,
+                PermissionCodes.OT_VERIFICATION_UPDATE);
+
+        private static boolean isScopedDataRight(String code) {
+                return SCOPED_DATA_RIGHTS.contains(code);
+        }
+
+        public List<EligibleUser> eligibleUsers() {
+                return userRepository.findAll().stream()
+                                .filter(user -> user.isActive()
+                                        && user.getRole() != RoleType.SUPER_ADMIN
+                                        && user.getRoles().stream().noneMatch(role -> "SUPER_ADMIN".equals(role.getCode())))
+                                .map(user -> {
+                                        var rights = effectivePermissionService.resolve(user).permissions();
+                                        return new EligibleUser(user.getId(), user.getUsername(), user.getFullName(),
+                                                        user.getEmployee() == null ? null : user.getEmployee().getId(),
+                                                        rights.contains(PermissionCodes.OT_REQUEST_CREATE),
+                                                        rights.contains(PermissionCodes.OT_PRODUCTION_APPROVE),
+                                                        rights.stream().anyMatch(AssignmentService::isScopedDataRight));
+                                })
+                                .filter(user -> user.canCreateOt() || user.canApproveProduction() || user.canUseScopedData())
+                                .sorted(java.util.Comparator.comparing(EligibleUser::fullName))
+                                .toList();
+        }
+
+        public List<DepartmentOption> departmentOptions() {
+                boolean global = authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL);
+                Long actor = assignmentAccessService.getCurrentUserId();
+                return jdbc.query("""
+                                SELECT d.id, d.code, d.name FROM departments d
+                                WHERE d.active AND (? OR EXISTS (
+                                    SELECT 1 FROM user_departments ud
+                                    WHERE ud.user_id = ? AND ud.department_id = d.id))
+                                ORDER BY d.name
+                                """, (rs, row) -> new DepartmentOption(rs.getLong(1), rs.getString(2), rs.getString(3)),
+                                global, actor);
+        }
+
+        public List<EmployeeOption> employeeOptions() {
+                boolean global = authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL);
+                Long actor = assignmentAccessService.getCurrentUserId();
+                return jdbc.query("""
+                                SELECT e.id, e.employee_code, e.full_name, e.department_id
+                                FROM employees e JOIN departments d ON d.id = e.department_id
+                                WHERE e.active AND d.active AND (? OR EXISTS (
+                                    SELECT 1 FROM user_departments ud
+                                    WHERE ud.user_id = ? AND ud.department_id = d.id))
+                                ORDER BY e.full_name
+                                """, (rs, row) -> new EmployeeOption(rs.getLong(1), rs.getString(2),
+                                        rs.getString(3), rs.getLong(4)), global, actor);
+        }
 
         @Transactional
         public void assignDepartment(AssignDepartmentRequest request) {
+
+                if (request.userId().equals(assignmentAccessService.getCurrentUserId())) {
+                        throw new AccessDeniedException("Users cannot assign departments to themselves");
+                }
 
                 log.info(
                                 "Processing department assignments for user: {}",
@@ -54,17 +131,19 @@ public class AssignmentService {
                 UserDetails user = findActiveUser(request.userId());
 
                 // Assignment targets are users with the relevant action right.
-                if (!hasAuthority(user, "OT_REQUEST_CREATE")
-                                && !hasAuthority(user, "OT_PRODUCTION_APPROVE")
-                                && !hasAuthority(user, "ROLE_SUPERVISOR")
-                                && !hasAuthority(user, "ROLE_PRODUCTION_MANAGER")) {
+                if (!hasAuthority(user, PermissionCodes.OT_REQUEST_CREATE)
+                                && !hasAuthority(user, PermissionCodes.OT_PRODUCTION_APPROVE)
+                                && SCOPED_DATA_RIGHTS.stream()
+                                        .noneMatch(code -> hasAuthority(user, code))) {
 
                         throw new BusinessException(
-                                "User needs an OT creation or production approval right to receive departments");
+                                "User needs an OT, reporting, or verification right to receive departments");
                 }
 
                 // Validate all departments before inserting
                 for (Long departmentId : request.departmentIds()) {
+
+                        requireWriteScope(departmentId);
 
                         var department = departmentRepository
                                         .findById(departmentId)
@@ -104,12 +183,15 @@ public class AssignmentService {
         public void assignEmployees(
                         AssignEmployeesRequest request) {
 
+                if (request.supervisorId().equals(assignmentAccessService.getCurrentUserId())) {
+                        throw new AccessDeniedException("Users cannot assign employees to themselves");
+                }
+
                 masterDataLock.acquire();
 
                 UserDetails supervisor = findActiveUser(request.supervisorId());
 
-                if (!hasAuthority(supervisor, "OT_REQUEST_CREATE")
-                                && !hasAuthority(supervisor, "ROLE_SUPERVISOR")) {
+                if (!hasAuthority(supervisor, PermissionCodes.OT_REQUEST_CREATE)) {
 
                         throw new BusinessException(
                             "Selected user needs the OT request creation right");
@@ -137,6 +219,8 @@ public class AssignmentService {
                 }
 
                 for (Employee employee : employees) {
+
+                        requireWriteScope(employee.getDepartment().getId());
 
                         if (!employee.isActive()) {
 
@@ -183,6 +267,7 @@ public class AssignmentService {
                         Long departmentId) {
 
                 masterDataLock.acquire();
+                requireWriteScope(departmentId);
 
                 if (assignmentRepository.hasEmployeesInDepartment(
                                 userId,
@@ -210,6 +295,9 @@ public class AssignmentService {
                         Long employeeId) {
 
                 masterDataLock.acquire();
+                Employee employee = employeeRepository.findById(employeeId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+                requireWriteScope(employee.getDepartment().getId());
 
                 int deleted = assignmentRepository.removeEmployee(
                                 supervisorId,
@@ -223,15 +311,41 @@ public class AssignmentService {
         }
 
         public List<DepartmentAssignmentResponse> getDepartmentAssignments(Long userId) {
-
-                return assignmentRepository
-                                .findDepartmentAssignments(userId);
+                var assignments = assignmentRepository.findDepartmentAssignments(userId);
+                if (hasGlobalReadScope()) {
+                        return assignments;
+                }
+                Long actorId = assignmentAccessService.getCurrentUserId();
+                return assignments.stream()
+                                .filter(item -> assignmentRepository.hasDepartment(actorId, item.departmentId()))
+                                .toList();
         }
 
         public List<SupervisorAssignmentResponse> getSupervisorAssignments(Long supervisorId) {
+                var assignments = assignmentRepository.findSupervisorAssignments(supervisorId);
+                if (hasGlobalReadScope()) {
+                        return assignments;
+                }
+                Long actorId = assignmentAccessService.getCurrentUserId();
+                return assignments.stream()
+                                .filter(item -> assignmentRepository.hasDepartment(actorId, item.departmentId()))
+                                .toList();
+        }
 
-                return assignmentRepository
-                                .findSupervisorAssignments(supervisorId);
+        private void requireWriteScope(Long departmentId) {
+                if (authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)) {
+                        return;
+                }
+                if (!assignmentRepository.hasDepartment(
+                                assignmentAccessService.getCurrentUserId(), departmentId)) {
+                        throw new AccessDeniedException("Department is outside your assignment scope");
+                }
+        }
+
+        private boolean hasGlobalReadScope() {
+                return authorizationService.hasAnyPermission(
+                                PermissionCodes.WORKFORCE_SCOPE_ALL,
+                                PermissionCodes.ASSIGNMENT_SCOPE_ALL_READ);
         }
 
         private UserDetails findActiveUser(Long userId) {

@@ -76,6 +76,7 @@ const LABELS: Record<Mode, string> = {
 
 const STATUSES = [
   "",
+  "PENDING_APPROVAL",
   "APPROVED",
   "VERIFIED",
   "EXITED",
@@ -87,6 +88,7 @@ const STATUSES = [
 const PRINTABLE_STATUSES = new Set([
   "APPROVED",
   "VERIFIED",
+  "EXITED",
 ]);
 
 const CANCELLABLE_STATUSES = new Set([
@@ -223,6 +225,7 @@ function OutpassFlowContent({
 
   const [printData, setPrintData] =
     useState<OutpassRequest | null>(null);
+  const [qrUrl, setQrUrl] = useState("");
 
   const [checkpointId, setCheckpointId] =
     useState("");
@@ -265,7 +268,7 @@ function OutpassFlowContent({
     ],
 
     queryFn: () =>
-      flowApi.requests(
+      isReports ? flowApi.report(page, fromDate, toDate, employeeCode) : flowApi.requests(
         forcedStatus,
         page,
         isReports ? fromDate : undefined,
@@ -273,7 +276,7 @@ function OutpassFlowContent({
         isReports ? employeeCode : undefined,
       ),
 
-    enabled: !isCreate,
+    enabled: !isCreate && (!isReports || has("OUTPASS_REPORT_VIEW")),
   });
 
   function refreshOutpasses() {
@@ -500,6 +503,30 @@ function OutpassFlowContent({
 
     setPrintData(selected);
     setSelected(null);
+  }
+
+  async function showQr(pass: OutpassRequest) {
+    setError("");
+    try {
+      const image = await flowApi.qr(pass.id);
+      setQrUrl(URL.createObjectURL(image));
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  function closeQr() {
+    URL.revokeObjectURL(qrUrl);
+    setQrUrl("");
+  }
+
+  async function reprint(pass: OutpassRequest) {
+    setError("");
+    try {
+      setPrintData(await flowApi.request(pass.id));
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   function resetReportDates() {
@@ -1059,7 +1086,7 @@ function OutpassFlowContent({
                     Last 15 days
                   </Button>
 
-                  <Button
+                  {has("OUTPASS_REPORT_EXPORT") && <Button
                     variant="contained"
                     color="success"
                     disabled={
@@ -1073,7 +1100,7 @@ function OutpassFlowContent({
                     {exportReport.isPending
                       ? "Exporting..."
                       : "Export Excel"}
-                  </Button>
+                  </Button>}
                 </Box>
               )}
             </Stack>
@@ -1176,12 +1203,13 @@ function OutpassFlowContent({
                       </td>
 
                       <td>
-                        <Button
-                          size="small"
-                          onClick={() => void open(pass)}
-                        >
-                          Open
-                        </Button>
+                        <Stack direction="row" spacing={1}>
+                          <Button size="small" onClick={() => void open(pass)}>View Pass</Button>
+                          {has("OUTPASS_REQUEST_VIEW") && PRINTABLE_STATUSES.has(pass.status) && <>
+                            <Button size="small" onClick={() => void showQr(pass)}>View QR Code</Button>
+                            <Button size="small" onClick={() => void reprint(pass)}>Reprint Pass</Button>
+                          </>}
+                        </Stack>
                       </td>
                     </tr>
                   ))}
@@ -1205,7 +1233,9 @@ function OutpassFlowContent({
                   color="text.secondary"
                   sx={{ p: 4, textAlign: "center" }}
                 >
-                  No outpasses found.
+                  {isReports && !has("OUTPASS_REPORT_VIEW")
+                    ? "You can export the report for the selected dates."
+                    : "No outpasses found."}
                 </Typography>
               )}
 
@@ -1555,7 +1585,7 @@ function OutpassFlowContent({
 
           {selected &&
             CANCELLABLE_STATUSES.has(selected.status) &&
-            has("OUTPASS_REQUEST_CREATE") && (
+            has("OUTPASS_REQUEST_CANCEL") && (
               <Button
                 color="error"
                 disabled={action.isPending}
@@ -1580,6 +1610,11 @@ function OutpassFlowContent({
         data={printData}
         onClose={() => setPrintData(null)}
       />
+      <Dialog open={!!qrUrl} onClose={closeQr}>
+        <DialogTitle>Outpass QR Code</DialogTitle>
+        <DialogContent>{qrUrl && <Box component="img" src={qrUrl} alt="Outpass QR code" sx={{ width: 280, height: 280 }} />}</DialogContent>
+        <DialogActions><Button onClick={closeQr}>Close</Button></DialogActions>
+      </Dialog>
     </Stack>
   );
 }

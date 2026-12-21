@@ -57,6 +57,9 @@ export const flowApi = {
   async requests(status?: string, page = 0, fromDate?: string, toDate?: string, employeeCode?: string) {
     return (await apiClient.get<Result<OutpassRequest[]>>("/outpass/requests", { params: { status, page, fromDate, toDate, employeeCode } })).data.data;
   },
+  async report(page = 0, fromDate?: string, toDate?: string, employeeCode?: string) {
+    return (await apiClient.get<Result<OutpassRequest[]>>("/outpass/reports", { params: { page, fromDate, toDate, employeeCode } })).data.data;
+  },
   async request(id: number) {
     return (await apiClient.get<Result<OutpassRequest>>(`/outpass/requests/${id}`)).data.data;
   },
@@ -79,6 +82,9 @@ export const flowApi = {
   },
   async createCheckpoint(body: { code: string; name: string; checkpointType: string }) {
     return (await apiClient.post<Result<OutpassCheckpoint>>("/outpass/checkpoints", body)).data.data;
+  },
+  async updateCheckpoint(id: number, body: { code: string; name: string; checkpointType: string; version: number }) {
+    return (await apiClient.put<Result<OutpassCheckpoint>>(`/outpass/checkpoints/${id}`, body)).data.data;
   },
   async checkpointStatus(id: number, active: boolean, version: number) {
     return (await apiClient.patch<Result<OutpassCheckpoint>>(`/outpass/checkpoints/${id}/status`, { active, version })).data.data;

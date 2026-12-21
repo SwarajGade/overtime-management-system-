@@ -21,6 +21,12 @@ class CentralAccessTests extends BackendIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager entityManager;
 
+    private void createRoot() {
+        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        jdbc.update("insert into user_roles(user_id, role_id) values (108, ?)", roleId("SUPER_ADMIN"));
+        entityManager.clear();
+    }
+
     @Test
     void eitherOsTicketPermissionMakesApplicationAvailable() throws Exception {
         jdbc.update("insert into users (id, username, password_hash, full_name, role) values (109, 'qa-ticket', 'unused', 'QA Ticket', 'EMPLOYEE')");
@@ -117,7 +123,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void superAdminCanRegisterCustomPermissionWithoutMigration() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        createRoot();
         String body = "{\"code\":\"STOCK_VIEW\",\"name\":\"View Stock\",\"moduleCode\":\"STOCK_MANAGEMENT\"}";
         mvc.perform(post("/api/v1/permissions").with(as("qa-admin"))
                 .contentType(APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
@@ -168,7 +174,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void superAdminDashboardIncludesRequestsFromAllSupervisors() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        createRoot();
         jdbc.update("insert into ot_requests (supervisor_id, department_id, work_date) values (102, 201, DATE '2026-12-16')");
         jdbc.update("insert into ot_requests (supervisor_id, department_id, work_date) values (105, 202, DATE '2026-12-17')");
 
@@ -181,7 +187,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void permissionAssignmentsAffectSubsequentRequestsAndAreAdminProtected() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        createRoot();
         Number roleId = jdbc.queryForObject("select id from roles where code='ADMIN'", Long.class);
         Number permissionId = jdbc.queryForObject("select id from permissions where code='OUTPASS_PASS_TYPE_VIEW'", Long.class);
         Number version = jdbc.queryForObject("select version from roles where id=?", Long.class, roleId);
@@ -228,7 +234,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void upcomingVisibilityPolicyIsAppliedToLauncher() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        createRoot();
         mvc.perform(get("/api/v1/auth/access").with(as("qa-root")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.applications[*].code", hasItem("ORDER")));
@@ -241,7 +247,7 @@ class CentralAccessTests extends BackendIntegrationTest {
 
     @Test
     void systemPermissionMetadataIsEditableButCodeAndStatusAreNot() throws Exception {
-        jdbc.update("insert into users (id, username, password_hash, full_name, role) values (108, 'qa-root', 'unused', 'QA Root', 'SUPER_ADMIN')");
+        createRoot();
         Number permissionId = jdbc.queryForObject("select id from permissions where code='PERMISSION_VIEW'", Long.class);
         Number version = jdbc.queryForObject("select version from permissions where id=?", Long.class, permissionId);
         mvc.perform(put("/api/v1/permissions/{id}", permissionId).with(as("qa-root"))
@@ -250,7 +256,7 @@ class CentralAccessTests extends BackendIntegrationTest {
                 .andExpect(jsonPath("$.code").value("PERMISSION_VIEW"))
                 .andExpect(jsonPath("$.active").value(true));
         mvc.perform(delete("/api/v1/permissions/{id}", permissionId).with(as("qa-root")))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isForbidden());
         mvc.perform(patch("/api/v1/permissions/{id}/status", permissionId).with(as("qa-root"))
                 .contentType(APPLICATION_JSON).content("{\"active\":false,\"version\":" + version + "}"))
                 .andExpect(status().isBadRequest());

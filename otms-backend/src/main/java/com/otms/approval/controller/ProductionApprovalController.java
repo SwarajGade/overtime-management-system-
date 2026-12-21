@@ -33,7 +33,7 @@ public class ProductionApprovalController {
         private final ProductionApprovalService productionApprovalService;
 
         @GetMapping("/production/pending")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyAuthority('OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT')")
         public ApiResponse<Page<OvertimeResponse>> getPendingRequests(
 
                         @RequestParam(required = false) Long departmentId,
@@ -61,7 +61,7 @@ public class ProductionApprovalController {
         }
 
         @GetMapping("/production/requests")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyAuthority('OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT')")
         public ApiResponse<Page<OvertimeResponse>> getRequests(
 
                         @RequestParam(required = false) OvertimeStatus status,
@@ -92,7 +92,7 @@ public class ProductionApprovalController {
         }
 
         @PostMapping("/production/{requestId}/decision")
-        @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyAuthority('OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT')")
         public ApiResponse<ApprovalResponse> decide(
 
                         @PathVariable Long requestId,
@@ -111,7 +111,7 @@ public class ProductionApprovalController {
         }
 
         @GetMapping("/production/dashboard")
-        @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN', 'PRODUCTION_MANAGER')")
+        @PreAuthorize("hasAnyAuthority('OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT')")
         public ApiResponse<ProductionDashboardResponse> getDashboard(
 
                         @RequestParam(required = false) Long departmentId) {
@@ -125,16 +125,7 @@ public class ProductionApprovalController {
         }
 
         @GetMapping("/history/{requestId}")
-        @PreAuthorize("""
-                        hasAnyRole(
-                        'SUPER_ADMIN',
-                            'ADMIN',
-                            'SUPERVISOR',
-                            'PRODUCTION_MANAGER',
-                            'GENERAL_MANAGER',
-                            'MANAGEMENT'
-                        )
-                        """)
+        @PreAuthorize("hasAnyAuthority('OT_REQUEST_VIEW','OT_PRODUCTION_APPROVE','OT_PRODUCTION_REJECT','OT_GENERAL_MANAGER_APPROVE','OT_GENERAL_MANAGER_REJECT','OT_MANAGEMENT_APPROVE','OT_MANAGEMENT_REJECT')")
         public ApiResponse<List<ApprovalHistoryResponse>> getApprovalHistory(
 
                         @PathVariable Long requestId) {

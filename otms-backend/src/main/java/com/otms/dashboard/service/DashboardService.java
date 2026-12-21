@@ -5,6 +5,8 @@ import com.otms.report.dto.ReportFilter;
 import com.otms.report.repository.ReportRepository;
 import com.otms.report.service.ReportAccessService;
 import com.otms.report.service.ReportService;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,10 +23,12 @@ public class DashboardService {
     private final ReportAccessService reportAccessService;
 
     private final ReportService reportService;
+    private final AuthorizationService authorization;
 
     public DashboardResponse getDashboard(
 
             ReportFilter filter) {
+        authorization.requirePermission(PermissionCodes.OT_DASHBOARD_VIEW);
 
         return reportRepository.findDashboard(
 

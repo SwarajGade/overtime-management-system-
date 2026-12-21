@@ -69,15 +69,7 @@ public class EffectivePermissionService {
                                                         .toList());
 
                 } else {
-
-                        activeRoles.stream()
-                                        .flatMap(role -> role.getPermissions().stream())
-                                        .filter(Permission::isActive)
-                                        .map(Permission::getCode)
-                                        .forEach(permissions::add);
-
-                        permissions.addAll(
-                                        findDirectGrants(user.getId()));
+                        permissions.addAll(potentialPermissions(user));
                 }
 
                 Set<String> authorities = new HashSet<>(permissions);
@@ -98,6 +90,17 @@ public class EffectivePermissionService {
                                 Set.copyOf(roles),
                                 Set.copyOf(permissions),
                                 Set.copyOf(authorities));
+        }
+
+        public Set<String> potentialPermissions(User user) {
+                Set<String> permissions = user.getRoles().stream()
+                                .filter(Role::isActive)
+                                .flatMap(role -> role.getPermissions().stream())
+                                .filter(Permission::isActive)
+                                .map(Permission::getCode)
+                                .collect(Collectors.toCollection(HashSet::new));
+                permissions.addAll(findDirectGrants(user.getId()));
+                return permissions;
         }
 
         private Set<String> findDirectGrants(Long userId) {

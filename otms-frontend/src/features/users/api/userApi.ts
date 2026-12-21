@@ -12,9 +12,15 @@ import type {
   UpdateUserRequest,
   UpdateUserStatusRequest,
   ResetPasswordRequest,
+  RoleFilterOption,
 } from "../types/user.types";
 
 export const userApi = {
+
+  async getRoleFilterOptions(): Promise<RoleFilterOption[]> {
+    const response = await apiClient.get<ApiResponse<RoleFilterOption[]>>("/users/role-options");
+    return response.data.data;
+  },
   
   async getUsers(
     params: UserFilters

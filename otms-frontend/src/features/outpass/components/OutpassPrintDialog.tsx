@@ -31,6 +31,7 @@ interface OutpassPrintDialogProps {
 const PRINTABLE_STATUSES = new Set([
   "APPROVED",
   "VERIFIED",
+  "EXITED",
 ]);
 
 export default function OutpassPrintDialog({

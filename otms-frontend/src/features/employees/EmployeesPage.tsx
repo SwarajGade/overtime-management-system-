@@ -7,7 +7,6 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
-import { useAuth } from "../auth/hooks/useAuth";
 import { useAccess } from "../auth/hooks/useAccess";
 
 interface Employee {
@@ -61,24 +60,14 @@ const employeeSelectMenuProps = {
 };
 
 export default function EmployeesPage() {
-  const { user } = useAuth();
   const access = useAccess();
-  const has = (permission: string): boolean => user?.role === "SUPER_ADMIN" || user?.role === "ADMIN" || (access.data?.permissions.includes(permission) ?? false);
+  const has = (permission: string): boolean => access.data?.permissions.includes(permission) ?? false;
   const canCreate = has("EMPLOYEE_CREATE");
   const canUpdate = has("EMPLOYEE_UPDATE");
+  const canViewSalary = has("EMPLOYEE_SALARY_VIEW");
   const canTransfer = has("EMPLOYEE_TRANSFER");
   const canStatus = has("EMPLOYEE_STATUS_UPDATE");
   const canImport = has("EMPLOYEE_IMPORT");
-
-  // Temporary permission debugging (development only).
-  if (import.meta.env.DEV) {
-    console.log("User role:", user?.role);
-    console.log("Access:", access.data);
-    console.log("Access error:", access.error);
-    console.log("Can update:", canUpdate);
-    console.log("Can transfer:", canTransfer);
-    console.log("Can create:", canCreate);
-  }
 
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
@@ -295,12 +284,12 @@ export default function EmployeesPage() {
       valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})` },
     { field: "overtimeGraceMinutes", headerName: "OT Grace (hours)", width: 155,
       valueGetter: (_, row) => Number((row.overtimeGraceMinutes / 60).toFixed(2)) },
-    { field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
-      valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
-        new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) },
     { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
       valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
   ];
+  if (canViewSalary) columns.push({ field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
+    valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
+      new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) });
   // if (canManage) columns.push({
   if (canUpdate || canTransfer || canStatus) columns.push( {
     field: "actions", headerName: "Actions", width: 235,
@@ -475,9 +464,9 @@ export default function EmployeesPage() {
                       defaultValue={current ? Number((current.overtimeGraceMinutes / 60).toFixed(2)) : 1}
                       helperText="Time after the shift ends before this employee qualifies for OT."
                       slotProps={{ htmlInput: { min: 0, max: 24, step: 0.01 } }} />
-                    <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
+                    {canViewSalary && <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
                       defaultValue={current?.monthlySalaryInr ?? ""}
-                      slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />
+                      slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />}
                     <TextField label="Phone number (optional)" name="phoneNumber" type="tel" defaultValue={current?.phoneNumber ?? ""}
                       slotProps={{ htmlInput: { pattern: "\\+?[0-9]{10,15}" } }} />
                     <TextField label="Email (optional)" name="email" type="email" defaultValue={current?.email ?? ""}

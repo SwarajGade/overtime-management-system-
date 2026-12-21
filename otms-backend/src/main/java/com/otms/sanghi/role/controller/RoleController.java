@@ -21,7 +21,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/roles")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')")
 public class RoleController {
 
     private final RoleService roleService;
@@ -40,6 +39,7 @@ public class RoleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ROLE_CREATE')")
     public ResponseEntity<RoleResponse> createRole(
             @Valid @RequestBody CreateRoleRequest request) {
 
@@ -49,6 +49,7 @@ public class RoleController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ROLE_VIEW')")
     public List<RoleResponse> getAllRoles(
 
             @RequestParam(required = false)
@@ -61,6 +62,7 @@ public class RoleController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_VIEW')")
     public RoleResponse getRoleById(
             @PathVariable Long id) {
 
@@ -68,6 +70,7 @@ public class RoleController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     public RoleResponse updateRole(
 
             @PathVariable Long id,
@@ -79,6 +82,7 @@ public class RoleController {
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAuthority('ROLE_STATUS_UPDATE')")
     public RoleResponse updateRoleStatus(
 
             @PathVariable Long id,

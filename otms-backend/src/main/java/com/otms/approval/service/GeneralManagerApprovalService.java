@@ -10,7 +10,9 @@ import com.otms.approval.mapper.ApprovalMapper;
 import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
+import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
@@ -42,6 +44,8 @@ public class GeneralManagerApprovalService {
     private final OvertimeApprovalHistoryRepository history;
     private final DepartmentRepository departments;
     private final AssignmentAccessService access;
+    private final AssignmentRepository assignments;
+    private final AuthorizationService authorization;
     private final UserRepository users;
     private final MasterDataLock masterDataLock;
     private final OvertimeMapper overtimeMapper;
@@ -65,7 +69,7 @@ public class GeneralManagerApprovalService {
 
     public Page<OvertimeResponse> getRequests(OvertimeStatus status, Long departmentId,
             LocalDate from, LocalDate to, Pageable pageable) {
-        requireGeneralManager();
+        requireApprovalAccess();
         if (status == OvertimeStatus.DRAFT) throw new BusinessException("Draft requests are not visible");
         if (departmentId != null && !departments.existsById(departmentId)) {
             throw new ResourceNotFoundException("Department not found");
@@ -75,18 +79,31 @@ public class GeneralManagerApprovalService {
         LocalDate end = to == null ? today.plusDays(30) : to;
         if (start.isAfter(end)) throw new BusinessException("Invalid date range");
         Set<OvertimeStatus> statuses = status == null ? VISIBLE : Set.of(status);
-        return (departmentId == null
-                ? requests.findManagementRequests(statuses, start, end, pageable)
-                : requests.findManagementRequestsByDepartment(departmentId, statuses, start, end, pageable))
+        if (authorization.hasPermission(PermissionCodes.OT_GENERAL_MANAGER_SCOPE_ALL)) {
+            return (departmentId == null
+                    ? requests.findManagementRequests(statuses, start, end, pageable)
+                    : requests.findManagementRequestsByDepartment(departmentId, statuses, start, end, pageable))
+                    .map(overtimeMapper::toResponse);
+        }
+        if (departmentId != null) access.requireDepartmentAccess(departmentId);
+        var ids = departmentId == null
+                ? assignments.findAssignedDepartmentIds(access.getCurrentUserId())
+                : java.util.List.of(departmentId);
+        return ids.isEmpty() ? Page.empty(pageable)
+                : requests.findDepartmentRequests(ids, statuses, start, end, pageable)
                 .map(overtimeMapper::toResponse);
     }
 
     @Transactional
     public ApprovalResponse decide(Long requestId, ApprovalDecisionRequest decision) {
         masterDataLock.acquire();
-        User approver = requireGeneralManager();
+        authorization.requirePermission(decisionPermission(decision));
+        User approver = currentUser();
         OvertimeRequest request = requests.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Overtime request not found"));
+        requireScope(request.getDepartment().getId());
+        if (request.getSupervisor().getId().equals(approver.getId()))
+            throw new AccessDeniedException("Cannot approve your own request");
         if (request.getStatus() != OvertimeStatus.PENDING_GENERAL_MANAGER_APPROVAL) {
             throw new ConflictException("Request is not pending general manager approval");
         }
@@ -132,11 +149,26 @@ public class GeneralManagerApprovalService {
                 approvalMapper.toResponse(savedEntry));
     }
 
-    private User requireGeneralManager() {
+    private void requireApprovalAccess() {
+        authorization.requireAnyPermission(PermissionCodes.OT_GENERAL_MANAGER_APPROVE,
+                PermissionCodes.OT_GENERAL_MANAGER_REJECT);
+    }
+
+    private String decisionPermission(ApprovalDecisionRequest decision) {
+        if (decision.decision() == null) throw new BusinessException("Approval decision is required");
+        return decision.decision() == ApprovalDecision.APPROVED
+                ? PermissionCodes.OT_GENERAL_MANAGER_APPROVE : PermissionCodes.OT_GENERAL_MANAGER_REJECT;
+    }
+
+    private void requireScope(Long departmentId) {
+        if (!authorization.hasPermission(PermissionCodes.OT_GENERAL_MANAGER_SCOPE_ALL))
+            access.requireDepartmentAccess(departmentId);
+    }
+
+    private User currentUser() {
         User user = users.findById(access.getCurrentUserId())
                 .orElseThrow(() -> new AccessDeniedException("User access denied"));
-        if (!user.isActive() || (user.getRole() != RoleType.GENERAL_MANAGER
-                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
+        if (!user.isActive()) {
             throw new AccessDeniedException("General manager access required");
         }
         return user;

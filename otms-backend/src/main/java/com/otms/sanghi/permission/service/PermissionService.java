@@ -13,6 +13,8 @@ import com.otms.sanghi.audit.service.AuditService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -21,11 +23,11 @@ import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-@PreAuthorize("hasRole('SUPER_ADMIN')")
 public class PermissionService {
     private final PermissionRepository repository;
     private final AuditService audit;
 
+    @PreAuthorize("hasAuthority('PERMISSION_VIEW')")
     public List<PermissionResponse> list(String code, String name, String module, Boolean active) {
         Specification<Permission> filters = (root, query, cb) -> cb.conjunction();
         if (code != null && !code.isBlank()) filters = filters.and((root, query, cb) -> cb.like(cb.lower(root.get("code")), "%" + code.trim().toLowerCase() + "%"));
@@ -36,16 +38,19 @@ public class PermissionService {
                 .stream().map(this::toResponse).toList();
     }
 
+    @PreAuthorize("hasAuthority('PERMISSION_VIEW')")
     public PermissionResponse get(Long id) {
         return toResponse(find(id));
     }
 
+    @PreAuthorize("hasAuthority('PERMISSION_VIEW')")
     public List<String> modules() {
         return repository.findAll(org.springframework.data.domain.Sort.by("moduleCode"))
                 .stream().map(Permission::getModuleCode).distinct().toList();
     }
 
     @Transactional
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public PermissionResponse create(CreatePermissionRequest request) {
         String code = request.code().trim();
         if (repository.existsByCode(code)) throw new ConflictException("Permission code already exists");
@@ -63,8 +68,11 @@ public class PermissionService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('PERMISSION_UPDATE')")
     public PermissionResponse update(Long id, UpdatePermissionRequest request) {
         Permission permission = find(id);
+        if (permission.isSystemPermission() && !isSuperAdmin())
+            throw new AccessDeniedException("System permission metadata is protected");
         if (!Objects.equals(permission.getVersion(), request.version()))
             throw new ConflictException("Permission was modified by another request. Refresh and try again.");
         permission.setName(request.name().trim());
@@ -75,10 +83,13 @@ public class PermissionService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('PERMISSION_UPDATE')")
     public PermissionResponse updateStatus(Long id, UpdatePermissionStatusRequest request) {
         Permission permission = find(id);
         if (permission.isSystemPermission())
             throw new BusinessException("System permission status cannot be changed");
+        if (request.active() && !permission.isActive() && !isSuperAdmin())
+            throw new AccessDeniedException("Only Super Admin can reactivate a permission");
         if (!Objects.equals(permission.getVersion(), request.version()))
             throw new ConflictException("Permission was modified by another request. Refresh and try again.");
         permission.setActive(request.active());
@@ -90,6 +101,12 @@ public class PermissionService {
 
     private Permission find(Long id) {
         return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Permission not found: " + id));
+    }
+
+    private boolean isSuperAdmin() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority()));
     }
 
     private PermissionResponse toResponse(Permission p) {

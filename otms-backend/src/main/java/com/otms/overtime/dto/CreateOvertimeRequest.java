@@ -17,6 +17,9 @@ public record CreateOvertimeRequest(
 
         @NotEmpty
         @Size(max = 100)
-        List<@NotNull @Valid OvertimeItemRequest> employees
+        List<@NotNull @Valid OvertimeItemRequest> employees,
+
+        @Size(max = 500)
+        String backdateReason
 
 ) {}

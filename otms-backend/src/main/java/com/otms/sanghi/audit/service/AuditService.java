@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class AuditService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('AUDIT_VIEW')")
     public Page<AuditLogResponse> list(String actor, String targetType, Pageable pageable) {
         return repository.findAll((root, query, cb) -> {
             var predicate = cb.conjunction();

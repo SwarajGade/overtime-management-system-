@@ -4,7 +4,6 @@ import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
 
@@ -21,6 +20,9 @@ import com.otms.overtime.repository.*;
 import com.otms.overtime.util.OvertimeTimeUtils;
 import com.otms.sanghi.user.entity.User;
 import com.otms.sanghi.user.repository.UserRepository;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
+import com.otms.sanghi.audit.service.AuditService;
 
 import org.springframework.beans.factory.annotation.Value;
 
@@ -56,6 +58,9 @@ public class OvertimeService {
     private final AssignmentAccessService assignmentAccessService;
 
     private final AssignmentRepository assignmentRepository;
+    private final AuthorizationService authorizationService;
+    private final OvertimeBackdatePolicy backdatePolicy;
+    private final AuditService audit;
 
     private final MasterDataLock masterDataLock;
 
@@ -84,12 +89,17 @@ public class OvertimeService {
     public OvertimeResponse createDraft(
             CreateOvertimeRequest dto) {
 
+        authorizationService.requirePermission(PermissionCodes.OT_REQUEST_CREATE);
+        backdatePolicy.validate(dto.workDate());
+        String backdateReason = backdatePolicy.validateReason(dto.workDate(), dto.backdateReason());
+
         masterDataLock.acquire();
 
-        User author = requireOvertimeAuthor();
+        User author = getCurrentUser();
 
         Department department =
                 findActiveDepartment(dto.departmentId());
+        requireDepartmentScope(department.getId());
 
         OvertimeRequest request =
                 new OvertimeRequest();
@@ -97,13 +107,18 @@ public class OvertimeService {
         request.setSupervisor(author);
         request.setDepartment(department);
         request.setWorkDate(dto.workDate());
+        request.setBackdateReason(backdateReason);
+        request.setBackdatePolicyApplied(true);
         request.setStatus(OvertimeStatus.DRAFT);
 
-        populateItems(request, dto.employees(), author);
+        populateItems(request, dto.employees());
 
-        return overtimeMapper.toResponse(
-                requestRepository.saveAndFlush(request)
-        );
+        OvertimeRequest saved = requestRepository.saveAndFlush(request);
+        if (backdatePolicy.requiresReason(saved.getWorkDate())) {
+            audit.record("OT_BACKDATED_DRAFT_CREATED", "OVERTIME_REQUEST", saved.getId(),
+                    "Work date " + saved.getWorkDate() + "; backdate reason recorded");
+        }
+        return overtimeMapper.toResponse(saved);
     }
 
     // UPDATE DRAFT
@@ -115,23 +130,41 @@ public class OvertimeService {
 
             CreateOvertimeRequest dto) {
 
+        authorizationService.requirePermission(PermissionCodes.OT_REQUEST_UPDATE);
+
         masterDataLock.acquire();
 
-        User author = requireOvertimeAuthor();
+        User author = getCurrentUser();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
         requireOwnership(request, author);
+        requireDepartmentScope(request.getDepartment().getId());
 
         requireDraft(request);
 
+        LocalDate previousDate = request.getWorkDate();
+        boolean dateChanged = !previousDate.equals(dto.workDate());
+        if (dateChanged) {
+            backdatePolicy.validate(dto.workDate());
+        }
+        String backdateReason = dateChanged
+                ? backdatePolicy.validateReason(dto.workDate(), dto.backdateReason())
+                : dto.backdateReason() == null ? request.getBackdateReason()
+                        : backdatePolicy.normalizeReason(dto.backdateReason());
+
         Department department =
                 findActiveDepartment(dto.departmentId());
+        requireDepartmentScope(department.getId());
 
         request.setDepartment(department);
 
         request.setWorkDate(dto.workDate());
+        request.setBackdateReason(backdateReason);
+        if (dateChanged) {
+            request.setBackdatePolicyApplied(true);
+        }
 
         request.clearItems();
 
@@ -139,11 +172,15 @@ public class OvertimeService {
         // replacement items with the same employee IDs.
         requestRepository.flush();
 
-        populateItems(request, dto.employees(), author);
+        populateItems(request, dto.employees());
 
-        return overtimeMapper.toResponse(
-                requestRepository.saveAndFlush(request)
-        );
+        OvertimeRequest saved = requestRepository.saveAndFlush(request);
+        if (dateChanged) {
+            audit.record("OT_WORK_DATE_CHANGED", "OVERTIME_REQUEST", saved.getId(),
+                    previousDate + " -> " + saved.getWorkDate() + "; backdate reason "
+                            + (backdateReason == null ? "not required" : "recorded"));
+        }
+        return overtimeMapper.toResponse(saved);
     }
 
     // SUBMIT REQUEST
@@ -151,16 +188,25 @@ public class OvertimeService {
     @Transactional
     public OvertimeResponse submitRequest(Long id) {
 
+        authorizationService.requirePermission(PermissionCodes.OT_REQUEST_SUBMIT);
+
         masterDataLock.acquire();
 
-        User author = requireOvertimeAuthor();
+        User author = getCurrentUser();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
         requireOwnership(request, author);
+        requireDepartmentScope(request.getDepartment().getId());
 
         requireDraft(request);
+
+        if (request.isBackdatePolicyApplied()) {
+            backdatePolicy.validate(request.getWorkDate());
+        }
+        request.setBackdateReason(backdatePolicy.validateReason(
+                request.getWorkDate(), request.getBackdateReason()));
 
         if (!request.getDepartment().isActive()) {
 
@@ -184,8 +230,7 @@ public class OvertimeService {
             validateEmployee(
                     employee,
                     request.getDepartment().getId(),
-                    request.getWorkDate(),
-                    author
+                    request.getWorkDate()
             );
 
             validateDuplicateOvertime(
@@ -210,9 +255,12 @@ public class OvertimeService {
                 organizationClock.instant()
         );
 
-        return overtimeMapper.toResponse(
-                requestRepository.saveAndFlush(request)
-        );
+        OvertimeRequest saved = requestRepository.saveAndFlush(request);
+        if (!saved.isBackdatePolicyApplied() && backdatePolicy.requiresReason(saved.getWorkDate())) {
+            audit.record("OT_LEGACY_BACKDATED_DRAFT_SUBMITTED", "OVERTIME_REQUEST", saved.getId(),
+                    "Work date " + saved.getWorkDate() + "; backdate reason recorded");
+        }
+        return overtimeMapper.toResponse(saved);
     }
 
     // DELETE DRAFT
@@ -220,14 +268,17 @@ public class OvertimeService {
     @Transactional
     public void deleteDraft(Long id) {
 
+        authorizationService.requirePermission(PermissionCodes.OT_REQUEST_UPDATE);
+
         masterDataLock.acquire();
 
-        User author = requireOvertimeAuthor();
+        User author = getCurrentUser();
 
         OvertimeRequest request =
                 findRequestForUpdate(id);
 
         requireOwnership(request, author);
+        requireDepartmentScope(request.getDepartment().getId());
 
         requireDraft(request);
 
@@ -239,6 +290,11 @@ public class OvertimeService {
     // GET REQUEST DETAILS
 
     public OvertimeResponse getRequestById(Long id) {
+
+        authorizationService.requireAnyPermission(PermissionCodes.OT_REQUEST_VIEW,
+                PermissionCodes.OT_PRODUCTION_APPROVE, PermissionCodes.OT_PRODUCTION_REJECT,
+                PermissionCodes.OT_GENERAL_MANAGER_APPROVE, PermissionCodes.OT_GENERAL_MANAGER_REJECT,
+                PermissionCodes.OT_MANAGEMENT_APPROVE, PermissionCodes.OT_MANAGEMENT_REJECT);
 
         User currentUser = getCurrentUser();
 
@@ -270,7 +326,9 @@ public class OvertimeService {
 
             Pageable pageable) {
 
-        User author = requireOvertimeAuthor();
+        authorizationService.requirePermission(PermissionCodes.OT_REQUEST_VIEW);
+
+        User author = getCurrentUser();
 
         LocalDate today =
                 LocalDate.now(organizationClock);
@@ -293,7 +351,7 @@ public class OvertimeService {
         return requestRepository.findRequestsByScope(
 
                 author.getId(),
-                author.getRole() == RoleType.ADMIN || author.getRole() == RoleType.SUPER_ADMIN,
+                authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL),
 
                 status,
 
@@ -312,8 +370,7 @@ public class OvertimeService {
 
             OvertimeRequest request,
 
-            List<OvertimeItemRequest> employees,
-            User author) {
+            List<OvertimeItemRequest> employees) {
 
         if (employees == null || employees.isEmpty()) {
 
@@ -348,8 +405,7 @@ public class OvertimeService {
 
                     request.getDepartment().getId(),
 
-                    request.getWorkDate(),
-                    author
+                    request.getWorkDate()
             );
 
             var period = OvertimeTimeUtils.calculate(
@@ -405,11 +461,10 @@ public class OvertimeService {
 
             Long departmentId,
 
-            LocalDate workDate,
-            User author) {
+            LocalDate workDate) {
 
-        if (author.getRole() != RoleType.ADMIN && author.getRole() != RoleType.SUPER_ADMIN) {
-            assignmentAccessService.requireSupervisorEmployeeAccess(employee.getId());
+        if (!authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)) {
+            assignmentAccessService.requireEmployeeAccess(employee.getId());
         }
 
         if (!employee.isActive()) {
@@ -520,29 +575,13 @@ public class OvertimeService {
         return user;
     }
 
-    private User requireOvertimeAuthor() {
-
-        User user = getCurrentUser();
-
-        if (user.getRole() != RoleType.SUPERVISOR && user.getRole() != RoleType.ADMIN
-                && user.getRole() != RoleType.SUPER_ADMIN) {
-
-            throw new AccessDeniedException(
-                    "Supervisor or admin access required"
-            );
-        }
-
-        return user;
-    }
-
     private void requireOwnership(
 
             OvertimeRequest request,
 
             User author) {
 
-        if (author.getRole() != RoleType.ADMIN && author.getRole() != RoleType.SUPER_ADMIN
-                && !request.getSupervisor().getId().equals(author.getId())) {
+        if (!request.getSupervisor().getId().equals(author.getId())) {
 
             throw new AccessDeniedException(
                     "Overtime request access denied"
@@ -556,53 +595,37 @@ public class OvertimeService {
 
             User user) {
 
-        switch (user.getRole()) {
-
-            case ADMIN, SUPER_ADMIN -> {
+        if (authorizationService.hasPermission(PermissionCodes.OT_REQUEST_VIEW)
+                && (request.getSupervisor().getId().equals(user.getId())
+                || authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL))) {
+            return;
+        }
+        if (request.getStatus() != OvertimeStatus.DRAFT) {
+            if (authorizationService.hasAnyPermission(PermissionCodes.OT_PRODUCTION_APPROVE,
+                    PermissionCodes.OT_PRODUCTION_REJECT)
+                    && (authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)
+                    || assignmentRepository.hasDepartment(user.getId(), request.getDepartment().getId()))) {
                 return;
             }
-
-            case SUPERVISOR ->
-                    requireOwnership(request, user);
-
-            case PRODUCTION_MANAGER -> {
-
-                if (request.getStatus()
-                        == OvertimeStatus.DRAFT
-
-                        || !assignmentRepository.hasDepartment(
-
-                        user.getId(),
-
-                        request.getDepartment().getId()
-                )) {
-
-                    throw new AccessDeniedException(
-                            "Overtime request access denied"
-                    );
-                }
+            if (authorizationService.hasAnyPermission(PermissionCodes.OT_GENERAL_MANAGER_APPROVE,
+                    PermissionCodes.OT_GENERAL_MANAGER_REJECT)
+                    && (authorizationService.hasPermission(PermissionCodes.OT_GENERAL_MANAGER_SCOPE_ALL)
+                    || assignmentRepository.hasDepartment(user.getId(), request.getDepartment().getId()))) {
+                return;
             }
-
-            case MANAGEMENT -> {
-
-                if (request.getStatus()
-                        == OvertimeStatus.DRAFT) {
-
-                    throw new AccessDeniedException(
-                            "Draft requests are not visible"
-                    );
-                }
+            if (authorizationService.hasAnyPermission(PermissionCodes.OT_MANAGEMENT_APPROVE,
+                    PermissionCodes.OT_MANAGEMENT_REJECT)
+                    && (authorizationService.hasPermission(PermissionCodes.OT_MANAGEMENT_SCOPE_ALL)
+                    || assignmentRepository.hasDepartment(user.getId(), request.getDepartment().getId()))) {
+                return;
             }
+        }
+        throw new AccessDeniedException("Overtime request access denied");
+    }
 
-            case GENERAL_MANAGER -> {
-                if (request.getStatus() == OvertimeStatus.DRAFT) {
-                    throw new AccessDeniedException("Draft requests are not visible");
-                }
-            }
-
-            default -> throw new AccessDeniedException(
-                    "Insufficient permissions"
-            );
+    private void requireDepartmentScope(Long departmentId) {
+        if (!authorizationService.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)) {
+            assignmentAccessService.requireDepartmentAccess(departmentId);
         }
     }
 

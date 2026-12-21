@@ -20,6 +20,8 @@ public record OvertimeResponse(
 
         LocalDate workDate,
 
+        String backdateReason,
+
         OvertimeStatus status,
 
         int totalEmployees,

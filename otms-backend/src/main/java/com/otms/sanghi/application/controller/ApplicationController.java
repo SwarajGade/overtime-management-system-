@@ -15,14 +15,14 @@ import java.util.List;
 public class ApplicationController {
     private final ApplicationService service;
     @GetMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('APPLICATION_VIEW')")
     public List<ApplicationResponse> list() { return service.list(); }
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('APPLICATION_CREATE')")
     public ApplicationResponse create(@Valid @RequestBody CreateApplicationRequest request) { return service.create(request); }
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('APPLICATION_UPDATE')")
     public ApplicationResponse update(@PathVariable Long id, @Valid @RequestBody UpdateApplicationRequest request) {
         return service.update(id, request);
     }

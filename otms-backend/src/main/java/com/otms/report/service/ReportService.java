@@ -3,6 +3,8 @@ package com.otms.report.service;
 import com.otms.common.exception.BusinessException;
 import com.otms.report.dto.*;
 import com.otms.report.repository.ReportRepository;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,18 +26,22 @@ public class ReportService {
         private final ReportRepository reportRepository;
 
         private final ReportAccessService reportAccessService;
+        private final AuthorizationService authorization;
 
         private final Clock organizationClock;
 
         public List<ReportDepartmentOption> getDepartmentOptions() {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
                 return reportRepository.findDepartmentOptions(reportAccessService.getCurrentScope());
         }
 
         public List<ReportEmployeeOption> getEmployeeOptions(Long departmentId) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 if(departmentId != null && departmentId <= 0) {
                         throw new BusinessException("Invalid department ID");
                 }
+                reportAccessService.requireFilterAccess(new ReportFilter(null, null, departmentId, null));
                 return reportRepository.findEmployeeOptions(departmentId, reportAccessService.getCurrentScope());
         }
 
@@ -46,6 +52,7 @@ public class ReportService {
                         Long departmentId,
 
                         Long employeeId) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 LocalDate workDate = date == null
 
@@ -79,6 +86,7 @@ public class ReportService {
                         Long departmentId,
 
                         Long employeeId) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 ReportFilter filter = monthlyFilter(
 
@@ -102,6 +110,7 @@ public class ReportService {
                         LocalDate fromDate,
 
                         LocalDate toDate) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 ReportFilter filter = validateFilter(
 
@@ -125,6 +134,7 @@ public class ReportService {
         public List<DepartmentOvertimeResponse> getDepartmentReport(
 
                         ReportFilter filter) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 return reportRepository.findDepartmentReport(
 
@@ -136,6 +146,7 @@ public class ReportService {
         public List<ApprovalStatusResponse> getApprovalStatusReport(
 
                         ReportFilter filter) {
+                authorization.requirePermission(PermissionCodes.OT_REPORT_VIEW);
 
                 return reportRepository.findApprovalStatusReport(
 
@@ -213,7 +224,7 @@ public class ReportService {
                                         "Invalid employee ID");
                 }
 
-                return new ReportFilter(
+                ReportFilter validated = new ReportFilter(
 
                                 fromDate,
 
@@ -222,5 +233,7 @@ public class ReportService {
                                 filter.departmentId(),
 
                                 filter.employeeId());
+                reportAccessService.requireFilterAccess(validated);
+                return validated;
         }
 }

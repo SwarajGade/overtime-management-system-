@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.otms.sanghi.security.PermissionCodes;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -25,7 +26,7 @@ public class EmployeeDesignationController {
     public record StatusRequest(boolean active) {}
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('EMPLOYEE_VIEW', 'EMPLOYEE_CREATE', 'EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('" + PermissionCodes.EMPLOYEE_VIEW + "', '" + PermissionCodes.EMPLOYEE_CREATE + "', '" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ApiResponse<List<EmployeeDesignationResponse>> list() {
         return ApiResponse.success("Designations retrieved", jdbc.query(
                 "SELECT id, name, active FROM employee_designations ORDER BY lower(name)",
@@ -33,7 +34,7 @@ public class EmployeeDesignationController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ResponseEntity<ApiResponse<EmployeeDesignationResponse>> create(@Valid @RequestBody NameRequest request) {
         String name = request.name().trim();
         if (name.isEmpty()) throw new BusinessException("Designation name is required");
@@ -48,7 +49,7 @@ public class EmployeeDesignationController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE') or hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_UPDATE + "')")
     public ApiResponse<Void> updateStatus(@PathVariable long id, @RequestBody StatusRequest request) {
         int updated = jdbc.update("UPDATE employee_designations SET active = ? WHERE id = ?", request.active(), id);
         if (updated == 0) throw new BusinessException("Designation not found");

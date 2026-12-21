@@ -53,6 +53,8 @@ otms:
 
   overtime:
     max-minutes: 480
+    normal-backdate-days: 1
+    authorized-backdate-days: 30
 
 logging:
   level:

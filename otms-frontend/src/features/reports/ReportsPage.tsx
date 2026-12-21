@@ -31,6 +31,7 @@ import {
 } from "../../utils/dateUtils";
 
 import { useAuth } from "../auth/hooks/useAuth";
+import { useAccess } from "../auth/hooks/useAccess";
 import { readApi, statuses } from "../overtime/overtimeApi";
 
 // TYPES
@@ -123,10 +124,9 @@ const reportColumns: Record<Report, string[][]> = {
 
 export default function ReportsPage() {
   const { user } = useAuth();
+  const access = useAccess();
 
-  const canExport =
-    user?.role === "ADMIN" ||
-    user?.role === "MANAGEMENT";
+  const canExport = access.data?.permissions.includes("OT_REPORT_EXPORT") ?? false;
 
   // STATE
 

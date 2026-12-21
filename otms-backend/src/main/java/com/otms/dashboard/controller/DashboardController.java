@@ -16,16 +16,7 @@ import java.time.LocalDate;
 @RestController
 @RequestMapping("/api/v1/dashboard")
 @RequiredArgsConstructor
-@PreAuthorize("""
-                hasAuthority('OT_DASHBOARD_VIEW') or hasAnyRole(
-                    'SUPER_ADMIN',
-                    'ADMIN',
-                    'SUPERVISOR',
-                    'PRODUCTION_MANAGER',
-                    'GENERAL_MANAGER',
-                    'MANAGEMENT'
-                )
-                """)
+@PreAuthorize("hasAuthority('OT_DASHBOARD_VIEW')")
 public class DashboardController {
 
         private final DashboardService dashboardService;

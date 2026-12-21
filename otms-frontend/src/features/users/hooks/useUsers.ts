@@ -31,10 +31,11 @@ export const userKeys = {
     [...userKeys.all, "available-employees"] as const,
 };
 
-export function useUsers(filters: UserFilters) {
+export function useUsers(filters: UserFilters, enabled = true) {
   return useQuery({
     queryKey: userKeys.list(filters),
     queryFn: () => userApi.getUsers(filters),
+    enabled,
     placeholderData: keepPreviousData,
   });
 }

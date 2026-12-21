@@ -13,7 +13,8 @@ import com.otms.assignment.repository.AssignmentRepository;
 import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
-import com.otms.common.enums.RoleType;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
 import com.otms.common.exception.*;
 import com.otms.common.service.MasterDataLock;
 import com.otms.department.repository.DepartmentRepository;
@@ -65,6 +66,7 @@ public class ProductionApprovalService {
 
     private final AssignmentAccessService
             assignmentAccessService;
+    private final AuthorizationService authorization;
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
@@ -137,6 +139,7 @@ public class ProductionApprovalService {
 
             Pageable pageable) {
 
+        requireApprovalAccess();
         User manager = requireProductionManager();
 
         List<Long> departmentIds =
@@ -207,6 +210,7 @@ public class ProductionApprovalService {
 
         masterDataLock.acquire();
 
+        authorization.requirePermission(decisionPermission(dto));
         User manager = requireProductionManager();
 
         OvertimeRequest request =
@@ -224,6 +228,8 @@ public class ProductionApprovalService {
 
                 request.getDepartment().getId()
         );
+        if (request.getSupervisor().getId().equals(manager.getId()))
+            throw new AccessDeniedException("Cannot approve your own request");
 
         if (request.getStatus()
                 != OvertimeStatus
@@ -329,6 +335,7 @@ public class ProductionApprovalService {
     public ProductionDashboardResponse
     getDashboard(Long departmentId) {
 
+        requireApprovalAccess();
         User manager = requireProductionManager();
 
         List<Long> departmentIds =
@@ -465,6 +472,17 @@ public class ProductionApprovalService {
 
     // AUTHORIZATION
 
+    private void requireApprovalAccess() {
+        authorization.requireAnyPermission(PermissionCodes.OT_PRODUCTION_APPROVE,
+                PermissionCodes.OT_PRODUCTION_REJECT);
+    }
+
+    private String decisionPermission(ApprovalDecisionRequest decision) {
+        if (decision.decision() == null) throw new BusinessException("Approval decision is required");
+        return decision.decision() == ApprovalDecision.APPROVED
+                ? PermissionCodes.OT_PRODUCTION_APPROVE : PermissionCodes.OT_PRODUCTION_REJECT;
+    }
+
     private User requireProductionManager() {
 
         Long userId =
@@ -479,8 +497,7 @@ public class ProductionApprovalService {
                         )
                 );
 
-        if (!user.isActive() || (user.getRole() != RoleType.PRODUCTION_MANAGER
-                && user.getRole() != RoleType.ADMIN && user.getRole() != RoleType.SUPER_ADMIN)) {
+        if (!user.isActive()) {
 
             throw new AccessDeniedException(
                     "Production manager access required"
@@ -496,7 +513,7 @@ public class ProductionApprovalService {
 
             Long departmentId) {
 
-        if (manager.getRole() != RoleType.ADMIN && manager.getRole() != RoleType.SUPER_ADMIN && !assignmentRepository.hasDepartment(
+        if (!authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL) && !assignmentRepository.hasDepartment(
 
                 manager.getId(),
 
@@ -525,7 +542,7 @@ public class ProductionApprovalService {
             return List.of(departmentId);
         }
 
-        if (manager.getRole() == RoleType.ADMIN || manager.getRole() == RoleType.SUPER_ADMIN) {
+        if (authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL)) {
             return departmentRepository.findAllIds();
         }
         return assignmentRepository

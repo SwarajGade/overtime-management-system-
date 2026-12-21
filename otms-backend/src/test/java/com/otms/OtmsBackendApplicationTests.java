@@ -1,7 +1,6 @@
 package com.otms;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,6 +27,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import jakarta.persistence.EntityManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.test.context.support.WithMockUser;
 
@@ -37,11 +37,12 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     @Autowired private UserService userService;
     @Autowired private ReportRepository reportRepository;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private EntityManager entityManager;
     @Autowired private Clock organizationClock;
 
     @Test
-    @WithMockUser(username = "qa-role-creator", roles = "SUPER_ADMIN")
-    void adminCanCreateAndApproveOvertimeThroughAllThreeStages() throws Exception {
+    @WithMockUser(username = "qa-role-creator", authorities = {"ROLE_SUPER_ADMIN", "USER_CREATE"})
+    void adminCanCreateOvertimeAndSeparateReviewersApproveAllThreeStages() throws Exception {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
         var admin = userService.createUser(new CreateUserRequest(
@@ -50,6 +51,13 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
                 "qa-supervisor-" + suffix, "Temporary-123", "Workflow Supervisor", null, Set.of(roleId("SUPERVISOR"))));
         var manager = userService.createUser(new CreateUserRequest(
                 "qa-manager-" + suffix, "Temporary-123", "Workflow Manager", null, Set.of(roleId("PRODUCTION_MANAGER"))));
+        var generalManager = userService.createUser(new CreateUserRequest(
+                "qa-gm-" + suffix, "Temporary-123", "Workflow GM", null, Set.of(roleId("GENERAL_MANAGER"))));
+        var management = userService.createUser(new CreateUserRequest(
+                "qa-management-" + suffix, "Temporary-123", "Workflow Management", null, Set.of(roleId("MANAGEMENT"))));
+        jdbc.update("UPDATE users SET password_change_required=FALSE WHERE id IN (?, ?, ?, ?, ?)",
+                admin.id(), supervisor.id(), manager.id(), generalManager.id(), management.id());
+        entityManager.clear();
         var departmentId = jdbc.queryForObject(
                 "INSERT INTO departments (code, name) VALUES (?, ?) RETURNING id",
                 Long.class, "OT-" + departmentSuffix, "Overtime Test");
@@ -62,9 +70,11 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
         jdbc.update("INSERT INTO ot_requests (supervisor_id, department_id, work_date) VALUES (?, ?, ?)",
                 supervisor.id(), departmentId, workDate);
 
-        var asAdmin = user(admin.username()).roles("ADMIN");
-        var asSupervisor = user(supervisor.username()).roles("SUPERVISOR");
-        var asManager = user(manager.username()).roles("PRODUCTION_MANAGER");
+        var asAdmin = as(admin.username());
+        var asSupervisor = as(supervisor.username());
+        var asManager = as(manager.username());
+        var asGeneralManager = as(generalManager.username());
+        var asManagement = as(management.username());
         var draft = """
                 {"departmentId":%d,"workDate":"%s","employees":[
                   {"employeeId":%d,"otStartTime":"18:00","otEndTime":"19:00","reason":"Demo overtime"}
@@ -95,33 +105,43 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
                         .with(asManager).contentType("application/json").content(decision))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
-                        .with(asAdmin).contentType("application/json").content(decision))
+                        .with(asManagement).contentType("application/json").content(decision))
                 .andExpect(status().isConflict());
         mvc.perform(post("/api/v1/approvals/production/{id}/decision", requestId)
                         .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isForbidden());
+        jdbc.update("INSERT INTO user_departments(user_id,department_id) VALUES (?,?)", manager.id(), departmentId);
+        mvc.perform(post("/api/v1/approvals/production/{id}/decision", requestId)
+                        .with(asManager).contentType("application/json").content(decision))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_GENERAL_MANAGER_APPROVAL"))
-                .andExpect(jsonPath("$.data.approval.approverId").value(admin.id().intValue()));
+                .andExpect(jsonPath("$.data.approval.approverId").value(manager.id().intValue()));
         mvc.perform(get("/api/v1/approvals/general-manager/pending").with(asAdmin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
         mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
-                        .with(asAdmin).contentType("application/json").content(decision))
+                        .with(asManagement).contentType("application/json").content(decision))
                 .andExpect(status().isConflict());
         mvc.perform(post("/api/v1/approvals/general-manager/{id}/decision", requestId)
                         .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/approvals/general-manager/{id}/decision", requestId)
+                        .with(asGeneralManager).contentType("application/json").content(decision))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.overtimeRequest.status").value("PENDING_MANAGEMENT_APPROVAL"));
         mvc.perform(get("/api/v1/approvals/management/pending").with(asAdmin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.content[0].id").value(requestId.intValue()));
         mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
                         .with(asAdmin).contentType("application/json").content(decision))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/approvals/management/{id}/decision", requestId)
+                        .with(asManagement).contentType("application/json").content(decision))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.overtimeRequest.status").value("APPROVED"))
-                .andExpect(jsonPath("$.data.approval.approverId").value(admin.id().intValue()));
+                .andExpect(jsonPath("$.data.approval.approverId").value(management.id().intValue()));
     }
 
     @Test
-    @WithMockUser(username = "qa-role-creator", roles = "SUPER_ADMIN")
+    @WithMockUser(username = "qa-role-creator", authorities = {"ROLE_SUPER_ADMIN", "USER_CREATE"})
     void reportDepartmentOptionsRespectRoleScope() {
         var suffix = UUID.randomUUID().toString().substring(0, 8);
         var departmentSuffix = suffix.toUpperCase(Locale.ROOT);
@@ -140,14 +160,15 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
                 supervisor.id(), historical);
 
         assertEquals(List.of(assigned), reportRepository
-                .findDepartmentOptions(new ReportScope(manager.id(), RoleType.PRODUCTION_MANAGER))
+                .findDepartmentOptions(new ReportScope(manager.id(), false, true))
                 .stream().map(ReportDepartmentOption::id).toList());
         assertEquals(List.of(historical), reportRepository
-                .findDepartmentOptions(new ReportScope(supervisor.id(), RoleType.SUPERVISOR))
+                .findDepartmentOptions(new ReportScope(supervisor.id(), false, false))
                 .stream().map(ReportDepartmentOption::id).toList());
     }
 
     @Test
+    @WithMockUser(authorities = {"USER_CREATE", "USER_PASSWORD_RESET"})
     void temporaryPasswordChangeAndResetRevokePriorTokens() {
         var username = "qa-" + UUID.randomUUID();
         var user = userService.createUser(new CreateUserRequest(
@@ -176,6 +197,7 @@ class OtmsBackendApplicationTests extends BackendIntegrationTest {
     }
 
     @Test
+    @WithMockUser(authorities = "USER_CREATE")
     void newTemporaryPasswordsRequireAllCharacterTypes() {
         for (String password : new String[]{"Short-1", "1234567!", "NoDigits!", "NoSymbol123"}) {
             assertThrows(BusinessException.class, () -> userService.createUser(new CreateUserRequest(

@@ -8,6 +8,12 @@ export interface AssignedRole {
   active: boolean;
 }
 
+export interface RoleFilterOption {
+  id: number;
+  name: string;
+  active: boolean;
+}
+
 export interface User {
   id: number;
   username: string;
