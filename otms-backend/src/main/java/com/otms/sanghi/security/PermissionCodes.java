@@ -107,4 +107,12 @@ public final class PermissionCodes {
 
     // Audit management
     public static final String AUDIT_VIEW = "AUDIT_VIEW";
+
+    // Verification application
+    public static final String SALE_VERIFICATION_VIEW = "SALE_VERIFICATION_VIEW";
+    public static final String SALE_VERIFICATION_UPDATE = "SALE_VERIFICATION_UPDATE";
+    public static final String ATTENDANCE_VERIFICATION_VIEW = "ATTENDANCE_VERIFICATION_VIEW";
+    public static final String ATTENDANCE_VERIFICATION_UPDATE = "ATTENDANCE_VERIFICATION_UPDATE";
+    public static final String WASTAGE_VERIFICATION_VIEW = "WASTAGE_VERIFICATION_VIEW";
+    public static final String WASTAGE_VERIFICATION_UPDATE = "WASTAGE_VERIFICATION_UPDATE";
 }

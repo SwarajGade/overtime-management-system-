@@ -30,7 +30,6 @@ interface ApplicationVisual {
 }
 
 export const applicationVisuals: Record<string, ApplicationVisual> = {
-  EMPLOYEE_MANAGEMENT: { icon: PeopleOutlinedIcon, color: "#2563EB", backgroundColor: "#DBEAFE" },
   OVERTIME_MANAGEMENT: { icon: AccessTimeOutlinedIcon, color: "#2563EB", backgroundColor: "#DBEAFE" },
   OUTPASS_MANAGEMENT: { icon: ExitToAppOutlinedIcon, color: "#059669", backgroundColor: "#D1FAE5" },
   OSTICKET: { icon: ConfirmationNumberIcon, color: "#7C3AED", backgroundColor: "#EDE9FE" },

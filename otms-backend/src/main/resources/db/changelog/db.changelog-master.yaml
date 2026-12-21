@@ -175,3 +175,9 @@ databaseChangeLog:
   - include:
       file: changes/057-outpass-permission-aware-landing.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/058-register-future-applications.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/059-verification-application-foundation.sql
+      relativeToChangelogFile: true

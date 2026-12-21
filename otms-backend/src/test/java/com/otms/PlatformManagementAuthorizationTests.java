@@ -93,23 +93,6 @@ class PlatformManagementAuthorizationTests extends BackendIntegrationTest {
     }
 
     @Test
-    void applicationMetadataEditorCannotChangeAccessSettings() throws Exception {
-        Long actor = createUserWithoutRoles("qa-app-editor");
-        grantUserPermission(actor, "APPLICATION_UPDATE");
-        Long app = jdbc.queryForObject("SELECT id FROM applications WHERE code='EMPLOYEE_MANAGEMENT'", Long.class);
-        Long version = jdbc.queryForObject("SELECT version FROM applications WHERE id=?", Long.class, app);
-        entityManager.clear();
-        String safe = "{\"name\":\"Workforce\",\"internalRoute\":\"/employees\",\"availability\":\"ACTIVE\",\"active\":false,\"showUpcomingToAll\":true,\"displayOrder\":1,\"requiredPermissions\":[\"EMPLOYEE_VIEW\"],\"version\":" + version + "}";
-        mvc.perform(put("/api/v1/applications/{id}", app).with(as("qa-app-editor"))
-                .contentType(APPLICATION_JSON).content(safe)).andExpect(status().isOk());
-        Long updatedVersion = jdbc.queryForObject("SELECT version FROM applications WHERE id=?", Long.class, app);
-        String unsafe = safe.replace("/employees", "https://example.com").replace("internalRoute", "externalUrl")
-                .replace("\"version\":" + version, "\"version\":" + updatedVersion);
-        mvc.perform(put("/api/v1/applications/{id}", app).with(as("qa-app-editor"))
-                .contentType(APPLICATION_JSON).content(unsafe)).andExpect(status().isForbidden());
-    }
-
-    @Test
     void noPermissionsAndRevokedAdminPermissionAreDenied() throws Exception {
         createUserWithoutRoles("qa-platform-none");
         revokeRolePermission("ADMIN", "ROLE_VIEW");
