@@ -169,4 +169,9 @@ databaseChangeLog:
   - include:
       file: changes/055-workforce-reporting-scope.sql
       relativeToChangelogFile: true
-
+  - include:
+      file: changes/056-outpass-launcher-permissions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/057-outpass-permission-aware-landing.sql
+      relativeToChangelogFile: true

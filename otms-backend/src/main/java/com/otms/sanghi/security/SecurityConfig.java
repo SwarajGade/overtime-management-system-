@@ -517,17 +517,6 @@ public class SecurityConfig {
                                                 // ASSIGNMENT MANAGEMENT
                                                 // Migrate in Phase 5.4.3
                                                 // ==================================================
-
-                                                .requestMatchers(
-                                                                HttpMethod.GET,
-                                                                "/api/v1/assignments/**")
-                                                .hasAnyAuthority(PermissionCodes.EMPLOYEE_VIEW,
-                                                                PermissionCodes.EMPLOYEE_ASSIGN)
-
-                                                .requestMatchers(
-                                                                "/api/v1/assignments/**")
-                                                .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
-
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/v1/assignments/hierarchy",
@@ -539,6 +528,16 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/v1/assignments/hierarchy",
                                                                 "/api/v1/assignments/hierarchy/**")
+                                                .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/assignments/**")
+                                                .hasAnyAuthority(PermissionCodes.EMPLOYEE_VIEW,
+                                                                PermissionCodes.EMPLOYEE_ASSIGN)
+
+                                                .requestMatchers(
+                                                                "/api/v1/assignments/**")
                                                 .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
 
                                                 // ==================================================

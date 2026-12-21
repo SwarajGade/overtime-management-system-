@@ -47,6 +47,7 @@ const PermissionManagementPage = lazy(() => import("../features/permissions/page
 const ApplicationManagementPage = lazy(() => import("../features/applications/pages/ApplicationManagementPage"));
 const AuditLogsPage = lazy(() => import("../features/audit/pages/AuditLogsPage"));
 const OvertimeVerificationPage = lazy(() => import("../features/overtime/OvertimeVerificationPage"));
+const OutpassLandingRoute = lazy(() => import("../features/outpass/routes/OutpassLandingRoute"));
 
 function NotFoundPage() {
   return (
@@ -103,18 +104,30 @@ export const router = createBrowserRouter([
 
         children: [
 
-          { element: <PermissionRoute anyOf={["OSTICKET_AGENT_LOGIN", "OSTICKET_CREATE_TICKET"]} />, children: [
-            { path: "osticket", element: <OsTicketPage /> },
-          ] },
-          { element: <PermissionRoute anyOf={["PERFORMANCE_COSTING", "PERFORMANCE_EMPLOYEE"]} />, children: [
-            { path: "performance", element: <PerformancePage /> },
-          ] },
-          { element: <PermissionRoute permission="PERFORMANCE_COSTING" />, children: [
-            { path: "performance/costing", element: <PerformanceDetailPage title="Costing" /> },
-          ] },
-          { element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
-            { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
-          ] },
+          {
+            element: <PermissionRoute anyOf={["OSTICKET_AGENT_LOGIN", "OSTICKET_CREATE_TICKET"]} />, children: [
+              { path: "osticket", element: <OsTicketPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute anyOf={["PERFORMANCE_COSTING", "PERFORMANCE_EMPLOYEE"]} />, children: [
+              { path: "performance", element: <PerformancePage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="PERFORMANCE_COSTING" />, children: [
+              { path: "performance/costing", element: <PerformanceDetailPage title="Costing" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
+              { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
+            ]
+          },
+          {
+            path: "outpass",
+            element: <OutpassLandingRoute />,
+          },
           {
             index: true,
             element: (
@@ -122,43 +135,67 @@ export const router = createBrowserRouter([
             ),
           },
 
-          { element: <PermissionRoute permission="OT_DASHBOARD_VIEW" />, children: [
-            { path: "dashboard", element: <DashboardPage /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_REPORT_VIEW" />, children: [
-            { path: "outpass/dashboard", element: <OutpassDashboardPage /> },
-          ] },
-          { element: <PermissionRoute anyOf={["OUTPASS_REPORT_VIEW", "OUTPASS_REPORT_EXPORT"]} />, children: [
-            { path: "outpass/reports", element: <OutpassFlowPage mode="reports" /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_PASS_TYPE_VIEW" />, children: [
-            { path: "outpass/types", element: <OutpassTypesPage /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_REQUEST_CREATE" />, children: [
-            { path: "outpass/create", element: <OutpassFlowPage mode="create" /> },
-          ] },
-          { element: <PermissionRoute anyOf={["OUTPASS_CHECKPOINT_VIEW", "OUTPASS_CHECKPOINT_MANAGE"]} />, children: [
-            { path: "outpass/checkpoints", element: <OutpassCheckpointsPage /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_REQUEST_VIEW" />, children: [
-            { path: "outpass/requests", element: <OutpassFlowPage mode="requests" /> },
-            { path: "outpass/outside", element: <OutpassFlowPage mode="outside" /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_APPROVE" />, children: [
-            { path: "outpass/approvals", element: <OutpassFlowPage mode="approvals" /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_VERIFY" />, children: [
-            { path: "outpass/verification", element: <OutpassFlowPage mode="verification" /> },
-          ] },
-          { element: <PermissionRoute permission="OUTPASS_GATE" />, children: [
-            { path: "outpass/gate", element: <OutpassFlowPage mode="gate" /> },
-          ] },
-          { element: <PermissionRoute permission="DEPARTMENT_VIEW" />, children: [
-            { path: "departments", element: <DepartmentsPage /> },
-          ] },
-          { element: <PermissionRoute permission="EMPLOYEE_VIEW" />, children: [
-            { path: "employees", element: <EmployeesPage /> },
-          ] },
+          {
+            element: <PermissionRoute permission="OT_DASHBOARD_VIEW" />, children: [
+              { path: "dashboard", element: <DashboardPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_REPORT_VIEW" />, children: [
+              { path: "outpass/dashboard", element: <OutpassDashboardPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute anyOf={["OUTPASS_REPORT_VIEW", "OUTPASS_REPORT_EXPORT"]} />, children: [
+              { path: "outpass/reports", element: <OutpassFlowPage mode="reports" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_PASS_TYPE_VIEW" />, children: [
+              { path: "outpass/types", element: <OutpassTypesPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_REQUEST_CREATE" />, children: [
+              { path: "outpass/create", element: <OutpassFlowPage mode="create" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute anyOf={["OUTPASS_CHECKPOINT_VIEW", "OUTPASS_CHECKPOINT_MANAGE"]} />, children: [
+              { path: "outpass/checkpoints", element: <OutpassCheckpointsPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_REQUEST_VIEW" />, children: [
+              { path: "outpass/requests", element: <OutpassFlowPage mode="requests" /> },
+              { path: "outpass/outside", element: <OutpassFlowPage mode="outside" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_APPROVE" />, children: [
+              { path: "outpass/approvals", element: <OutpassFlowPage mode="approvals" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_VERIFY" />, children: [
+              { path: "outpass/verification", element: <OutpassFlowPage mode="verification" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OUTPASS_GATE" />, children: [
+              { path: "outpass/gate", element: <OutpassFlowPage mode="gate" /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="DEPARTMENT_VIEW" />, children: [
+              { path: "departments", element: <DepartmentsPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="EMPLOYEE_VIEW" />, children: [
+              { path: "employees", element: <EmployeesPage /> },
+            ]
+          },
           {
             path: "profile",
             element: <ProfilePage />,
@@ -169,30 +206,44 @@ export const router = createBrowserRouter([
             element: <ForbiddenPage />,
           },
 
-          { element: <PermissionRoute permission="OT_REPORT_VIEW" />, children: [
-            { path: "reports", element: <ReportsPage /> },
-          ] },
+          {
+            element: <PermissionRoute permission="OT_REPORT_VIEW" />, children: [
+              { path: "reports", element: <ReportsPage /> },
+            ]
+          },
 
-          { element: <PermissionRoute permission="ROLE_VIEW" />, children: [
-            { path: "roles", element: <RoleManagementPage /> },
-          ] },
-          { element: <PermissionRoute permission="PERMISSION_VIEW" />, children: [
-            { path: "permissions", element: <PermissionManagementPage /> },
-          ] },
-          { element: <PermissionRoute permission="APPLICATION_VIEW" />, children: [
-            { path: "applications/manage", element: <ApplicationManagementPage /> },
-          ] },
-          { element: <PermissionRoute permission="AUDIT_VIEW" />, children: [
-            { path: "audit-logs", element: <AuditLogsPage /> },
-          ] },
+          {
+            element: <PermissionRoute permission="ROLE_VIEW" />, children: [
+              { path: "roles", element: <RoleManagementPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="PERMISSION_VIEW" />, children: [
+              { path: "permissions", element: <PermissionManagementPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="APPLICATION_VIEW" />, children: [
+              { path: "applications/manage", element: <ApplicationManagementPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="AUDIT_VIEW" />, children: [
+              { path: "audit-logs", element: <AuditLogsPage /> },
+            ]
+          },
 
-          { element: <PermissionRoute anyOf={["USER_VIEW", "USER_CREATE"]} />, children: [
-            { path: "users", element: <UsersPage /> },
-          ] },
+          {
+            element: <PermissionRoute anyOf={["USER_VIEW", "USER_CREATE"]} />, children: [
+              { path: "users", element: <UsersPage /> },
+            ]
+          },
 
-          { element: <PermissionRoute permission="OT_VERIFICATION_VIEW" />, children: [
-            { path: "approvals/verification", element: <OvertimeVerificationPage /> },
-          ] },
+          {
+            element: <PermissionRoute permission="OT_VERIFICATION_VIEW" />, children: [
+              { path: "approvals/verification", element: <OvertimeVerificationPage /> },
+            ]
+          },
 
           // ADMIN ROUTES
           {
@@ -208,23 +259,33 @@ export const router = createBrowserRouter([
             ],
           },
 
-          { element: <PermissionRoute anyOf={["EMPLOYEE_ASSIGN", "ASSIGNMENT_SCOPE_ALL_READ"]} />, children: [
-            { path: "assignments", element: <AssignmentsPage /> },
-          ] },
+          {
+            element: <PermissionRoute anyOf={["EMPLOYEE_ASSIGN", "ASSIGNMENT_SCOPE_ALL_READ"]} />, children: [
+              { path: "assignments", element: <AssignmentsPage /> },
+            ]
+          },
 
           // SUPERVISOR ROUTES
-          { element: <PermissionRoute anyOf={["WORKFORCE_SCOPE_ALL", "OT_REQUEST_CREATE", "OT_REQUEST_UPDATE", "OT_REQUEST_SUBMIT", "OT_PRODUCTION_APPROVE"]} />, children: [
-            { path: "my-employees", element: <AssignedEmployeesPage /> },
-          ] },
-          { element: <PermissionRoute permission="OT_REQUEST_CREATE" />, children: [
-            { path: "overtime/create", element: <OvertimeEditorPage /> },
-          ] },
-          { element: <PermissionRoute permission="OT_REQUEST_UPDATE" />, children: [
-            { path: "overtime/:id/edit", element: <OvertimeEditorPage /> },
-          ] },
-          { element: <PermissionRoute permission="OT_REQUEST_VIEW" />, children: [
-            { path: "overtime/requests", element: <OvertimeRequestsPage key="supervisor" mode="supervisor" /> },
-          ] },
+          {
+            element: <PermissionRoute anyOf={["WORKFORCE_SCOPE_ALL", "OT_REQUEST_CREATE", "OT_REQUEST_UPDATE", "OT_REQUEST_SUBMIT", "OT_PRODUCTION_APPROVE"]} />, children: [
+              { path: "my-employees", element: <AssignedEmployeesPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OT_REQUEST_CREATE" />, children: [
+              { path: "overtime/create", element: <OvertimeEditorPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OT_REQUEST_UPDATE" />, children: [
+              { path: "overtime/:id/edit", element: <OvertimeEditorPage /> },
+            ]
+          },
+          {
+            element: <PermissionRoute permission="OT_REQUEST_VIEW" />, children: [
+              { path: "overtime/requests", element: <OvertimeRequestsPage key="supervisor" mode="supervisor" /> },
+            ]
+          },
 
           // PRODUCTION MANAGER ROUTES
           {
