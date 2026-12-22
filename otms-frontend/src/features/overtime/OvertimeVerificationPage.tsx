@@ -8,12 +8,16 @@ import { getErrorMessage } from "../../utils/errorUtils";
 import { useAccess } from "../auth/hooks/useAccess";
 
 interface Summary { id: number; workDate: string; departmentName: string; employeeCount: number; verified: boolean }
-interface EmployeeLine { itemId: number; employeeCode: string; employeeName: string;
+interface EmployeeLine {
+  itemId: number; employeeCode: string; employeeName: string;
   plannedMinutes: number; monthlySalaryInr: number | null; completedMinutes: number | null; earningsInr: number | null;
-  plannedStartAt: string; plannedEndAt: string; actualLoginAt: string | null; actualLogoutAt: string | null }
+  plannedStartAt: string; plannedEndAt: string; actualLoginAt: string | null; actualLogoutAt: string | null
+}
 interface Detail { requestId: number; workDate: string; departmentName: string; verified: boolean; employees: EmployeeLine[] }
-interface ImportLine { itemId: number; employeeCode: string; employeeName: string; loginAt: string; logoutAt: string;
-  completedMinutes: number; earningsInr: number }
+interface ImportLine {
+  itemId: number; employeeCode: string; employeeName: string; loginAt: string; logoutAt: string;
+  completedMinutes: number; earningsInr: number
+}
 interface ImportPreview { employees: ImportLine[]; errors: string[] }
 
 async function read<T>(path: string): Promise<T> {
@@ -32,19 +36,25 @@ export default function OvertimeVerificationPage() {
   const [notice, setNotice] = useState("");
   const [validationError, setValidationError] = useState("");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
-  const requests = useQuery({ queryKey: ["verification", "requests"],
-    queryFn: () => read<Summary[]>("/verification") });
-  const detail = useQuery({ queryKey: ["verification", selectedId], enabled: selectedId !== "",
-    queryFn: () => read<Detail>(`/verification/${selectedId}`) });
-  const importFile = useMutation({ mutationFn: async (file: File) => {
-    const form = new FormData();
-    form.append("file", file);
-    return (await apiClient.post<ApiResponse<ImportPreview>>(`/verification/${selectedId}/import`, form)).data.data;
-  }, onSuccess: result => {
-    setPreview(result);
-    setHours(Object.fromEntries(result.employees.map(line => [line.itemId, String(line.completedMinutes / 60)])));
-    setValidationError("");
-  }});
+  const requests = useQuery({
+    queryKey: ["verification", "requests"],
+    queryFn: () => read<Summary[]>("/verification")
+  });
+  const detail = useQuery({
+    queryKey: ["verification", selectedId], enabled: selectedId !== "",
+    queryFn: () => read<Detail>(`/verification/${selectedId}`)
+  });
+  const importFile = useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return (await apiClient.post<ApiResponse<ImportPreview>>(`/verification/${selectedId}/import`, form)).data.data;
+    }, onSuccess: result => {
+      setPreview(result);
+      setHours(Object.fromEntries(result.employees.map(line => [line.itemId, String(line.completedMinutes / 60)])));
+      setValidationError("");
+    }
+  });
   const verify = useMutation({
     mutationFn: async (lines: { itemId: number; completedMinutes: number; actualLoginAt?: string; actualLogoutAt?: string }[]) => {
       await apiClient.post(`/verification/${selectedId}`, { employees: lines });
@@ -61,6 +71,24 @@ export default function OvertimeVerificationPage() {
       ]);
     },
   });
+  const exportExcel = useMutation({
+    mutationFn: async (requestId: number) => {
+      const { data } = await apiClient.get<Blob>(
+        `/verification/${requestId}/export`,
+        { responseType: "blob" }
+      );
+
+      const url = URL.createObjectURL(data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `ot-verification-${requestId}.xlsx`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    },
+  });
 
   function submit() {
     if (!detail.data) return;
@@ -68,8 +96,10 @@ export default function OvertimeVerificationPage() {
     const lines = detail.data.employees.map(employee => {
       const value = Number(hours[employee.itemId]);
       const imported = preview?.employees.find(line => line.itemId === employee.itemId);
-      return { itemId: employee.itemId, completedMinutes: Math.round(value * 60),
-        actualLoginAt: imported?.loginAt, actualLogoutAt: imported?.logoutAt };
+      return {
+        itemId: employee.itemId, completedMinutes: Math.round(value * 60),
+        actualLoginAt: imported?.loginAt, actualLogoutAt: imported?.logoutAt
+      };
     });
     if (detail.data.employees.some(employee => hours[employee.itemId] === undefined || hours[employee.itemId].trim() === "")
       || lines.some(line => !Number.isFinite(line.completedMinutes) || line.completedMinutes < 0 || line.completedMinutes >= 1440)) {
@@ -101,6 +131,23 @@ export default function OvertimeVerificationPage() {
     {detail.data && <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
         <Typography variant="h6">Request #{detail.data.requestId} · {detail.data.workDate} · {detail.data.departmentName}</Typography>
+        {detail.data?.verified && (
+          <Button
+            variant="outlined"
+            disabled={exportExcel.isPending || detail.isFetching}
+            onClick={() => {
+              if (detail.data?.verified) {
+                exportExcel.mutate(detail.data.requestId);
+              }
+            }}
+          >
+            {exportExcel.isPending ? "Exporting…" : "Export Excel"}
+          </Button>
+        )}
+
+        {exportExcel.isError && (
+          <Alert severity="error">Could not download the OT verification report.</Alert>
+        )}
         {!detail.data.verified && canUpdate && <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <Button variant="outlined" component="label" disabled={importFile.isPending}>
             {importFile.isPending ? "Reading Excel..." : "Import login/logout Excel"}
@@ -130,8 +177,10 @@ export default function OvertimeVerificationPage() {
           const imported = preview?.employees.find(line => line.itemId === employee.itemId);
           const earnings = employee.monthlySalaryInr === null || hours[employee.itemId] === undefined || !Number.isFinite(completed)
             ? null : employee.monthlySalaryInr / 208 * completed;
-          return <Box key={employee.itemId} sx={{ display: "grid", gap: 2, alignItems: "center",
-            gridTemplateColumns: { xs: "1fr", md: "minmax(180px,2fr) repeat(3,minmax(130px,1fr))" } }}>
+          return <Box key={employee.itemId} sx={{
+            display: "grid", gap: 2, alignItems: "center",
+            gridTemplateColumns: { xs: "1fr", md: "minmax(180px,2fr) repeat(3,minmax(130px,1fr))" }
+          }}>
             <Box><Typography sx={{ fontWeight: 600 }}>{employee.employeeName}</Typography><Typography variant="body2" color="text.secondary">{employee.employeeCode}</Typography>
               {(imported || employee.actualLoginAt) && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                 Login: {(imported?.loginAt ?? employee.actualLoginAt)?.replace("T", " ")} · Logout: {(imported?.logoutAt ?? employee.actualLogoutAt)?.replace("T", " ")}

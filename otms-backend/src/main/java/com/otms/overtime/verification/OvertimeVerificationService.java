@@ -22,6 +22,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
 import org.springframework.web.multipart.MultipartFile;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
@@ -264,4 +267,80 @@ public class OvertimeVerificationService {
                         .toList());
     }
 
+    public byte[] exportVerifiedExcel(Long id) {
+        Detail report = detail(id);
+        if (!report.verified()) {
+            throw new BusinessException("Verify the OT request before exporting");
+        }
+
+        boolean canViewEarnings = authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW);
+
+        try (var workbook = new XSSFWorkbook();
+                var output = new ByteArrayOutputStream()) {
+
+            var sheet = workbook.createSheet("OT Verification");
+
+            var summary = sheet.createRow(0);
+            summary.createCell(0).setCellValue("Request #" + report.requestId());
+            summary.createCell(1).setCellValue(report.workDate().toString());
+            summary.createCell(2).setCellValue(report.departmentName());
+
+            var headers = new java.util.ArrayList<>(List.of(
+                    "Employee Code", "Employee Name", "Login", "Logout",
+                    "Planned Hours", "Completed Hours"));
+
+            if (canViewEarnings) {
+                headers.add("Earned (INR)");
+            }
+
+            var header = sheet.createRow(2);
+            for (int i = 0; i < headers.size(); i++) {
+                header.createCell(i).setCellValue(headers.get(i));
+            }
+
+            var decimalStyle = workbook.createCellStyle();
+            decimalStyle.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
+
+            int rowIndex = 3;
+
+            for (EmployeeLine employee : report.employees()) {
+                var row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(employee.employeeCode());
+                row.createCell(1).setCellValue(employee.employeeName());
+
+                if (employee.actualLoginAt() != null) {
+                    row.createCell(2).setCellValue(employee.actualLoginAt().toString().replace('T', ' '));
+                }
+                if (employee.actualLogoutAt() != null) {
+                    row.createCell(3).setCellValue(employee.actualLogoutAt().toString().replace('T', ' '));
+                }
+
+                var planned = row.createCell(4);
+                planned.setCellValue(employee.plannedMinutes() / 60.0);
+                planned.setCellStyle(decimalStyle);
+
+                if (employee.completedMinutes() != null) {
+                    var completed = row.createCell(5);
+                    completed.setCellValue(employee.completedMinutes() / 60.0);
+                    completed.setCellStyle(decimalStyle);
+                }
+
+                if (canViewEarnings && employee.earningsInr() != null) {
+                    var earned = row.createCell(6);
+                    earned.setCellValue(employee.earningsInr().doubleValue());
+                    earned.setCellStyle(decimalStyle);
+                }
+            }
+
+            sheet.createFreezePane(0, 3);
+            for (int i = 0; i < headers.size(); i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+            workbook.write(output);
+            return output.toByteArray();
+        } catch (IOException e) {
+            throw new BusinessException("Cannot export the OT verification report");
+        }
+    }
 }
