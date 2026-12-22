@@ -10,7 +10,6 @@ import com.otms.approval.mapper.ApprovalMapper;
 import com.otms.approval.repository.OvertimeApprovalHistoryRepository;
 
 import com.otms.assignment.repository.AssignmentRepository;
-import com.otms.assignment.service.AssignmentAccessService;
 
 import com.otms.common.enums.OvertimeStatus;
 import com.otms.sanghi.security.AuthorizationService;
@@ -59,7 +58,6 @@ public class ProductionApprovalService {
 
         private final AssignmentRepository assignmentRepository;
 
-        private final AssignmentAccessService assignmentAccessService;
         private final AuthorizationService authorization;
 
         private final UserRepository userRepository;
