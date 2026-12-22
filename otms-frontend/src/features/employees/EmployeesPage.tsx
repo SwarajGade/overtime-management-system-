@@ -186,10 +186,12 @@ export default function EmployeesPage() {
     queryKey: ["employees", "filter-options", department, mainKarigerFilter],
     enabled: !!department,
     queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EmployeeFilterOption[]>>(
-      "/employees/filter-options", { signal, params: {
-        departmentId: department,
-        mainKarigerId: mainKarigerFilter || undefined,
-      } },
+      "/employees/filter-options", {
+        signal, params: {
+          departmentId: department,
+          mainKarigerId: mainKarigerFilter || undefined,
+        }
+    },
     )).data.data,
   });
 
@@ -227,7 +229,7 @@ export default function EmployeesPage() {
         mainKariger: get("mainKariger") === "true",
         mainKarigerId: get("mainKarigerId") ? Number(get("mainKarigerId")) : null,
         shiftId: get("shiftId") ? Number(get("shiftId")) : null,
-        overtimeGraceMinutes: Math.round(Number(get("overtimeGraceHours")) * 60),
+        overtimeGraceMinutes: Number(get("overtimeGraceMinutes")),
         monthlySalaryInr: get("monthlySalaryInr") ? Number(get("monthlySalaryInr")) : null,
       };
       if (operation.mode === "create") {
@@ -274,24 +276,33 @@ export default function EmployeesPage() {
   const columns: GridColDef<Employee>[] = [
     { field: "employeeCode", headerName: "Code", width: 125 },
     { field: "fullName", headerName: "Full Name", flex: 1, minWidth: 170 },
-    { field: "active", headerName: "Status", width: 100,
-      valueFormatter: (active: boolean) => active ? "Active" : "Inactive" },
+    {
+      field: "active", headerName: "Status", width: 100,
+      valueFormatter: (active: boolean) => active ? "Active" : "Inactive"
+    },
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 160 },
     { field: "designation", headerName: "Designation", width: 145 },
     { field: "workType", headerName: "Work Type", width: 150 },
     { field: "joiningDate", headerName: "Joining Date", width: 125 },
-    { field: "shiftName", headerName: "Shift", width: 175,
-      valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})` },
-    { field: "overtimeGraceMinutes", headerName: "OT Grace (hours)", width: 155,
-      valueGetter: (_, row) => Number((row.overtimeGraceMinutes / 60).toFixed(2)) },
-    { field: "mainKarigerName", headerName: "Main Kariger", width: 175,
-      valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned" },
+    {
+      field: "shiftName", headerName: "Shift", width: 175,
+      valueGetter: (_, row) => `${row.shiftName} (${row.shiftStartTime.slice(0, 5)}–${row.shiftEndTime.slice(0, 5)})`
+    },
+    {
+      field: "overtimeGraceMinutes", headerName: "OT Grace (minutes)", width: 155,
+    },
+    {
+      field: "mainKarigerName", headerName: "Main Kariger", width: 175,
+      valueGetter: (_, row) => row.mainKariger ? "Self" : row.mainKarigerName ?? "Unassigned"
+    },
   ];
-  if (canViewSalary) columns.push({ field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
+  if (canViewSalary) columns.push({
+    field: "monthlySalaryInr", headerName: "Monthly Salary (INR)", width: 175,
     valueFormatter: (value: number | null | undefined) => value == null ? "Not set" :
-      new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value) });
+      new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value)
+  });
   // if (canManage) columns.push({
-  if (canUpdate || canTransfer || canStatus) columns.push( {
+  if (canUpdate || canTransfer || canStatus) columns.push({
     field: "actions", headerName: "Actions", width: 235,
     renderCell: ({ row }) => (
       <>
@@ -345,55 +356,73 @@ export default function EmployeesPage() {
             <TextField label="Search by code, name, or designation" size="small" value={search}
               fullWidth sx={{ minWidth: 0 }}
               onChange={(event) => { setSearch(event.target.value); resetPage(); }} />
-            <Box sx={{ display: "grid", gridTemplateColumns: {
-              xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))",
-              lg: "repeat(4, minmax(0, 1fr))",
-            }, gap: 2 }}>
-            <TextField select label="Department" size="small" value={department} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) =>
-                (departments.data ?? []).find((item) => String(item.id) === value)?.name ?? "All departments",
-              MenuProps: employeeSelectMenuProps } }}
-              onChange={(event) => {
-                setDepartment(event.target.value);
-                setMainKarigerFilter("");
-                setEmployeeFilter("");
-                resetPage();
-              }}>
-              <MenuItem value="">All departments</MenuItem>
-              {(departments.data ?? []).map((option) =>
-                <MenuItem key={option.id} value={String(option.id)}>{option.name} ({option.code})</MenuItem>)}
-            </TextField>
-            <TextField select label="Main Kariger" size="small" value={mainKarigerFilter} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => {
-                const item = (filterMainKarigers.data ?? []).find((option) => String(option.id) === value);
-                return item ? `${item.fullName} (${item.employeeCode})` : "All Main Karigers";
-              }, MenuProps: employeeSelectMenuProps } }}
-              disabled={!department || filterMainKarigers.isFetching}
-              onChange={(event) => { setMainKarigerFilter(event.target.value); setEmployeeFilter(""); resetPage(); }}>
-              <MenuItem value="">All Main Karigers</MenuItem>
-              {(filterMainKarigers.data ?? []).map((item) =>
-                <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-            </TextField>
-            <TextField select label="Employee" size="small" value={employeeFilter} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => {
-                const item = (filterEmployees.data ?? []).find((option) => String(option.id) === value);
-                return item ? `${item.fullName} (${item.employeeCode})` : "All employees";
-              }, MenuProps: employeeSelectMenuProps } }}
-              disabled={!department || filterEmployees.isFetching}
-              onChange={(event) => { setEmployeeFilter(event.target.value); resetPage(); }}>
-              <MenuItem value="">All employees</MenuItem>
-              {(filterEmployees.data ?? []).map((item) =>
-                <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-            </TextField>
-            <TextField select label="Status" size="small" value={status} fullWidth
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) =>
-                value === "active" ? "Active" : value === "inactive" ? "Inactive" : "All statuses",
-              MenuProps: employeeSelectMenuProps } }}
-              onChange={(event) => { setStatus(event.target.value); resetPage(); }}>
-              <MenuItem value="">All statuses</MenuItem>
-              <MenuItem value="active">Active</MenuItem>
-              <MenuItem value="inactive">Inactive</MenuItem>
-            </TextField>
+            <Box sx={{
+              display: "grid", gridTemplateColumns: {
+                xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))",
+                lg: "repeat(4, minmax(0, 1fr))",
+              }, gap: 2
+            }}>
+              <TextField select label="Department" size="small" value={department} fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true }, select: {
+                    displayEmpty: true, renderValue: (value) =>
+                      (departments.data ?? []).find((item) => String(item.id) === value)?.name ?? "All departments",
+                    MenuProps: employeeSelectMenuProps
+                  }
+                }}
+                onChange={(event) => {
+                  setDepartment(event.target.value);
+                  setMainKarigerFilter("");
+                  setEmployeeFilter("");
+                  resetPage();
+                }}>
+                <MenuItem value="">All departments</MenuItem>
+                {(departments.data ?? []).map((option) =>
+                  <MenuItem key={option.id} value={String(option.id)}>{option.name} ({option.code})</MenuItem>)}
+              </TextField>
+              <TextField select label="Main Kariger" size="small" value={mainKarigerFilter} fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true }, select: {
+                    displayEmpty: true, renderValue: (value) => {
+                      const item = (filterMainKarigers.data ?? []).find((option) => String(option.id) === value);
+                      return item ? `${item.fullName} (${item.employeeCode})` : "All Main Karigers";
+                    }, MenuProps: employeeSelectMenuProps
+                  }
+                }}
+                disabled={!department || filterMainKarigers.isFetching}
+                onChange={(event) => { setMainKarigerFilter(event.target.value); setEmployeeFilter(""); resetPage(); }}>
+                <MenuItem value="">All Main Karigers</MenuItem>
+                {(filterMainKarigers.data ?? []).map((item) =>
+                  <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
+              </TextField>
+              <TextField select label="Employee" size="small" value={employeeFilter} fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true }, select: {
+                    displayEmpty: true, renderValue: (value) => {
+                      const item = (filterEmployees.data ?? []).find((option) => String(option.id) === value);
+                      return item ? `${item.fullName} (${item.employeeCode})` : "All employees";
+                    }, MenuProps: employeeSelectMenuProps
+                  }
+                }}
+                disabled={!department || filterEmployees.isFetching}
+                onChange={(event) => { setEmployeeFilter(event.target.value); resetPage(); }}>
+                <MenuItem value="">All employees</MenuItem>
+                {(filterEmployees.data ?? []).map((item) =>
+                  <MenuItem key={item.id} value={String(item.id)}>{item.fullName} ({item.employeeCode})</MenuItem>)}
+              </TextField>
+              <TextField select label="Status" size="small" value={status} fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true }, select: {
+                    displayEmpty: true, renderValue: (value) =>
+                      value === "active" ? "Active" : value === "inactive" ? "Inactive" : "All statuses",
+                    MenuProps: employeeSelectMenuProps
+                  }
+                }}
+                onChange={(event) => { setStatus(event.target.value); resetPage(); }}>
+                <MenuItem value="">All statuses</MenuItem>
+                <MenuItem value="active">Active</MenuItem>
+                <MenuItem value="inactive">Inactive</MenuItem>
+              </TextField>
             </Box>
           </Stack>
           <DataGrid rows={employees.data?.content ?? []} columns={columns}
@@ -460,10 +489,10 @@ export default function EmployeesPage() {
                           {!item.active && " · Inactive"}
                         </MenuItem>)}
                     </TextField>
-                    <TextField label="OT grace period (hours)" name="overtimeGraceHours" type="number" required
-                      defaultValue={current ? Number((current.overtimeGraceMinutes / 60).toFixed(2)) : 1}
+                    <TextField label="OT grace period (minutes)" name="overtimeGraceMinutes" type="number" required
+                      defaultValue={current?.overtimeGraceMinutes ?? 60}
                       helperText="Time after the shift ends before this employee qualifies for OT."
-                      slotProps={{ htmlInput: { min: 0, max: 24, step: 0.01 } }} />
+                      slotProps={{ htmlInput: { min: 0, max: 1440, step: 1 } }} />
                     {canViewSalary && <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
                       defaultValue={current?.monthlySalaryInr ?? ""}
                       slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />}

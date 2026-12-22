@@ -90,7 +90,7 @@ export default function OvertimeVerificationPage() {
     {notice && <Alert severity="success" onClose={() => setNotice("")}>{notice}</Alert>}
     {validationError && <Alert severity="error">{validationError}</Alert>}
     {(requests.error || detail.error || verify.error || importFile.error) && <Alert severity="error">{getErrorMessage(requests.error || detail.error || verify.error || importFile.error)}</Alert>}
-    <TextField select label="Approved OT request" value={selectedId} disabled={requests.isPending || verify.isPending}
+    <TextField select label="Approved OT requests" value={selectedId} disabled={requests.isPending || verify.isPending}
       onChange={event => { setSelectedId(event.target.value ? Number(event.target.value) : ""); setHours({}); setPreview(null); setValidationError(""); }}>
       <MenuItem value="">Select request</MenuItem>
       {(requests.data ?? []).map(request => <MenuItem key={request.id} value={request.id}>

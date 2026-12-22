@@ -10,8 +10,12 @@ export function minutesToTime(minutes: number): string {
   return `${String(Math.floor(normalized / 60)).padStart(2, "0")}:${String(normalized % 60).padStart(2, "0")}`;
 }
 
+// export function defaultOtStart(employee: AssignedEmployee): string {
+//   return minutesToTime(timeToMinutes(employee.shiftEndTime.slice(0, 5)) + employee.overtimeGraceMinutes);
+// }
+
 export function defaultOtStart(employee: AssignedEmployee): string {
-  return minutesToTime(timeToMinutes(employee.shiftEndTime.slice(0, 5)) + employee.overtimeGraceMinutes);
+  return employee.shiftEndTime.slice(0,5);
 }
 
 export function calculateEndTime(startTime: string, hours: number): string {

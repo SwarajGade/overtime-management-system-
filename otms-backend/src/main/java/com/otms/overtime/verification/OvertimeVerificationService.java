@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.LocalDateTime;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,30 +56,68 @@ public class OvertimeVerificationService {
 
     private Detail loadDetail(Long id) {
         var headers = jdbc.query("""
-                SELECT r.work_date, d.name, r.verified_at IS NOT NULL FROM ot_requests r
+                SELECT r.work_date, d.name, r.verified_at IS NOT NULL
+                FROM ot_requests r
                 JOIN departments d ON d.id = r.department_id
                 WHERE r.id = ? AND r.status = 'APPROVED'
-                """, (rs, row) -> new Object[]{rs.getDate(1).toLocalDate(), rs.getString(2), rs.getBoolean(3)}, id);
-        if (headers.isEmpty()) throw new ResourceNotFoundException("Approved OT request not found: " + id);
+                """, (rs, row) -> new Object[] {
+                rs.getObject(1, LocalDate.class),
+                rs.getString(2),
+                rs.getBoolean(3)
+        }, id);
+
+        if (headers.isEmpty()) {
+            throw new ResourceNotFoundException("Approved OT request not found: " + id);
+        }
+
         var header = headers.getFirst();
+        LocalDate workDate = (LocalDate) header[0];
+
         List<EmployeeLine> lines = jdbc.query("""
                 SELECT i.id, e.id, i.employee_code, i.employee_name, i.ot_minutes,
                        e.monthly_salary_inr, i.completed_minutes, i.verified_earnings_inr,
-                       i.ot_start_at, i.ot_end_at, i.actual_login_at, i.actual_logout_at
-                FROM ot_request_items i JOIN employees e ON e.id = i.employee_id
-                WHERE i.ot_request_id = ? ORDER BY i.employee_name, i.id
-                """, (rs, row) -> new EmployeeLine(rs.getLong(1), rs.getLong(2), rs.getString(3),
-                rs.getString(4), rs.getInt(5), rs.getBigDecimal(6), (Integer) rs.getObject(7), rs.getBigDecimal(8),
-                rs.getObject(9, LocalDateTime.class), rs.getObject(10, LocalDateTime.class),
-                rs.getObject(11, LocalDateTime.class), rs.getObject(12, LocalDateTime.class)), id);
-        return new Detail(id, (java.time.LocalDate) header[0], (String) header[1], (Boolean) header[2], lines);
+                       i.ot_start_at, i.ot_end_at, i.actual_login_at, i.actual_logout_at,
+                       s.start_time, s.end_time, e.overtime_grace_minutes
+                FROM ot_request_items i
+                JOIN employees e ON e.id = i.employee_id
+                JOIN shifts s ON s.id = e.shift_id
+                WHERE i.ot_request_id = ?
+                ORDER BY i.employee_name, i.id
+                """, (rs, row) -> new EmployeeLine(
+                rs.getLong(1), rs.getLong(2),
+                rs.getString(3), rs.getString(4),
+                rs.getInt(5), rs.getBigDecimal(6),
+                rs.getObject(7, Integer.class),
+                rs.getBigDecimal(8),
+                rs.getObject(9, LocalDateTime.class),
+                rs.getObject(10, LocalDateTime.class),
+                rs.getObject(11, LocalDateTime.class),
+                rs.getObject(12, LocalDateTime.class),
+                resolveShiftEnd(
+                        workDate,
+                        rs.getObject(13, LocalTime.class),
+                        rs.getObject(14, LocalTime.class)),
+                rs.getInt(15)), id);
+
+        return new Detail(id, workDate, (String) header[1], (Boolean) header[2], lines);
+    }
+
+    private static LocalDateTime resolveShiftEnd(
+            LocalDate workDate, LocalTime shiftStart, LocalTime shiftEnd) {
+
+        LocalDate endDate = shiftEnd.isBefore(shiftStart)
+                ? workDate.plusDays(1)
+                : workDate;
+
+        return endDate.atTime(shiftEnd);
     }
 
     public ImportPreview importAttendance(Long id, MultipartFile file) {
         authorization.requirePermission(PermissionCodes.OT_VERIFICATION_UPDATE);
         requireScope(id);
         Detail detail = loadDetail(id);
-        if (detail.verified()) throw new BusinessException("This OT request is already verified");
+        if (detail.verified())
+            throw new BusinessException("This OT request is already verified");
         ImportPreview preview = parser.parse(detail, file);
         return authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW) ? preview
                 : new ImportPreview(preview.employees().stream().map(line -> new ImportLine(
@@ -95,49 +135,93 @@ public class OvertimeVerificationService {
     public Detail verify(Long id, VerifyRequest request) {
         authorization.requirePermission(PermissionCodes.OT_VERIFICATION_UPDATE);
         requireScope(id);
-        var states = jdbc.query("SELECT status, verified_at FROM ot_requests WHERE id = ? FOR UPDATE",
-                (rs, row) -> new Object[]{rs.getString(1), rs.getTimestamp(2)}, id);
-        if (states.isEmpty()) throw new ResourceNotFoundException("OT request not found: " + id);
-        if (!"APPROVED".equals(states.getFirst()[0]) || states.getFirst()[1] != null)
+
+        var states = jdbc.query("""
+                SELECT status, verified_at
+                FROM ot_requests
+                WHERE id = ?
+                FOR UPDATE
+                """, (rs, row) -> new Object[] {
+                rs.getString(1), rs.getTimestamp(2)
+        }, id);
+
+        if (states.isEmpty()) {
+            throw new ResourceNotFoundException("OT request not found: " + id);
+        }
+
+        var state = states.getFirst();
+        if (!"APPROVED".equals(state[0]) || state[1] != null) {
             throw new BusinessException("Only approved, unverified OT can be verified");
+        }
 
         Detail detail = loadDetail(id);
-        Map<Long, CompletedLine> completed = new HashMap<>();
-        for (CompletedLine line : request.employees()) {
-            if (line.completedMinutes() >= 1440 || completed.putIfAbsent(line.itemId(), line) != null)
-                throw new BusinessException("Invalid or duplicate completed OT entry");
+        Map<Long, CompletedLine> attendanceByItem = new HashMap<>();
+
+        for (CompletedLine submitted : request.employees()) {
+            if (attendanceByItem.putIfAbsent(submitted.itemId(), submitted) != null) {
+                throw new BusinessException("Duplicate attendance entry for OT item " + submitted.itemId());
+            }
         }
-        if (completed.size() != detail.employees().size()
-                || detail.employees().stream().anyMatch(line -> !completed.containsKey(line.itemId())))
-            throw new BusinessException("Enter completed OT for every employee in this request");
+
+        if (attendanceByItem.size() != detail.employees().size()
+                || detail.employees().stream()
+                        .anyMatch(line -> !attendanceByItem.containsKey(line.itemId()))) {
+            throw new BusinessException("Enter attendance for every employee in this request");
+        }
 
         for (EmployeeLine line : detail.employees()) {
-            if (line.monthlySalaryInr() == null || line.monthlySalaryInr().signum() < 0)
-                throw new BusinessException("Set monthly salary for " + line.employeeName() + " before verification");
-            CompletedLine submitted = completed.get(line.itemId());
-            int minutes = submitted.completedMinutes();
-            if ((submitted.actualLoginAt() == null) != (submitted.actualLogoutAt() == null))
-                throw new BusinessException("Login and logout must be provided together");
-            if (submitted.actualLoginAt() != null) {
-                if (!submitted.actualLogoutAt().isAfter(submitted.actualLoginAt())
-                        || Duration.between(submitted.actualLoginAt(), submitted.actualLogoutAt()).toHours() >= 48)
-                    throw new BusinessException("Invalid attendance times for " + line.employeeName());
-                long overlap = Math.max(0, Duration.between(
-                        later(line.plannedStartAt(), submitted.actualLoginAt()),
-                        earlier(line.plannedEndAt(), submitted.actualLogoutAt())).toMinutes());
-                if (overlap != minutes) throw new BusinessException("Completed minutes do not match attendance for " + line.employeeName());
+            CompletedLine submitted = attendanceByItem.get(line.itemId());
+            LocalDateTime login = submitted.actualLoginAt();
+            LocalDateTime logout = submitted.actualLogoutAt();
+
+            if (login == null || logout == null) {
+                throw new BusinessException(
+                        "Enter actual login and logout for " + line.employeeName());
             }
-            BigDecimal earnings = line.monthlySalaryInr()
-                    .multiply(BigDecimal.valueOf(minutes))
-                    .divide(BigDecimal.valueOf(208L * 60L), 2, RoundingMode.HALF_UP);
+
+            if (!logout.isAfter(login) || Duration.between(login, logout).toHours() >= 48) {
+                throw new BusinessException(
+                        "Invalid attendance times for " + line.employeeName());
+            }
+
+            int payableMinutes = OvertimePayableTime.calculate(
+                    line.shiftEndAt(),
+                    line.overtimeGraceMinutes(),
+                    line.plannedStartAt(),
+                    line.plannedEndAt(),
+                    login,
+                    logout);
+
+            BigDecimal earnings = BigDecimal.ZERO.setScale(2);
+            if (payableMinutes > 0) {
+                BigDecimal salary = line.monthlySalaryInr();
+                if (salary == null || salary.signum() < 0) {
+                    throw new BusinessException(
+                            "Set monthly salary for " + line.employeeName() + " before verification");
+                }
+
+                earnings = salary.multiply(BigDecimal.valueOf(payableMinutes))
+                        .divide(BigDecimal.valueOf(208L * 60L), 2, RoundingMode.HALF_UP);
+            }
+
             jdbc.update("""
-                    UPDATE ot_request_items SET completed_minutes = ?, verified_earnings_inr = ?,
-                        actual_login_at = ?, actual_logout_at = ? WHERE id = ?
-                    """, minutes, earnings, submitted.actualLoginAt(), submitted.actualLogoutAt(), line.itemId());
+                    UPDATE ot_request_items
+                    SET completed_minutes = ?, verified_earnings_inr = ?,
+                        actual_login_at = ?, actual_logout_at = ?
+                    WHERE id = ?
+                    """, payableMinutes, earnings, login, logout, line.itemId());
         }
+
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        Long verifierId = jdbc.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
-        jdbc.update("UPDATE ot_requests SET verified_at = CURRENT_TIMESTAMP, verified_by = ? WHERE id = ?", verifierId, id);
+        Long verifierId = jdbc.queryForObject(
+                "SELECT id FROM users WHERE username = ?", Long.class, username);
+
+        jdbc.update("""
+                UPDATE ot_requests
+                SET verified_at = CURRENT_TIMESTAMP, verified_by = ?
+                WHERE id = ?
+                """, verifierId, id);
+
         audit.record("OT_VERIFIED", "OT_REQUEST", id, "Completed hours and earnings recorded");
         return visible(loadDetail(id));
     }
@@ -145,20 +229,39 @@ public class OvertimeVerificationService {
     private void requireScope(Long requestId) {
         Long departmentId = jdbc.query("SELECT department_id FROM ot_requests WHERE id = ? AND status = 'APPROVED'",
                 rs -> rs.next() ? rs.getLong(1) : null, requestId);
-        if (departmentId == null) throw new ResourceNotFoundException("Approved OT request not found: " + requestId);
+        if (departmentId == null)
+            throw new ResourceNotFoundException("Approved OT request not found: " + requestId);
         if (!authorization.hasPermission(PermissionCodes.WORKFORCE_SCOPE_ALL))
             assignments.requireDepartmentAccess(departmentId);
     }
 
     private Detail visible(Detail detail) {
-        if (authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW)) return detail;
-        return new Detail(detail.requestId(), detail.workDate(), detail.departmentName(), detail.verified(),
-                detail.employees().stream().map(line -> new EmployeeLine(line.itemId(), line.employeeId(),
-                        line.employeeCode(), line.employeeName(), line.plannedMinutes(), null,
-                        line.completedMinutes(), null, line.plannedStartAt(), line.plannedEndAt(),
-                        line.actualLoginAt(), line.actualLogoutAt())).toList());
+        if (authorization.hasPermission(PermissionCodes.EMPLOYEE_SALARY_VIEW)) {
+            return detail;
+        }
+
+        return new Detail(
+                detail.requestId(),
+                detail.workDate(),
+                detail.departmentName(),
+                detail.verified(),
+                detail.employees().stream()
+                        .map(line -> new EmployeeLine(
+                                line.itemId(),
+                                line.employeeId(),
+                                line.employeeCode(),
+                                line.employeeName(),
+                                line.plannedMinutes(),
+                                null,
+                                line.completedMinutes(),
+                                null,
+                                line.plannedStartAt(),
+                                line.plannedEndAt(),
+                                line.actualLoginAt(),
+                                line.actualLogoutAt(),
+                                line.shiftEndAt(),
+                                line.overtimeGraceMinutes()))
+                        .toList());
     }
 
-    private static LocalDateTime later(LocalDateTime a, LocalDateTime b) { return a.isAfter(b) ? a : b; }
-    private static LocalDateTime earlier(LocalDateTime a, LocalDateTime b) { return a.isBefore(b) ? a : b; }
 }

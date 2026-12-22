@@ -20,19 +20,35 @@ import java.util.List;
 public class OvertimeVerificationController {
     private final OvertimeVerificationService service;
 
-    public record RequestSummary(Long id, LocalDate workDate, String departmentName, int employeeCount, boolean verified) {}
+    public record RequestSummary(Long id, LocalDate workDate, String departmentName, int employeeCount,
+            boolean verified) {
+    }
+
     public record EmployeeLine(Long itemId, Long employeeId, String employeeCode, String employeeName,
-                               int plannedMinutes, BigDecimal monthlySalaryInr, Integer completedMinutes,
-                               BigDecimal earningsInr, LocalDateTime plannedStartAt, LocalDateTime plannedEndAt,
-                               LocalDateTime actualLoginAt, LocalDateTime actualLogoutAt) {}
-    public record Detail(Long requestId, LocalDate workDate, String departmentName, boolean verified, List<EmployeeLine> employees) {}
+            int plannedMinutes, BigDecimal monthlySalaryInr, Integer completedMinutes,
+            BigDecimal earningsInr, LocalDateTime plannedStartAt, LocalDateTime plannedEndAt,
+            LocalDateTime actualLoginAt, LocalDateTime actualLogoutAt, LocalDateTime shiftEndAt,
+            int overtimeGraceMinutes) {
+    }
+
+    public record Detail(Long requestId, LocalDate workDate, String departmentName, boolean verified,
+            List<EmployeeLine> employees) {
+    }
+
     public record CompletedLine(@NotNull @Positive Long itemId, @NotNull @Min(0) Integer completedMinutes,
-                                LocalDateTime actualLoginAt, LocalDateTime actualLogoutAt) {}
-    public record VerifyRequest(@NotEmpty List<@Valid CompletedLine> employees) {}
+            LocalDateTime actualLoginAt, LocalDateTime actualLogoutAt) {
+    }
+
+    public record VerifyRequest(@NotEmpty List<@Valid CompletedLine> employees) {
+    }
+
     public record ImportLine(Long itemId, String employeeCode, String employeeName,
-                             LocalDateTime loginAt, LocalDateTime logoutAt, int completedMinutes,
-                             BigDecimal earningsInr) {}
-    public record ImportPreview(List<ImportLine> employees, List<String> errors) {}
+            LocalDateTime loginAt, LocalDateTime logoutAt, int completedMinutes,
+            BigDecimal earningsInr) {
+    }
+
+    public record ImportPreview(List<ImportLine> employees, List<String> errors) {
+    }
 
     @GetMapping
     @PreAuthorize("hasAuthority('OT_VERIFICATION_VIEW')")

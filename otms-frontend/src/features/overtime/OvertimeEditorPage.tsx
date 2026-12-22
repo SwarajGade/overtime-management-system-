@@ -266,14 +266,15 @@ function buildOvertimePayload(
       const employee = byId.get(employeeId);
       const startTime = employee ? defaultOtStart(employee) : "";
       return ({
-      employeeId,
+        employeeId,
 
-      otStartTime: overrides[employeeId]?.startTime ?? startTime,
+        otStartTime: overrides[employeeId]?.startTime ?? startTime,
 
-      otEndTime: overrides[employeeId]?.endTime ?? calculateEndTime(startTime, details.hours),
+        otEndTime: overrides[employeeId]?.endTime ?? calculateEndTime(startTime, details.hours),
 
-      reason: details.reason.trim(),
-    }); }),
+        reason: details.reason.trim(),
+      });
+    }),
   };
 }
 
@@ -375,7 +376,6 @@ function CommonOvertimeDetails({
   const starts = [...new Set(selectedEmployees.map(defaultOtStart))];
   const commonStart = starts.length === 1 ? starts[0] : null;
   const endTime = commonStart ? calculateEndTime(commonStart, details.hours) : null;
-
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
@@ -852,9 +852,9 @@ function Editor({ draft }: EditorProps) {
 
   const permittedMinDate = backdatePolicy.data
     ? daysBefore(backdatePolicy.data.today,
-        access.data?.permissions.includes("OT_REQUEST_BACKDATE_CREATE")
-          ? backdatePolicy.data.authorizedBackdateDays
-          : backdatePolicy.data.normalBackdateDays)
+      access.data?.permissions.includes("OT_REQUEST_BACKDATE_CREATE")
+        ? backdatePolicy.data.authorizedBackdateDays
+        : backdatePolicy.data.normalBackdateDays)
     : "";
   const dateChanged = !draft || details.workDate !== draft.workDate;
   const requiresBackdateReason = !!backdatePolicy.data &&
