@@ -1,15 +1,19 @@
-import { useState, type FormEvent } from "react";
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, MenuItem, Paper, Stack, TextField } from "@mui/material";
 import { DataGrid, type GridColDef, type GridColumnVisibilityModel, } from "@mui/x-data-grid";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import PageHeader from "../../components/common/PageHeader";
+import { useState, type FormEvent } from "react";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
+import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
 import type { ApiResponse, PageResponse } from "../../types/api.types";
 import { getErrorMessage } from "../../utils/errorUtils";
 import { useAccess } from "../auth/hooks/useAccess";
+import EmployeeEditorDialog from "./components/EmployeeEditorDialog";
+import ImportEmployeesDialog from "./components/ImportEmployeesDialog";
+import ManageDesignationsDialog from "./components/ManageDesignationsDialog";
+import ManageShiftsDialog from "./components/ManageShiftsDialog";
 
-interface Employee {
+export interface Employee {
   id: number;
   employeeCode: string;
   fullName: string;
@@ -32,7 +36,7 @@ interface Employee {
   active: boolean;
 }
 
-interface DepartmentOption {
+export interface DepartmentOption {
   id: number;
   name: string;
   code: string;
@@ -46,15 +50,13 @@ interface EmployeeFilterOption {
   mainKariger: boolean;
   mainKarigerId: number | null;
 }
-interface EmployeeDesignation { id: number; name: string; active: boolean }
-interface EmployeeShift { id: number; code: string; name: string; startTime: string; endTime: string; active: boolean }
+export interface EmployeeDesignation { id: number; name: string; active: boolean }
+export interface EmployeeShift { id: number; code: string; name: string; startTime: string; endTime: string; active: boolean }
 
-type Editor = { mode: "create" } | { mode: "edit" | "transfer"; employee: Employee };
+export type Editor = { mode: "create" } | { mode: "edit" | "transfer"; employee: Employee };
 const endpoint = "/employees";
 const employeeKey = ["employees"];
 const pageSizes = [10, 20, 50, 100];
-const workTypes = ["Ghat", "Tzeira", "Buffing", "Teans", "Bandini", "Stone", "Stone Entry", "Stone Sorting", "Stone Minusing"];
-const isKarigerDesignation = (value: string) => ["Kariger", "Main Kariger", "Sub Kariger"].includes(value);
 const employeeSelectMenuProps = {
   slotProps: { paper: { sx: { maxHeight: 240, overflowY: "auto" as const, "& .MuiMenuItem-root": { minHeight: 36 } } } },
 };
@@ -327,7 +329,6 @@ export default function EmployeesPage() {
     });
   const current = editor && editor.mode !== "create" ? editor.employee : null;
   const choices = (departments.data ?? []).filter((option) => option.active && option.id !== current?.departmentId);
-  const needsDepartment = editor?.mode === "create" || editor?.mode === "transfer";
   const action = target?.active ? "Deactivate" : "Activate";
   const designationSearch = newDesignation.trim().toLocaleLowerCase();
   const matchingDesignations = (designations.data ?? []).filter((item) =>
@@ -447,211 +448,66 @@ export default function EmployeesPage() {
         </Paper>
       </Stack>
       {editor && (
-        <Dialog open fullWidth maxWidth="sm" onClose={() => !save.isPending && setEditor(null)}>
-          <form onSubmit={submit}>
-            <DialogTitle>{editor.mode === "create" ? "Add Employee" :
-              editor.mode === "edit" ? "Edit Employee" : "Transfer Employee"}</DialogTitle>
-            <DialogContent>
-              <Stack spacing={2} sx={{ pt: 1 }}>
-                {save.isError && <Alert severity="error">{getErrorMessage(save.error)}</Alert>}
-                {editor.mode !== "transfer" && (
-                  <>
-                    <TextField label="Employee code" name="employeeCode" required disabled={!!current}
-                      defaultValue={current?.employeeCode ?? ""}
-                      slotProps={{ htmlInput: { pattern: "[A-Za-z0-9_\\-]{2,30}", maxLength: 30 } }} />
-                    <TextField label="Full name" name="fullName" required defaultValue={current?.fullName ?? ""}
-                      slotProps={{ htmlInput: { maxLength: 150, pattern: ".*\\S.*" } }} />
-                    <TextField select label="Designation" name="designation" value={designation}
-                      slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => String(value || "Not available"), MenuProps: employeeSelectMenuProps } }}
-                      onChange={(event) => { setDesignation(event.target.value); setIsMainKariger(false); }}>
-                      <MenuItem value="">Not available</MenuItem>
-                      {(designations.data ?? []).filter((item) => item.active).map((item) =>
-                        <MenuItem key={item.id} value={item.name}>{item.name}</MenuItem>)}
-                      {designation && !(designations.data ?? []).some((item) => item.active && item.name === designation) &&
-                        <MenuItem value={designation}>{designation}</MenuItem>}
-                    </TextField>
-                    {isKarigerDesignation(designation) &&
-                      <TextField select label="Work type" name="workType" defaultValue={current?.workType ?? ""}
-                        slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true, renderValue: (value) => String(value || "Not available"), MenuProps: employeeSelectMenuProps } }}>
-                        <MenuItem value="">Not available</MenuItem>
-                        {workTypes.map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
-                        {current?.workType && !workTypes.includes(current.workType) &&
-                          <MenuItem value={current.workType}>{current.workType}</MenuItem>}
-                      </TextField>}
-                    <TextField label="Joining date (optional)" name="joiningDate" type="date"
-                      defaultValue={current?.joiningDate ?? ""}
-                      slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }} />
-                    {isKarigerDesignation(designation) &&
-                      <TextField select label="Kariger type" name="mainKariger" value={isMainKariger ? "true" : "false"}
-                        onChange={(event) => setIsMainKariger(event.target.value === "true")}>
-                        <MenuItem value="true">Main Kariger</MenuItem>
-                        <MenuItem value="false">Sub Kariger</MenuItem>
-                      </TextField>}
-                    {isKarigerDesignation(designation) && !isMainKariger && <TextField select label="Assign to Main Kariger" name="mainKarigerId"
-                      defaultValue={current?.mainKarigerId ?? ""} key={`${current?.id ?? "new"}-${mainDepartment}`}>
-                      <MenuItem value="">Unassigned</MenuItem>
-                      {(mainKarigers.data ?? []).filter((item) => item.id !== current?.id).map((item) =>
-                        <MenuItem key={item.id} value={item.id}>{item.fullName} ({item.employeeCode})</MenuItem>)}
-                    </TextField>}
-                    <TextField select label="Shift" name="shiftId" defaultValue={current?.shiftId ??
-                      shifts.data?.find((item) => item.code === "GENERAL")?.id ?? ""}
-                      key={`${current?.id ?? "new"}-${shifts.data?.length ?? 0}`}
-                      helperText="Choose an active shift. General shift is the default.">
-                      {(shifts.data ?? []).filter((item) => item.active || item.id === current?.shiftId)
-                        .map((item) => <MenuItem key={item.id} value={item.id}>
-                          {item.name} ({item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)})
-                          {!item.active && " · Inactive"}
-                        </MenuItem>)}
-                    </TextField>
-                    <TextField label="OT grace period (minutes)" name="overtimeGraceMinutes" type="number" required
-                      defaultValue={current?.overtimeGraceMinutes ?? 60}
-                      helperText="Time after the shift ends before this employee qualifies for OT."
-                      slotProps={{ htmlInput: { min: 0, max: 1440, step: 1 } }} />
-                    {canViewSalary && <TextField label="Monthly salary (INR)" name="monthlySalaryInr" type="number"
-                      defaultValue={current?.monthlySalaryInr ?? ""}
-                      slotProps={{ htmlInput: { min: 0, max: 9999999999.99, step: "0.01" } }} />}
-                    <TextField label="Phone number (optional)" name="phoneNumber" type="tel" defaultValue={current?.phoneNumber ?? ""}
-                      slotProps={{ htmlInput: { pattern: "\\+?[0-9]{10,15}" } }} />
-                    <TextField label="Email (optional)" name="email" type="email" defaultValue={current?.email ?? ""}
-                      slotProps={{ htmlInput: { maxLength: 150 } }} />
-                  </>
-                )}
-                {needsDepartment && (
-                  <TextField select label="Department" name="departmentId" defaultValue="" required
-                    onChange={(event) => setMainDepartment(String(event.target.value))}
-                    disabled={!choices.length} helperText={choices.length ? undefined :
-                      departments.isFetching ? "Loading departments…" : "No eligible active departments."}>
-                    <MenuItem value="" disabled>Select a department</MenuItem>
-                    {choices.map((option) =>
-                      <MenuItem key={option.id} value={option.id}>{option.name} ({option.code})</MenuItem>)}
-                  </TextField>
-                )}
-              </Stack>
-            </DialogContent>
-            <DialogActions>
-              <Button disabled={save.isPending} onClick={() => setEditor(null)}>Cancel</Button>
-              <Button type="submit" variant="contained" disabled={save.isPending || (needsDepartment && !choices.length)}>
-                {editor.mode === "transfer" ? "Transfer" : "Save"}
-              </Button>
-            </DialogActions>
-          </form>
-        </Dialog>
+        <EmployeeEditorDialog
+          editor={editor}
+          current={current}
+          choices={choices}
+          departments={departments}
+          designations={designations}
+          shifts={shifts}
+          mainKarigers={mainKarigers}
+          designation={designation}
+          setDesignation={setDesignation}
+          isMainKariger={isMainKariger}
+          setIsMainKariger={setIsMainKariger}
+          mainDepartment={mainDepartment}
+          setMainDepartment={setMainDepartment}
+          canViewSalary={canViewSalary}
+          today={today}
+          save={save}
+          submit={submit}
+          onClose={() => { if (!save.isPending) setEditor(null); }}
+        />
       )}
-      <Dialog open={designationsOpen} fullWidth maxWidth="sm" onClose={() => setDesignationsOpen(false)}>
-        <DialogTitle>Manage Designations</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Inactive designations remain on existing employee records but cannot be selected for new employees.
-            </Typography>
-            {designations.isError && <Alert severity="error">{getErrorMessage(designations.error)}</Alert>}
-            {addDesignation.isError && <Alert severity="error">{getErrorMessage(addDesignation.error)}</Alert>}
-            {changeDesignationStatus.isError && <Alert severity="error">{getErrorMessage(changeDesignationStatus.error)}</Alert>}
-            <Stack direction="row" spacing={1}>
-              <TextField label="Designation" size="small" fullWidth value={newDesignation}
-                onChange={(event) => setNewDesignation(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 100 } }} />
-              <Button variant="contained" disabled={!newDesignation.trim() || designationExists || addDesignation.isPending}
-                onClick={() => addDesignation.mutate(newDesignation.trim())}>Add</Button>
-            </Stack>
-            {designationExists && <Typography variant="body2" color="text.secondary">Designation already exists.</Typography>}
-            <Stack spacing={1} sx={{ maxHeight: 320, overflowY: "auto" }}>
-              {matchingDesignations.map((item) => <Stack key={item.id} direction="row"
-                sx={{ alignItems: "center", justifyContent: "space-between" }} spacing={1}>
-                <Typography>{item.name}</Typography>
-                <Button size="small" disabled={changeDesignationStatus.isPending}
-                  onClick={() => changeDesignationStatus.mutate(item)}>
-                  {item.active ? "Deactivate" : "Activate"}
-                </Button>
-              </Stack>)}
-              {!matchingDesignations.length && <Typography variant="body2" color="text.secondary">
-                No matching designation. Use Add to create it.
-              </Typography>}
-            </Stack>
-          </Stack>
-        </DialogContent>
-        <DialogActions><Button onClick={() => setDesignationsOpen(false)}>Close</Button></DialogActions>
-      </Dialog>
-      <Dialog open={shiftsOpen} fullWidth maxWidth="sm" onClose={() => setShiftsOpen(false)}>
-        <DialogTitle>Manage Shifts</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <Typography variant="body2" color="text.secondary">
-              Updating a shift changes its times for employees already assigned to it.
-            </Typography>
-            {shifts.isError && <Alert severity="error">{getErrorMessage(shifts.error)}</Alert>}
-            {saveShift.isError && <Alert severity="error">{getErrorMessage(saveShift.error)}</Alert>}
-            {changeShiftStatus.isError && <Alert severity="error">{getErrorMessage(changeShiftStatus.error)}</Alert>}
-            <Stack direction="row" spacing={1}>
-              <TextField label="Shift code" size="small" value={shiftEditor?.code ?? shiftCode}
-                disabled={!!shiftEditor} onChange={(event) => setShiftCode(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 30 } }} />
-              <TextField label="Shift name" size="small" fullWidth value={shiftName}
-                onChange={(event) => setShiftName(event.target.value)}
-                slotProps={{ htmlInput: { maxLength: 100 } }} />
-            </Stack>
-            <Stack direction="row" spacing={1}>
-              <TextField label="Start time" type="time" size="small" fullWidth value={shiftStart}
-                slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => setShiftStart(event.target.value)} />
-              <TextField label="End time" type="time" size="small" fullWidth value={shiftEnd}
-                slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => setShiftEnd(event.target.value)} />
-            </Stack>
-            <Stack direction="row" spacing={1}>
-              <Button variant="contained" disabled={!shiftName.trim() || (!shiftEditor && !shiftCode.trim()) ||
-                !shiftStart || !shiftEnd || shiftStart === shiftEnd || saveShift.isPending}
-                onClick={() => saveShift.mutate()}>{shiftEditor ? "Save Changes" : "Add Shift"}</Button>
-              {shiftEditor && <Button onClick={() => { setShiftEditor(null); setShiftCode(""); setShiftName(""); }}>
-                Cancel Edit</Button>}
-            </Stack>
-            <Stack spacing={1} sx={{ maxHeight: 300, overflowY: "auto" }}>
-              {(shifts.data ?? []).map((item) => <Stack key={item.id} direction="row" spacing={1}
-                sx={{ alignItems: "center", justifyContent: "space-between" }}>
-                <Typography>{item.name} ({item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)})
-                  {!item.active && " · Inactive"}</Typography>
-                <Stack direction="row" spacing={0.5}>
-                  <Button size="small" onClick={() => {
-                    setShiftEditor(item); setShiftName(item.name);
-                    setShiftStart(item.startTime.slice(0, 5)); setShiftEnd(item.endTime.slice(0, 5));
-                  }}>Edit</Button>
-                  <Button size="small" disabled={item.code === "GENERAL" || changeShiftStatus.isPending}
-                    onClick={() => changeShiftStatus.mutate(item)}>
-                    {item.active ? "Deactivate" : "Activate"}</Button>
-                </Stack>
-              </Stack>)}
-            </Stack>
-          </Stack>
-        </DialogContent>
-        <DialogActions><Button onClick={() => setShiftsOpen(false)}>Close</Button></DialogActions>
-      </Dialog>
-      <Dialog open={importOpen} fullWidth maxWidth="sm" onClose={() => !importEmployees.isPending && setImportOpen(false)}>
-        <DialogTitle>Import employees from Excel</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <Typography variant="body2">Uses Sheet1: Punch No, Main Kariger, and Kariger Name. Repeated monthly rows are imported once per Punch No. Missing names and ambiguous assignments are reported.</Typography>
-            {importEmployees.isError && <Alert severity="error">{getErrorMessage(importEmployees.error)}</Alert>}
-            {importResult && <Alert severity="success">Created {importResult.created} employees; skipped {importResult.skipped}.</Alert>}
-            {!!importResult?.warnings.length && <Paper variant="outlined" sx={{ p: 2, maxHeight: 240, overflow: "auto" }}>
-              <Typography variant="subtitle2">Items needing review ({importResult.warnings.length})</Typography>
-              {importResult.warnings.map((warning, index) =>
-                <Typography key={index} variant="body2">{warning}</Typography>)}
-            </Paper>}
-            <TextField select label="Department" value={importDepartment}
-              onChange={(event) => setImportDepartment(String(event.target.value))}>
-              {(departments.data ?? []).filter((item) => item.active).map((item) =>
-                <MenuItem key={item.id} value={String(item.id)}>{item.name} ({item.code})</MenuItem>)}
-            </TextField>
-            <Button component="label" variant="outlined">
-              {importFile?.name ?? "Choose .xlsx file"}
-              <input hidden type="file" accept=".xlsx" onChange={(event) => setImportFile(event.target.files?.[0] ?? null)} />
-            </Button>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button disabled={importEmployees.isPending} onClick={() => setImportOpen(false)}>Cancel</Button>
-          <Button variant="contained" disabled={importEmployees.isPending || !importFile || !importDepartment}
-            onClick={() => importEmployees.mutate()}>Import</Button>
-        </DialogActions>
-      </Dialog>
+      <ManageDesignationsDialog
+        designationsOpen={designationsOpen}
+        setDesignationsOpen={setDesignationsOpen}
+        designations={designations}
+        addDesignation={addDesignation}
+        changeDesignationStatus={changeDesignationStatus}
+        newDesignation={newDesignation}
+        setNewDesignation={setNewDesignation}
+        designationExists={designationExists}
+        matchingDesignations={matchingDesignations}
+      />
+      <ManageShiftsDialog
+        shiftsOpen={shiftsOpen}
+        setShiftsOpen={setShiftsOpen}
+        shifts={shifts}
+        saveShift={saveShift}
+        changeShiftStatus={changeShiftStatus}
+        shiftEditor={shiftEditor}
+        setShiftEditor={setShiftEditor}
+        shiftCode={shiftCode}
+        setShiftCode={setShiftCode}
+        shiftName={shiftName}
+        setShiftName={setShiftName}
+        shiftStart={shiftStart}
+        setShiftStart={setShiftStart}
+        shiftEnd={shiftEnd}
+        setShiftEnd={setShiftEnd}
+      />
+      <ImportEmployeesDialog
+        importOpen={importOpen}
+        setImportOpen={setImportOpen}
+        importEmployees={importEmployees}
+        importResult={importResult}
+        importDepartment={importDepartment}
+        setImportDepartment={setImportDepartment}
+        departments={departments}
+        importFile={importFile}
+        setImportFile={setImportFile}
+      />
       <ConfirmDialog open={!!target} title={`${action} Employee`}
         message={`${action} ${target?.fullName ?? ""}?`} confirmLabel={action}
         loading={changeStatus.isPending} onCancel={() => setTarget(null)}
