@@ -15,16 +15,16 @@ export const verificationOptions = [
     {
         id: "attendence",
         permission: "ATTENDANCE_VERIFICATION_VIEW",
-        name: "Employee Performance",
-        description: "Review employee performance reports.",
+        name: "Attendence Verification",
+        description: "Review attendence verification.",
         icon: AssessmentOutlinedIcon,
         path: "/verifications/attendence"
     },
     {
         id: "wastage",
         permission: "WASTAGE_VERIFICATION_VIEW",
-        name: "Employee Performance",
-        description: "Review employee performance reports.",
+        name: "Wastage verifications",
+        description: "Review wastage verifications reports.",
         icon: AssessmentOutlinedIcon,
         path: "/verifications/wastage"
     }

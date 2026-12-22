@@ -46,6 +46,7 @@ export const applicationVisuals: Record<string, ApplicationVisual> = {
   VEHICLE_MANAGEMENT: { icon: DirectionsCarOutlinedIcon, color: "#2563EB", backgroundColor: "#DBEAFE" },
   STOCK_MANAGEMENT: { icon: Inventory2OutlinedIcon, color: "#B45309", backgroundColor: "#FEF3C7" },
   WST_VERIFICATION: { icon: VerifiedOutlinedIcon, color: "#059669", backgroundColor: "#D1FAE5" },
+  VERIFICATION: { icon: VerifiedOutlinedIcon, color: "#144636",  backgroundColor: "#D1FAE5",},
 };
 
 export const applicationIcons: Record<string, ApplicationIcon> = {

@@ -7,6 +7,8 @@ import {
 } from "@mui/material";
 
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+
 import { Link } from "react-router-dom";
 
 import type { SvgIconComponent } from "@mui/icons-material";
