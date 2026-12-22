@@ -10,7 +10,7 @@ export const verificationOptions = [
         name: "Sales",
         description: "Review sales reports.",
         icon: PriceCheckOutlinedIcon,
-        path: "/verifications/sales"
+        path: "verifications/sales"
     },
     {
         id: "attendence",
@@ -18,7 +18,7 @@ export const verificationOptions = [
         name: "Attendence Verification",
         description: "Review attendence verification.",
         icon: AssessmentOutlinedIcon,
-        path: "/verifications/attendence"
+        path: "verifications/attendence"
     },
     {
         id: "wastage",
@@ -26,6 +26,6 @@ export const verificationOptions = [
         name: "Wastage verifications",
         description: "Review wastage verifications reports.",
         icon: AssessmentOutlinedIcon,
-        path: "/verifications/wastage"
+        path: "verifications/wastage"
     }
 ];

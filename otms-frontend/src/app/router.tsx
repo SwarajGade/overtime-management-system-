@@ -148,7 +148,7 @@ export const router = createBrowserRouter([
             ),
             children: [
               {
-                path: "verification/sales",
+                path: "verifications/sales",
                 element: <VerificationDetailPage title="Sale Verification" />,
               },
             ],
@@ -161,7 +161,7 @@ export const router = createBrowserRouter([
             ),
             children: [
               {
-                path: "verifications/attendance",
+                path: "verifications/attendence",
                 element: <VerificationDetailPage title="Attendance Verification" />,
               },
             ],
