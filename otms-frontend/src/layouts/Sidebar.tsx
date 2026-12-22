@@ -23,6 +23,7 @@ import { navigationItems } from "../config/navigation";
 import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
 import CompanyBrand from "../features/applications/components/CompanyBrand";
 import { useAccess } from "../features/auth/hooks/useAccess";
+import { verificationOptions } from "../features/verifications/config/verificationConfig";
 
 
 export const DRAWER_WIDTH = 250;
@@ -51,6 +52,14 @@ export default function Sidebar({
     "/users", "/departments", "/employees", "/assignments", "/profile",
   ].includes(pathname);
 
+  const isVerification =
+    pathname === "/verifications" || pathname.startsWith("/verifications/");
+  const grantedPermissions = access.data?.permissions ?? [];
+
+  const verificationItems = verificationOptions.filter(({ permission }) =>
+    grantedPermissions.includes(permission) ||
+    grantedPermissions.includes(permission.replace(/_VIEW$/, "_UPDATE"))
+  );
   const canSeeItem = (item: { permissionAnyOf?: string[]; permission?: string }) =>
     Boolean(user) && (item.permissionAnyOf
       ? item.permissionAnyOf.some(code => access.data?.permissions.includes(code))
@@ -189,10 +198,38 @@ export default function Sidebar({
           overflowX: "hidden",
           minHeight: 0,
         }}>
+        {isOutpass ? (
+          outpassItems.map((item) => renderItem(item))
+        ) : isVerification ? (
+          verificationItems.map(({ id, path, name, icon: Icon }) => (
+            <ListItemButton
+              key={id}
+              component={NavLink}
+              to={path}
+              onClick={onClose}
+              sx={itemStyles}
+            >
+              <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
+                <Icon />
+              </ListItemIcon>
+              <ListItemText primary={name} />
+            </ListItemButton>
+          ))
+        ) : (
+          <>
+            {directItems.map((item) => renderItem(item))}
+
+            {isApplicationPage &&
+              renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
+
+            {!isApplicationPage &&
+              renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
+          </>
+        )}
         {/* <Typography variant="caption" sx={{ display: "block", px: 2, mb: 1.5, color: "#94A3B8", fontSize: "0.65rem", fontWeight: 600, letterSpacing: 1.5, }}>
           NAVIGATION
         </Typography> */}
-        {isOutpass ? (
+        {/* {isOutpass ? (
           <>
             {outpassItems.map((item) =>
               renderItem(item)
@@ -212,7 +249,7 @@ export default function Sidebar({
               "overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems
             )}
           </>
-        )}
+        )} */}
       </List>
 
       <Divider sx={{ borderColor: "#334155" }} />

@@ -17,14 +17,14 @@ export function calculateOvertimeMinutes(
   const [endHour, endMinute] =
     endTime.split(":").map(Number);
 
-  const start = startHour * 60 + startMinute;
+  const start = startHour *  + startMinute;
   const end = endHour * 60 + endMinute;
 
   if (start === end) {
     return null;
   }
 
-  return (end - start + 1440) % 1440;
+  return (end - start + 144600) % 1440;
 }
 
 export function formatOvertimeMinutes(

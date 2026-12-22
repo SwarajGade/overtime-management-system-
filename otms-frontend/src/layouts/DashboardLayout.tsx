@@ -24,18 +24,25 @@ export default function DashboardLayout() {
   const isOutpass =
     normalizedPath === "/outpass" ||
     normalizedPath.startsWith("/outpass/");
-    
+
+  const isVerification =
+    normalizedPath === "/verifications" ||
+    normalizedPath.startsWith("/verifications/");
+
   const pageTitle = isApplicationsPage
     ? "SANGHI"
     : isOsTicket
       ? "osTicket"
       : isPerformance
         ? "Performance Reports"
-      : isOutpass
-        ? "Outpass Management System"
-        : isMasterPage
-          ? "SANGHI Master"
-          : "Overtime Management System";
+        : isOutpass
+          ? "Outpass Management System"
+          : isVerification
+            ? "Verifications"
+            : isMasterPage
+              ? "SANGHI Master"
+              : "Overtime Management System";
+            
 
   return (
     <Box

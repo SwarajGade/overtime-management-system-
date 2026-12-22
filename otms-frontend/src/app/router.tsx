@@ -47,6 +47,8 @@ const ApplicationManagementPage = lazy(() => import("../features/applications/pa
 const AuditLogsPage = lazy(() => import("../features/audit/pages/AuditLogsPage"));
 const OvertimeVerificationPage = lazy(() => import("../features/overtime/OvertimeVerificationPage"));
 const OutpassLandingRoute = lazy(() => import("../features/outpass/routes/OutpassLandingRoute"));
+const VerificationPage = lazy(() => import("../features/verifications/pages/VerificationPage"));
+const VerificationDetailPage = lazy(() => import("../features/verifications/pages/VerificationDetailPage"));
 
 function NotFoundPage() {
   return (
@@ -122,6 +124,60 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
               { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
             ]
+          },
+          {
+            element: (
+              <PermissionRoute
+                anyOf={[
+                  "SALE_VERIFICATION_VIEW",
+                  "SALE_VERIFICATION_UPDATE",
+                  "ATTENDANCE_VERIFICATION_VIEW",
+                  "ATTENDANCE_VERIFICATION_UPDATE",
+                  "WASTAGE_VERIFICATION_VIEW",
+                  "WASTAGE_VERIFICATION_UPDATE",
+                ]}
+              />
+            ),
+            children: [{ path: "verifications", element: <VerificationPage /> }],
+          },
+          {
+            element: (
+              <PermissionRoute
+                anyOf={["SALE_VERIFICATION_VIEW", "SALE_VERIFICATION_UPDATE"]}
+              />
+            ),
+            children: [
+              {
+                path: "verification/sales",
+                element: <VerificationDetailPage title="Sale Verification" />,
+              },
+            ],
+          },
+          {
+            element: (
+              <PermissionRoute
+                anyOf={["ATTENDANCE_VERIFICATION_VIEW", "ATTENDANCE_VERIFICATION_UPDATE"]}
+              />
+            ),
+            children: [
+              {
+                path: "verifications/attendance",
+                element: <VerificationDetailPage title="Attendance Verification" />,
+              },
+            ],
+          },
+          {
+            element: (
+              <PermissionRoute
+                anyOf={["WASTAGE_VERIFICATION_VIEW", "WASTAGE_VERIFICATION_UPDATE"]}
+              />
+            ),
+            children: [
+              {
+                path: "verifications/wastage",
+                element: <VerificationDetailPage title="Wastage Verification" />,
+              },
+            ],
           },
           {
             path: "outpass",
