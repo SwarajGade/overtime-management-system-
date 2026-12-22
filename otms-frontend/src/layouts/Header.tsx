@@ -19,12 +19,12 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { ROLE_LABELS } from "../config/constants";
-
 import CompanyBrand from "../features/applications/components/CompanyBrand";
+
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -40,7 +40,8 @@ export default function Header({
   const navigate = useNavigate();
 
   const { user, logout } = useAuth();
-
+  const { pathname } = useLocation();
+  const isApplicationsPage = pathname === "/";
   const [anchorEl, setAnchorEl] =
     useState<HTMLElement | null>(null);
 
@@ -102,20 +103,30 @@ export default function Header({
         {/* Company Branding or Application Title */}
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           {showCompanyBrand ? (
-            <CompanyBrand
-              size="small"
-              darkBackground={true}
-            />
+            <>
+              <Box
+                sx={
+                  isApplicationsPage
+                    ? { display: { xs: "block", md: "none" } }
+                    : undefined
+                }
+              >
+                <CompanyBrand size="small" darkBackground />
+              </Box>
+
+              {isApplicationsPage && (
+                <Typography
+                  variant="h6"
+                  sx={{ display: { xs: "none", md: "block" }, fontWeight: 600 }}
+                >
+                  Applications
+                </Typography>
+              )}
+            </>
           ) : (
             <Typography
               variant="h6"
-              sx={{
-                fontWeight: 600,
-                fontSize: {
-                  xs: "1rem",
-                  sm: "1.2rem",
-                },
-              }}
+              sx={{ fontWeight: 600, fontSize: { xs: "1rem", sm: "1.2rem" } }}
             >
               {title}
             </Typography>

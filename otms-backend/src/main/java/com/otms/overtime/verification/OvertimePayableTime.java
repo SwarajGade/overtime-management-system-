@@ -20,9 +20,9 @@ final class OvertimePayableTime {
         }
 
         LocalDateTime start = later(shiftEndAt, later(plannedStartAt, loginAt));
-        LocalDateTime end = plannedEndAt.isBefore(logoutAt) ? plannedEndAt : logoutAt;
+        // LocalDateTime end = plannedEndAt.isBefore(logoutAt) ? plannedEndAt : logoutAt;
 
-        return Math.toIntExact(Math.max(0, Duration.between(start, end).toMinutes()));
+        return Math.toIntExact(Math.max(0, Duration.between(start, logoutAt).toMinutes()));
     }
 
     private static LocalDateTime later(LocalDateTime first, LocalDateTime second) {
