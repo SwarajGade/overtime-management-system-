@@ -26,6 +26,9 @@ import { primaryMetrics } from "../config/dashboard.config";
 import type {
   DashboardSummary,
 } from "../types/dashboard.types";
+import { Link } from "react-router-dom";
+import { useAccess } from "../../auth/hooks/useAccess";
+
 
 export default function DashboardPage() {
 
@@ -62,7 +65,19 @@ export default function DashboardPage() {
   const data = invalidRange
     ? undefined
     : dashboard.data;
+  const access = useAccess();
+  const canViewRequests =
+    access.data?.permissions.includes("OT_REQUEST_VIEW") ?? false;
 
+  function requestsLink(status?: string) {
+    const params = new URLSearchParams();
+    if (fromDate) params.set("fromDate", fromDate);
+    if (toDate) params.set("toDate", toDate);
+    if (status) params.set("status", status);
+
+    const query = params.toString();
+    return query ? `/overtime/requests?${query}` : "/overtime/requests";
+  }
   return (
     <Stack spacing={3}>
 
@@ -152,22 +167,36 @@ export default function DashboardPage() {
                 ? (rawValue / 60).toFixed(2)
                 : rawValue;
 
-          return (
+          const status =
+            metric.key === "draftRequests"
+              ? "DRAFT"
+              : metric.key === "totalRequests"
+                ? undefined
+                : "APPROVED";
+
+          const card = (
             <StatCard
-              key={metric.key}
               label={metric.label}
               value={value}
               icon={metric.icon}
               color={metric.color}
-              backgroundColor={
-                metric.backgroundColor
-              }
+              backgroundColor={metric.backgroundColor}
               unit={metric.unit}
-              loading={
-                dashboard.isLoading &&
-                !invalidRange
-              }
+              loading={dashboard.isLoading && !invalidRange}
             />
+          );
+
+          return canViewRequests && !invalidRange ? (
+            <Box
+              key={metric.key}
+              component={Link}
+              to={requestsLink(status)}
+              sx={{ display: "block", color: "inherit", textDecoration: "none" }}
+            >
+              {card}
+            </Box>
+          ) : (
+            <Box key={metric.key}>{card}</Box>
           );
         })}
       </Box>

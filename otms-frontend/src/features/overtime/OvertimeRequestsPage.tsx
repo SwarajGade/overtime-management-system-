@@ -5,7 +5,7 @@ import {
 } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link , useSearchParams } from "react-router-dom";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
@@ -28,8 +28,10 @@ interface History {
   decidedAt: string;
 }
 
-const titles = { supervisor: "My OT Requests", production: "Production Approvals",
-  "general-manager": "General Manager Approvals", management: "Final Approvals" };
+const titles = {
+  supervisor: "My OT Requests", production: "Production Approvals",
+  "general-manager": "General Manager Approvals", management: "Final Approvals"
+};
 
 export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
   const access = useAccess();
@@ -42,10 +44,18 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
   const canReject = access.data?.permissions.includes(`${approvalPrefix}_REJECT`) ?? false;
   const client = useQueryClient();
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
-  const [filter, setFilter] = useState(mode === "supervisor" ? "" : "pending");
-  const [fromDate, setFromDate] = useState(getTodayDate());
-  const [toDate, setToDate] = useState(getTodayDate());
-  const [selected, setSelected] = useState<number | null>(null);
+  const [searchParams] = useSearchParams();
+  const requestedStatus = searchParams.get("status");
+  const [filter, setFilter] = useState(() => {
+    if (mode !== "supervisor") return "pending";
+    return requestedStatus && Object.prototype.hasOwnProperty.call(statuses, requestedStatus) ? requestedStatus : "";
+  });
+  const [fromDate, setFromDate] = useState(() =>
+    mode === "supervisor" ? searchParams.get("fromDate") ?? getTodayDate() : getTodayDate()
+  );
+  const [toDate, setToDate] = useState(() =>
+    mode === "supervisor" ? searchParams.get("toDate") ?? getTodayDate() : getTodayDate()
+  ); const [selected, setSelected] = useState<number | null>(null);
   const [action, setAction] = useState<Action | null>(null);
   const [remarks, setRemarks] = useState("");
   const [notice, setNotice] = useState("");
@@ -103,7 +113,8 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
     { field: "departmentName", headerName: "Department", flex: 1, minWidth: 150 },
     { field: "supervisorName", headerName: "Supervisor", width: 145 },
     { field: "status", headerName: "Status", width: 220, valueFormatter: (value: keyof typeof statuses) => statuses[value] },
-    { field: "totalEmployees", headerName: "Employees", width: 220,
+    {
+      field: "totalEmployees", headerName: "Employees", width: 220,
       renderCell: ({ row, hasFocus }) => {
         const firstEmployee = row.employees[0];
         if (!firstEmployee) return row.totalEmployees || "—";
@@ -118,16 +129,19 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
           </Typography>
           {remaining > 0 && <span style={{ flexShrink: 0 }}>+{remaining}</span>}
         </Button>;
-      } },
+      }
+    },
     { field: "totalOvertimeMinutes", headerName: "OT Hours", width: 100, valueFormatter: (value: number) => (value / 60).toFixed(2) },
-    { field: "actions", headerName: "Actions", width: 100, renderCell: ({ row }) =>
-      <Button aria-label={`Review request ${row.id}`} onClick={() => openRequest(row.id)}>Review</Button> },
+    {
+      field: "actions", headerName: "Actions", width: 100, renderCell: ({ row }) =>
+        <Button aria-label={`Review request ${row.id}`} onClick={() => openRequest(row.id)}>Review</Button>
+    },
   ];
   const request = detail.data;
   const draft = !approval && request?.status === "DRAFT";
   const pendingStatus = mode === "production" ? "PENDING_PRODUCTION_APPROVAL"
     : mode === "general-manager" ? "PENDING_GENERAL_MANAGER_APPROVAL"
-    : "PENDING_MANAGEMENT_APPROVAL";
+      : "PENDING_MANAGEMENT_APPROVAL";
   const canDecide = approval && request?.status === pendingStatus;
   const confirmDraft = action === "submit" || action === "delete";
   const decisionAction = action === "APPROVED" || action === "REJECTED";
@@ -145,26 +159,26 @@ export default function OvertimeRequestsPage({ mode }: { mode: Mode }) {
             <Alert severity="error" sx={{ mb: 2 }}>The end date must follow the start date.</Alert>
           )}
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mb: 2 }}>
-          <TextField select label="Status" value={filter} size="small" sx={{ minWidth: 240 }}
-            onChange={(event) => {
-              setFilter(event.target.value);
-              setPagination((model) => ({ ...model, page: 0 }));
-            }}>
-            {approval && <MenuItem value="pending">Pending my approval</MenuItem>}
-            <MenuItem value="">All requests</MenuItem>
-            {Object.entries(statuses).filter(([value]) => !approval || value !== "DRAFT")
-              .map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
-          </TextField>
-          <TextField type="date" label="From" size="small" value={fromDate}
-            slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => {
-              setFromDate(event.target.value);
-              setPagination((model) => ({ ...model, page: 0 }));
-            }} />
-          <TextField type="date" label="To" size="small" value={toDate}
-            slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => {
-              setToDate(event.target.value);
-              setPagination((model) => ({ ...model, page: 0 }));
-            }} />
+            <TextField select label="Status" value={filter} size="small" sx={{ minWidth: 240 }}
+              onChange={(event) => {
+                setFilter(event.target.value);
+                setPagination((model) => ({ ...model, page: 0 }));
+              }}>
+              {approval && <MenuItem value="pending">Pending my approval</MenuItem>}
+              <MenuItem value="">All requests</MenuItem>
+              {Object.entries(statuses).filter(([value]) => !approval || value !== "DRAFT")
+                .map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+            </TextField>
+            <TextField type="date" label="From" size="small" value={fromDate}
+              slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => {
+                setFromDate(event.target.value);
+                setPagination((model) => ({ ...model, page: 0 }));
+              }} />
+            <TextField type="date" label="To" size="small" value={toDate}
+              slotProps={{ inputLabel: { shrink: true } }} onChange={(event) => {
+                setToDate(event.target.value);
+                setPagination((model) => ({ ...model, page: 0 }));
+              }} />
           </Stack>
           <DataGrid rows={requests.data?.content ?? []} columns={columns} loading={requests.isFetching}
             rowCount={requests.data?.totalElements ?? 0} paginationMode="server" paginationModel={pagination}
