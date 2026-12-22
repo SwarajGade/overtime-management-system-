@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridColumnVisibilityModel, } from "@mui/x-data-grid";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import PageHeader from "../../components/common/PageHeader";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
@@ -187,10 +187,10 @@ export default function EmployeesPage() {
     enabled: !!department,
     queryFn: async ({ signal }) => (await apiClient.get<ApiResponse<EmployeeFilterOption[]>>(
       "/employees/filter-options", {
-        signal, params: {
-          departmentId: department,
-          mainKarigerId: mainKarigerFilter || undefined,
-        }
+      signal, params: {
+        departmentId: department,
+        mainKarigerId: mainKarigerFilter || undefined,
+      }
     },
     )).data.data,
   });
@@ -316,7 +316,15 @@ export default function EmployeesPage() {
       </>
     ),
   });
-
+  const [columnVisibility, setColumnVisibility] =
+    useState<GridColumnVisibilityModel>(() => {
+      try {
+        const saved = localStorage.getItem("employees.columnVisibility");
+        return saved ? JSON.parse(saved) : {};
+      } catch {
+        return {};
+      }
+    });
   const current = editor && editor.mode !== "create" ? editor.employee : null;
   const choices = (departments.data ?? []).filter((option) => option.active && option.id !== current?.departmentId);
   const needsDepartment = editor?.mode === "create" || editor?.mode === "transfer";
@@ -426,6 +434,12 @@ export default function EmployeesPage() {
             </Box>
           </Stack>
           <DataGrid rows={employees.data?.content ?? []} columns={columns}
+            showToolbar
+            columnVisibilityModel={columnVisibility}
+            onColumnVisibilityModelChange={(model) => {
+              setColumnVisibility(model);
+              localStorage.setItem("employees.columnVisibility", JSON.stringify(model));
+            }}
             rowCount={employees.data?.totalElements ?? 0} loading={employees.isFetching}
             paginationMode="server" paginationModel={pagination} onPaginationModelChange={setPagination}
             pageSizeOptions={pageSizes} disableColumnSorting disableColumnFilter disableColumnMenu
