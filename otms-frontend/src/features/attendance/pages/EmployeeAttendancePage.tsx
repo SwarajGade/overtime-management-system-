@@ -74,6 +74,15 @@ import type {
   EmployeeAttendanceStatus,
 } from "../types/attendanceTypes";
 
+import { useQuery } from "@tanstack/react-query";
+
+import { apiClient } from "../../../services/apiClient";
+
+import type {
+  ApiResponse,
+  PageResponse,
+} from "../../../types/api.types";
+
 type AttendanceTab =
   | "records"
   | "verification"
@@ -86,13 +95,7 @@ function defaultFilters(): Filters {
   };
 }
 
-interface EmployeeAttendancePageProps {
-  departments?: DepartmentOption[];
-}
-
-export default function EmployeeAttendancePage({
-  departments = [],
-}: EmployeeAttendancePageProps) {
+export default function EmployeeAttendancePage() {
   const access = useAccess();
 
   const permissions = access.data?.permissions ?? [];
@@ -112,6 +115,55 @@ export default function EmployeeAttendancePage({
   const canViewVerification =
     canImport ||
     permissions.includes("ATTENDANCE_VERIFICATION_VIEW");
+
+  // Fetch department master data for attendance filters.
+  const departmentsQuery = useQuery({
+    queryKey: ["departments", "attendance-options"],
+
+    queryFn: async ({ signal }): Promise<DepartmentOption[]> => {
+      const departments: DepartmentOption[] = [];
+      let page = 0;
+
+      while (true) {
+        const response = await apiClient.get<
+          ApiResponse<PageResponse<DepartmentOption>>
+        >("/departments", {
+          signal,
+          params: {
+            page,
+            size: 100,
+            sort: "id,asc",
+          },
+        });
+
+        const result = response.data.data;
+
+        departments.push(...result.content);
+
+        if (
+          result.content.length === 0 ||
+          departments.length >= result.totalElements
+        ) {
+          break;
+        }
+
+        page++;
+      }
+
+      return departments.sort((first, second) =>
+        first.name.localeCompare(second.name, undefined, {
+          numeric: true,
+        }),
+      );
+    },
+
+    enabled: canView || canExport,
+
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Department options for records and reports.
+  const departments = departmentsQuery.data ?? [];
 
   const availableTabs: AttendanceTab[] = [];
 
@@ -385,6 +437,12 @@ export default function EmployeeAttendancePage({
             ))}
           </Box>
 
+          {/* Department loading error */}
+          {departmentsQuery.isError && (
+            <Alert severity="warning">
+              Unable to retrieve departments.
+            </Alert>
+          )}
           {/* Search and filters */}
 
           <AttendanceFilters
