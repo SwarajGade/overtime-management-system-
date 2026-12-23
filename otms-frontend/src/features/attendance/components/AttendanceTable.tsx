@@ -1,28 +1,28 @@
 import {
-    Chip,
-    IconButton,
-    Paper,
-    Tooltip,
+  Chip,
+  IconButton,
+  Paper,
+  Tooltip,
 } from "@mui/material";
 
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 import {
-    DataGrid,
-    type GridColDef,
-    type GridPaginationModel,
+  DataGrid,
+  type GridColDef,
+  type GridPaginationModel,
 } from "@mui/x-data-grid";
 
 import type {
-    EmployeeAttendance,
+  EmployeeAttendance,
 } from "../types/attendanceTypes";
 
 import {
-    ATTENDANCE_STATUS_COLORS,
-    ATTENDANCE_STATUS_LABELS,
-    formatAttendanceDate,
-    formatDuration,
-    formatPunchTime,
+  ATTENDANCE_STATUS_COLORS,
+  ATTENDANCE_STATUS_LABELS,
+  formatAttendanceDate,
+  formatDuration,
+  formatPunchTime,
 } from "../utils/attendanceUtils";
 
 interface AttendanceTableProps {
@@ -45,6 +45,15 @@ export default function AttendanceTable({
   onView,
 }: AttendanceTableProps) {
   const columns: GridColDef<EmployeeAttendance>[] = [
+    {
+      field: "employeeId",
+      headerName: "Employee Code",
+      width: 130,
+      align: "left",
+      headerAlign: "left",
+      sortable: true,
+      renderCell: ({ row }) => row.employeeId ?? "—",
+    },
     {
       field: "employeeName",
       headerName: "Employee Name",

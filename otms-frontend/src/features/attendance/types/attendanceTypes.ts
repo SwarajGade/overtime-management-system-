@@ -6,7 +6,7 @@ export type EmployeeAttendanceStatus =
 
 export interface EmployeeAttendance {
   id: number;
-  employeeId: number;
+  employeeId: number | null;
   employeeName: string;
   departmentId: number;
   departmentName: string;
