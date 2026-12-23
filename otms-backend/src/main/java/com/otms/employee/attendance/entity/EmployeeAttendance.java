@@ -42,4 +42,11 @@ public class EmployeeAttendance {
 
     @Column(name = "imported_at", nullable = false)
     private Instant importedAt;
+
+    @Column(name = "updated_by")
+    private Long updatedBy;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+    
 }
