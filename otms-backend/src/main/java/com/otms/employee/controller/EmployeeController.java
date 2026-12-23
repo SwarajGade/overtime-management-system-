@@ -8,6 +8,7 @@ import com.otms.employee.service.EmployeeService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ import com.otms.sanghi.security.PermissionCodes;
 @RestController
 @RequestMapping("/api/v1/employees")
 @RequiredArgsConstructor
+@Slf4j
 public class EmployeeController {
 
         private final EmployeeService employeeService;
@@ -36,10 +38,9 @@ public class EmployeeController {
         @PostMapping(path = "/import", consumes = "multipart/form-data")
         @PreAuthorize("hasAuthority('" + PermissionCodes.EMPLOYEE_IMPORT + "')")
         public ApiResponse<EmployeeImportResult> importEmployees(
-                        @RequestParam Long departmentId,
                         @RequestPart("file") MultipartFile file) {
                 return ApiResponse.success("Employee import completed",
-                                employeeImportService.importRoster(departmentId, file));
+                                employeeImportService.importRoster(file));
         }
 
         @GetMapping("/main-karigers")

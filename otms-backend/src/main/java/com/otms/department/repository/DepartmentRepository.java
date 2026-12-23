@@ -37,4 +37,6 @@ public interface DepartmentRepository
     Optional<Department> findByIdAndActiveTrue(
             Long id
     );
+    
+    Optional<Department> findByCodeIgnoreCase(String code);
 }

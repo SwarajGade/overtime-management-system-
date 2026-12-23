@@ -81,7 +81,6 @@ export default function EmployeesPage() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
-  const [importDepartment, setImportDepartment] = useState("");
   const [importResult, setImportResult] = useState<{ created: number; skipped: number; warnings: string[] } | null>(null);
   const [mainDepartment, setMainDepartment] = useState("");
   const [isMainKariger, setIsMainKariger] = useState(false);
@@ -114,17 +113,69 @@ export default function EmployeesPage() {
     })).data.data,
   });
 
+  // const departments = useQuery({
+  //   queryKey: ["departments", "employee-options"],
+  //   queryFn: async ({ signal }) => {
+  //     const options: DepartmentOption[] = [];
+  //     for (let page = 0; ; page += 1) {
+  //       const { data } = await apiClient.get<ApiResponse<PageResponse<DepartmentOption>>>("/departments", {
+  //         signal, params: { page, size: 100, sort: "id,asc" },
+  //       });
+  //       options.push(...data.data.content);
+  //       if (data.data.last) return options;
+  //     }
+  //   },
+  // });
+
   const departments = useQuery({
     queryKey: ["departments", "employee-options"],
+
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+
     queryFn: async ({ signal }) => {
       const options: DepartmentOption[] = [];
-      for (let page = 0; ; page += 1) {
-        const { data } = await apiClient.get<ApiResponse<PageResponse<DepartmentOption>>>("/departments", {
-          signal, params: { page, size: 100, sort: "id,asc" },
+
+      const pageSize = 100;
+      const maxPages = 100;
+
+      for (let page = 0; page < maxPages; page++) {
+        const { data } = await apiClient.get<
+          ApiResponse<{
+            content: DepartmentOption[];
+            last?: boolean;
+            totalPages?: number;
+            page?: {
+              totalPages: number;
+            };
+          }>
+        >("/departments", {
+          signal,
+          params: {
+            page,
+            size: pageSize,
+            sort: "id,asc",
+          },
         });
-        options.push(...data.data.content);
-        if (data.data.last) return options;
+
+        const result = data.data;
+
+        options.push(...result.content);
+
+        const totalPages =
+          result.page?.totalPages ?? result.totalPages;
+
+        if (
+          result.last === true ||
+          result.content.length === 0 ||
+          (typeof totalPages === "number" &&
+            page + 1 >= totalPages)
+        ) {
+          return options;
+        }
       }
+
+      throw new Error("Department pagination limit exceeded.");
     },
   });
 
@@ -199,20 +250,44 @@ export default function EmployeesPage() {
 
   const importEmployees = useMutation({
     mutationFn: async () => {
-      if (!importFile || !importDepartment) throw new Error("Select a department and Excel file.");
+      if (!importFile) {
+        throw new Error("Choose an Excel file.");
+      }
+
       const form = new FormData();
-      form.append("departmentId", importDepartment);
       form.append("file", importFile);
-      const response = await apiClient.post<ApiResponse<{ created: number; skipped: number; warnings: string[] }>>(
-        "/employees/import", form,
-      );
+
+      const response = await apiClient.post<
+        ApiResponse<{
+          created: number;
+          skipped: number;
+          warnings: string[];
+        }>
+      >("/employees/import", form, {
+        timeout: 300_000,
+      });
+
       return response.data.data;
     },
+
+    retry: false,
+
     onSuccess: async (result) => {
       setImportResult(result);
-      setMessage(`Imported ${result.created} employees; skipped ${result.skipped}.`);
+
+      setMessage(
+        `Imported ${result.created} employees; skipped ${result.skipped}.`
+      );
+
       resetPage();
-      await client.invalidateQueries({ queryKey: employeeKey });
+
+      await client.invalidateQueries({
+        queryKey: employeeKey,
+      });
+    },
+
+    onError: (error) => {
+      console.error("Employee import failed:", error);
     },
   });
 
@@ -502,9 +577,6 @@ export default function EmployeesPage() {
         setImportOpen={setImportOpen}
         importEmployees={importEmployees}
         importResult={importResult}
-        importDepartment={importDepartment}
-        setImportDepartment={setImportDepartment}
-        departments={departments}
         importFile={importFile}
         setImportFile={setImportFile}
       />
