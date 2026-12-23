@@ -43,6 +43,10 @@ public final class PermissionCodes {
     public static final String WORKFORCE_SCOPE_ALL = "WORKFORCE_SCOPE_ALL";
     public static final String ASSIGNMENT_SCOPE_ALL_READ = "ASSIGNMENT_SCOPE_ALL_READ";
 
+    public static final String EMPLOYEE_ATTENDANCE_VIEW = "EMPLOYEE_ATTENDANCE_VIEW";
+    public static final String EMPLOYEE_ATTENDANCE_UPDATE = "EMPLOYEE_ATTENDANCE_UPDATE";
+    public static final String EMPLOYEE_ATTENDANCE_EXPORT = "EMPLOYEE_ATTENDANCE_EXPORT";
+
     // Overtime management
     public static final String OT_DASHBOARD_VIEW = "OT_DASHBOARD_VIEW";
     public static final String OT_REQUEST_VIEW = "OT_REQUEST_VIEW";
@@ -115,4 +119,5 @@ public final class PermissionCodes {
     public static final String ATTENDANCE_VERIFICATION_UPDATE = "ATTENDANCE_VERIFICATION_UPDATE";
     public static final String WASTAGE_VERIFICATION_VIEW = "WASTAGE_VERIFICATION_VIEW";
     public static final String WASTAGE_VERIFICATION_UPDATE = "WASTAGE_VERIFICATION_UPDATE";
+
 }

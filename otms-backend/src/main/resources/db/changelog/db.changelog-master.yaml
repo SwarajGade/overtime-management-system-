@@ -187,3 +187,9 @@ databaseChangeLog:
   - include:
       file: changes/061-remove-legacy-user-role.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/062-create-employee-attendance.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/063-employee-attendance-permissions.sql
+      relativeToChangelogFile: true

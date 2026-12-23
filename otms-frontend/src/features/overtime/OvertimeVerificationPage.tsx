@@ -115,7 +115,7 @@ export default function OvertimeVerificationPage() {
   }
 
   return <Stack spacing={2}>
-    <PageHeader title="OT Verification" />
+    <PageHeader title="OT Generation" />
     <Typography color="text.secondary">Import Excel attendance or enter completed hours after final approval. Completed OT is the overlap of approved OT times and login/logout times. Earnings use monthly salary ÷ 208 × completed hours.</Typography>
     {notice && <Alert severity="success" onClose={() => setNotice("")}>{notice}</Alert>}
     {validationError && <Alert severity="error">{validationError}</Alert>}
@@ -146,7 +146,7 @@ export default function OvertimeVerificationPage() {
         )}
 
         {exportExcel.isError && (
-          <Alert severity="error">Could not download the OT verification report.</Alert>
+          <Alert severity="error">Could not download the OT Generation report.</Alert>
         )}
         {!detail.data.verified && canUpdate && <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <Button variant="outlined" component="label" disabled={importFile.isPending}>

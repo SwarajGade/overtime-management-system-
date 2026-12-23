@@ -24,7 +24,11 @@ import { outpassNavigationItems } from "../features/outpass/config/outpassNaviga
 import CompanyBrand from "../features/applications/components/CompanyBrand";
 import { useAccess } from "../features/auth/hooks/useAccess";
 import { verificationOptions } from "../features/verifications/config/verificationConfig";
-
+import {
+  isApplicationRoute,
+  matchesRoute,
+  normalizePath,
+} from "../config/applicationRoutes";
 
 export const DRAWER_WIDTH = 250;
 
@@ -40,20 +44,39 @@ export default function Sidebar({
   const { user, logout } = useAuth();
   const access = useAccess();
   const { pathname } = useLocation();
+
+  const normalizedPath = normalizePath(pathname);
+
   const [expanded, setExpanded] = useState({
     master: false,
     overtime: false,
   });
-  const isOutpass =
-    pathname === "/outpass" ||
-    pathname.startsWith("/outpass/");
-  const isApplicationPage = pathname === "/" || [
-    "/roles", "/permissions", "/applications/manage", "/audit-logs",
-    "/users", "/departments", "/employees", "/assignments", "/profile",
-  ].includes(pathname);
 
-  const isVerification =
-    pathname === "/verifications" || pathname.startsWith("/verifications/");
+  /**
+   * Determines whether the current page
+   * belongs to the Outpass module.
+   */
+  const isOutpass = matchesRoute(
+    normalizedPath,
+    "/outpass",
+  );
+
+  /**
+   * Determines whether the current page
+   * belongs to Applications or Master.
+   */
+  const isApplicationPage = isApplicationRoute(
+    normalizedPath,
+  );
+
+  /**
+   * Determines whether the current page
+   * belongs to the Verification module.
+   */
+  const isVerification = matchesRoute(
+    normalizedPath,
+    "/verifications",
+  );
   const grantedPermissions = access.data?.permissions ?? [];
 
   const verificationItems = verificationOptions.filter(({ permission }) =>
@@ -72,15 +95,37 @@ export default function Sidebar({
   const masterItems = items.filter((item) => item.section === "master");
   const overtimeItems = items.filter((item) => item.section === "overtime");
 
+  /**
+   * Automatically expands the appropriate sidebar
+   * section when navigating between pages.
+   */
   useEffect(() => {
-    const current = navigationItems.find((item) => item.path === pathname);
-    const section = current?.section ||
-      (pathname.startsWith("/overtime/") || pathname.startsWith("/approvals/")
-        ? "overtime" : undefined);
+    const current = navigationItems.find((item) =>
+      matchesRoute(normalizedPath, item.path),
+    );
+
+    const section =
+      current?.section ??
+      (isApplicationPage
+        ? "master"
+        : matchesRoute(normalizedPath, "/overtime") ||
+          matchesRoute(normalizedPath, "/approvals")
+          ? "overtime"
+          : undefined);
+
     if (section) {
-      setExpanded((previous) => ({ ...previous, [section]: true }));
+      setExpanded((previous) => {
+        if (previous[section]) {
+          return previous;
+        }
+
+        return {
+          ...previous,
+          [section]: true,
+        };
+      });
     }
-  }, [pathname]);
+  }, [normalizedPath, isApplicationPage]);
 
   const itemStyles = {
     borderRadius: 2,
@@ -141,25 +186,68 @@ export default function Sidebar({
   }
 
 
-  function renderSection(key: "master" | "overtime", label: string,
-    Icon: typeof BusinessOutlinedIcon, sectionItems: typeof items) {
-    if (!sectionItems.length) return null;
+  /**
+   * Renders a collapsible sidebar navigation section.
+   */
+  function renderSection(
+    key: "master" | "overtime",
+    label: string,
+    Icon: typeof BusinessOutlinedIcon,
+    sectionItems: typeof items,
+  ) {
+    if (!sectionItems.length) {
+      return null;
+    }
+
     const isOpen = expanded[key];
-    const isActive = sectionItems.some((item) => item.path === pathname);
-    return <Box key={key}>
-      <ListItemButton onClick={() => setExpanded((previous) => ({ ...previous, [key]: !previous[key] }))}
-        aria-expanded={isOpen}
-        sx={{ ...itemStyles, color: isActive ? "#FFFFFF" : "#CBD5E1", fontWeight: isActive ? 600 : 400 }}>
-        <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}><Icon /></ListItemIcon>
-        <ListItemText primary={label} />
-        {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-      </ListItemButton>
-      <Collapse in={isOpen} timeout="auto" unmountOnExit>
-        <List component="div" disablePadding>
-          {sectionItems.map((item) => renderItem(item, true))}
-        </List>
-      </Collapse>
-    </Box>;
+
+    const isActive = sectionItems.some((item) =>
+      matchesRoute(normalizedPath, item.path),
+    );
+
+    return (
+      <Box key={key}>
+        <ListItemButton
+          onClick={() =>
+            setExpanded((previous) => ({
+              ...previous,
+              [key]: !previous[key],
+            }))
+          }
+          aria-expanded={isOpen}
+          sx={{
+            ...itemStyles,
+            color: isActive ? "#FFFFFF" : "#CBD5E1",
+            fontWeight: isActive ? 600 : 400,
+          }}
+        >
+          <ListItemIcon
+            sx={{
+              color: "inherit",
+              minWidth: 40,
+            }}
+          >
+            <Icon />
+          </ListItemIcon>
+
+          <ListItemText primary={label} />
+
+          {isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        </ListItemButton>
+
+        <Collapse
+          in={isOpen}
+          timeout="auto"
+          unmountOnExit
+        >
+          <List component="div" disablePadding>
+            {sectionItems.map((item) =>
+              renderItem(item, true),
+            )}
+          </List>
+        </Collapse>
+      </Box>
+    );
   }
 
   const drawerContent = (

@@ -13,7 +13,7 @@ import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined"
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
-
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 
 interface NavigationItem {
   label: string;
@@ -89,6 +89,18 @@ export const navigationItems: NavigationItem[] = [
     permission: "EMPLOYEE_VIEW",
   },
   {
+    label: "Employee Attendance",
+    path: "/master/employee-attendance",
+    icon: CalendarMonthOutlinedIcon,
+    section: "master",
+    permissionAnyOf: [
+      "EMPLOYEE_ATTENDANCE_VIEW",
+      "EMPLOYEE_ATTENDANCE_EXPORT",
+      "ATTENDANCE_VERIFICATION_VIEW",
+      "ATTENDANCE_VERIFICATION_UPDATE",
+    ],
+  },
+  {
     label: "Assignments",
     path: "/assignments",
     icon: AccountTreeOutlinedIcon,
@@ -138,7 +150,7 @@ export const navigationItems: NavigationItem[] = [
     section: "overtime",
   },
   {
-    label: "OT Verification",
+    label: "OT Generation",
     path: "/approvals/verification",
     icon: VerifiedOutlinedIcon,
     permission: "OT_VERIFICATION_VIEW",

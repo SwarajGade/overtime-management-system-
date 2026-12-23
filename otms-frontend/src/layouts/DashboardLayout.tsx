@@ -1,34 +1,57 @@
-import { Suspense, useState } from "react";
 import { Box } from "@mui/material";
+import { Suspense, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import LoadingSpinner from "../components/common/LoadingSpinner";
-import Sidebar from "./Sidebar";
-import Header from "./Header";
 
+import LoadingSpinner from "../components/common/LoadingSpinner";
+import Header from "./Header";
+import Sidebar from "./Sidebar";
+
+import {
+  isMasterRoute,
+  matchesRoute,
+  normalizePath,
+} from "../config/applicationRoutes";
 
 const LAUNCHER_ROUTES = new Set(["/osticket"]);
-const MASTER_ROUTES = new Set([
-  "/roles", "/permissions", "/applications/manage", "/audit-logs",
-  "/users", "/departments", "/employees", "/assignments", "/profile",
-]);
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
+
   const [mobileOpen, setMobileOpen] = useState(false);
-  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+
+  const normalizedPath = normalizePath(pathname);
+
+  // Application launcher
   const isApplicationsPage = normalizedPath === "/";
-  const isMasterPage = MASTER_ROUTES.has(normalizedPath);
+
+  // Master module
+  const isMasterPage = isMasterRoute(normalizedPath);
+
+  // External application pages
   const isOsTicket = normalizedPath === "/osticket";
-  const isPerformance = normalizedPath === "/performance" || normalizedPath.startsWith("/performance/");
-  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath) || isPerformance;
-  const isOutpass =
-    normalizedPath === "/outpass" ||
-    normalizedPath.startsWith("/outpass/");
 
-  const isVerification =
-    normalizedPath === "/verifications" ||
-    normalizedPath.startsWith("/verifications/");
+  const isPerformance = matchesRoute(
+    normalizedPath,
+    "/performance",
+  );
 
+  const isLauncher =
+    LAUNCHER_ROUTES.has(normalizedPath) ||
+    isPerformance;
+
+  // Outpass module
+  const isOutpass = matchesRoute(
+    normalizedPath,
+    "/outpass",
+  );
+
+  // Verification module
+  const isVerification = matchesRoute(
+    normalizedPath,
+    "/verifications",
+  );
+
+  // Determine application header title
   const pageTitle = isApplicationsPage
     ? "SANGHI"
     : isOsTicket
@@ -42,7 +65,6 @@ export default function DashboardLayout() {
             : isMasterPage
               ? "SANGHI Master"
               : "Overtime Management System";
-            
 
   return (
     <Box
@@ -84,7 +106,8 @@ export default function DashboardLayout() {
         <Box
           component="main"
           sx={{
-            flexGrow: 1, minWidth: 0,
+            flexGrow: 1,
+            minWidth: 0,
             boxSizing: "border-box",
             backgroundColor: "#F1F5F9",
             p: {
@@ -93,10 +116,10 @@ export default function DashboardLayout() {
             },
             ...(isLauncher
               ? {
-                maxWidth: 1400,
-                mx: "auto",
-                width: "100%",
-              }
+                  maxWidth: 1400,
+                  mx: "auto",
+                  width: "100%",
+                }
               : {}),
           }}
         >
@@ -105,6 +128,6 @@ export default function DashboardLayout() {
           </Suspense>
         </Box>
       </Box>
-    </Box >
+    </Box>
   );
 }

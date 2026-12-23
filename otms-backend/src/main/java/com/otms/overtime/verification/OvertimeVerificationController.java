@@ -62,7 +62,7 @@ public class OvertimeVerificationController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('OT_VERIFICATION_VIEW')")
     public ApiResponse<Detail> detail(@PathVariable Long id) {
-        return ApiResponse.success("OT verification details", service.detail(id));
+        return ApiResponse.success("OT Generation details", service.detail(id));
     }
 
     @PostMapping("/{id}")

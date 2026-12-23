@@ -1,6 +1,6 @@
 
-import PriceCheckOutlinedIcon from "@mui/icons-material/PriceCheckOutlined";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import PriceCheckOutlinedIcon from "@mui/icons-material/PriceCheckOutlined";
 
 export const verificationOptions = [
 
@@ -18,7 +18,7 @@ export const verificationOptions = [
         name: "Attendence Verification",
         description: "Review attendence verification.",
         icon: AssessmentOutlinedIcon,
-        path: "verifications/attendence"
+        path: "attendence"
     },
     {
         id: "wastage",

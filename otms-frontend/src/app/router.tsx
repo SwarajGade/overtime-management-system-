@@ -19,7 +19,6 @@ import PermissionRoute from "../routes/PermissionRoute";
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
 
-
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
 const ChangePasswordPage = lazy(() => import("../features/auth/pages/ChangePasswordPage"));
@@ -49,6 +48,8 @@ const OvertimeVerificationPage = lazy(() => import("../features/overtime/Overtim
 const OutpassLandingRoute = lazy(() => import("../features/outpass/routes/OutpassLandingRoute"));
 const VerificationPage = lazy(() => import("../features/verifications/pages/VerificationPage"));
 const VerificationDetailPage = lazy(() => import("../features/verifications/pages/VerificationDetailPage"));
+const AttendanceVerificationPage = lazy(() => import("../features/verifications/pages/AttendanceVerificationPage"));
+const EmployeeAttendancePage = lazy(() => import("../features/attendance/pages/EmployeeAttendancePage"),);
 
 function NotFoundPage() {
   return (
@@ -162,7 +163,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "verifications/attendence",
-                element: <VerificationDetailPage title="Attendance Verification" />,
+                element: <AttendanceVerificationPage />,
               },
             ],
           },
@@ -250,6 +251,25 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission="EMPLOYEE_VIEW" />, children: [
               { path: "employees", element: <EmployeesPage /> },
             ]
+          },
+          // Employee Attendance - Master
+          {
+            element: (
+              <PermissionRoute
+                anyOf={[
+                  "EMPLOYEE_ATTENDANCE_VIEW",
+                  "EMPLOYEE_ATTENDANCE_EXPORT",
+                  "ATTENDANCE_VERIFICATION_VIEW",
+                  "ATTENDANCE_VERIFICATION_UPDATE",
+                ]}
+              />
+            ),
+            children: [
+              {
+                path: "master/employee-attendance",
+                element: <EmployeeAttendancePage />,
+              },
+            ],
           },
           {
             path: "profile",
