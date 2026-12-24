@@ -1,5 +1,4 @@
 
-import { useState, type FormEvent } from "react";
 import {
   Alert,
   Box,
@@ -17,6 +16,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useState, type FormEvent } from "react";
 
 import {
   useMutation,
@@ -32,8 +32,8 @@ import {
 
 import PageHeader from "../../components/common/PageHeader";
 import { apiClient } from "../../services/apiClient";
-import { getErrorMessage } from "../../utils/errorUtils";
 import { getTodayDate } from "../../utils/dateUtils";
+import { getErrorMessage } from "../../utils/errorUtils";
 import { useAccess } from "../auth/hooks/useAccess";
 
 import {
@@ -44,9 +44,9 @@ import {
 } from "./overtimeApi";
 import { OT_API, OT_CONFIG } from "./overtimeEditorConfig";
 import {
-  defaultOtStart,
   calculateEndTime,
   calculateOvertimeHours,
+  defaultOtStart,
   formatDisplayTime,
   isNextDay,
 } from "./overtimeTime";
@@ -120,9 +120,9 @@ function initializeOvertimeDetails(
 
   const savedHours = firstEmployee
     ? calculateOvertimeHours(
-        firstEmployee.otStartAt.slice(11, 16),
-        firstEmployee.otEndAt.slice(11, 16),
-      )
+      firstEmployee.otStartAt.slice(11, 16),
+      firstEmployee.otEndAt.slice(11, 16),
+    )
     : OT_CONFIG.DEFAULT_HOURS;
 
   return {
@@ -843,6 +843,10 @@ function Editor({ draft }: EditorProps) {
         signal,
         { active: true },
       ),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: false,
+
   });
 
   const backdatePolicy = useQuery({
