@@ -12,37 +12,21 @@ public class OutpassTypeMapper {
             OutpassType outpassType) {
 
         return new OutpassTypeResponse(
-
                 outpassType.getId(),
-
                 outpassType.getCode(),
-
                 outpassType.getName(),
-
                 outpassType.getDescription(),
-
                 outpassType.getColorCode(),
-
                 outpassType.getMovementType(),
-
                 outpassType.getDefaultDurationMinutes(),
-
                 outpassType.getMaxDurationMinutes(),
-
                 outpassType.isApprovalRequired(),
-
                 outpassType.isVerificationRequired(),
-
                 outpassType.isReturnRequired(),
-
                 outpassType.isReasonRequired(),
-
                 outpassType.isActive(),
-
                 outpassType.getCreatedAt(),
-
                 outpassType.getUpdatedAt(),
-
                 outpassType.getVersion());
     }
 }

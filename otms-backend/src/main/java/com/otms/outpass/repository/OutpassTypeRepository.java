@@ -19,14 +19,9 @@ public interface OutpassTypeRepository
         JpaSpecificationExecutor<OutpassType> {
 
     boolean existsByCode(String code);
-
     boolean existsByNameIgnoreCase(String name);
-
     boolean existsByNameIgnoreCaseAndIdNot( String name, Long id);
-
     Optional<OutpassType> findByCode(String code);
-
     Page<OutpassType> findByActive( boolean active, Pageable pageable);
-
     List<OutpassType> findAllByActiveTrueOrderByNameAsc();
 }

@@ -27,94 +27,75 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OutpassTypeController {
 
-    private final OutpassTypeService outpassTypeService;
+        private final OutpassTypeService outpassTypeService;
 
-    @PostMapping
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_CREATE')")
-    public ResponseEntity<ApiResponse<OutpassTypeResponse>> createOutpassType(
+        @PostMapping
+        @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_CREATE')")
+        public ResponseEntity<ApiResponse<OutpassTypeResponse>> createOutpassType(
 
-            @Valid @RequestBody CreateOutpassTypeRequest request) {
+                        @Valid @RequestBody CreateOutpassTypeRequest request) {
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
+                                                "Outpass type created successfully",
+                                                outpassTypeService
+                                                                .createOutpassType(request)));
+        }
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
+        @GetMapping
+        @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
+        public ApiResponse<Page<OutpassTypeResponse>> getAllOutpassTypes(
+                        @RequestParam(required = false) Boolean active,
+                        @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+                return ApiResponse.success(
+                                "Outpass types retrieved successfully",
+                                outpassTypeService.getAllOutpassTypes(
+                                                active,
+                                                pageable));
+        }
 
-                        "Outpass type created successfully",
+        @GetMapping("/active")
+        @PreAuthorize("hasAnyAuthority('OUTPASS_PASS_TYPE_VIEW','OUTPASS_REQUEST_CREATE')")
+        public ApiResponse<List<OutpassTypeResponse>> getActiveOutpassTypes() {
 
-                        outpassTypeService
-                                .createOutpassType(request)));
-    }
+                return ApiResponse.success(
+                                "Active outpass types retrieved successfully",
+                                outpassTypeService.getActiveOutpassTypes());
+        }
 
-    @GetMapping
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
-    public ApiResponse<Page<OutpassTypeResponse>> getAllOutpassTypes(
+        @GetMapping("/{id}")
+        @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
+        public ApiResponse<OutpassTypeResponse> getOutpassTypeById(@PathVariable Long id) {
 
-            @RequestParam(required = false) Boolean active,
+                return ApiResponse.success(
+                                "Outpass type retrieved successfully",
+                                outpassTypeService.getOutpassTypeById(id));
+        }
 
-            @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        @PutMapping("/{id}")
+        @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_UPDATE')")
+        public ApiResponse<OutpassTypeResponse> updateOutpassType(
 
-        return ApiResponse.success(
+                        @PathVariable Long id,
+                        @Valid @RequestBody UpdateOutpassTypeRequest request) {
 
-                "Outpass types retrieved successfully",
+                return ApiResponse.success(
+                                "Outpass type updated successfully",
+                                outpassTypeService.updateOutpassType(
+                                                id,
+                                                request));
+        }
 
-                outpassTypeService.getAllOutpassTypes(
-                        active,
-                        pageable));
-    }
+        @PatchMapping("/{id}/status")
+        @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_STATUS_UPDATE')")
+        public ApiResponse<OutpassTypeResponse> updateOutpassTypeStatus(
 
-    @GetMapping("/active")
-    @PreAuthorize("hasAnyAuthority('OUTPASS_PASS_TYPE_VIEW','OUTPASS_REQUEST_CREATE')")
-    public ApiResponse<List<OutpassTypeResponse>> getActiveOutpassTypes() {
-
-        return ApiResponse.success(
-
-                "Active outpass types retrieved successfully",
-
-                outpassTypeService.getActiveOutpassTypes());
-    }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_VIEW')")
-    public ApiResponse<OutpassTypeResponse> getOutpassTypeById(@PathVariable Long id) {
-
-        return ApiResponse.success(
-
-                "Outpass type retrieved successfully",
-
-                outpassTypeService.getOutpassTypeById(id));
-    }
-
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_UPDATE')")
-    public ApiResponse<OutpassTypeResponse> updateOutpassType(
-
-            @PathVariable Long id,
-
-            @Valid @RequestBody UpdateOutpassTypeRequest request) {
-
-        return ApiResponse.success(
-
-                "Outpass type updated successfully",
-
-                outpassTypeService.updateOutpassType(
-                        id,
-                        request));
-    }
-
-    @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('OUTPASS_PASS_TYPE_STATUS_UPDATE')")
-    public ApiResponse<OutpassTypeResponse> updateOutpassTypeStatus(
-
-            @PathVariable Long id,
-
-            @Valid @RequestBody UpdateOutpassTypeStatusRequest request) {
-
-        return ApiResponse.success(
-
-                "Outpass type status updated successfully",
-
-                outpassTypeService.updateOutpassTypeStatus(
-                        id,
-                        request));
-    }
+                        @PathVariable Long id,
+                        @Valid @RequestBody UpdateOutpassTypeStatusRequest request) {
+                return ApiResponse.success(
+                                "Outpass type status updated successfully",
+                                outpassTypeService.updateOutpassTypeStatus(
+                                                id,
+                                                request));
+        }
 }

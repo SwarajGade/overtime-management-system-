@@ -771,7 +771,7 @@ public class OutpassFlowService {
         }
         Long actor = access.getCurrentUserId();
         if (!assignments.hasDepartment(actor, departmentId)
-                && !assignments.hasEmployeeSupervision(actor, employeeId,departmentId)) {
+                && !assignments.hasEmployeeSupervision(actor, employeeId, departmentId)) {
             throw new AccessDeniedException("No access to this employee's department");
         }
     }
