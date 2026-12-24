@@ -1,16 +1,14 @@
 
 import type { SvgIconComponent } from "@mui/icons-material";
-import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlined";
-import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
-import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
-import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
-import QrCodeScannerOutlinedIcon from "@mui/icons-material/QrCodeScannerOutlined";
-import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
-import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
-import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+import QrCodeScannerOutlinedIcon from "@mui/icons-material/QrCodeScannerOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
 interface OutpassNavigationItem {
   label: string;
@@ -47,18 +45,18 @@ export const outpassNavigationItems:
       icon: AssignmentOutlinedIcon,
       permission: "OUTPASS_REQUEST_VIEW",
     },
-    {
-      label: "Approvals",
-      path: "/outpass/approvals",
-      icon: FactCheckOutlinedIcon,
-      permission: "OUTPASS_APPROVE",
-    },
-    {
-      label: "Checking Centre",
-      path: "/outpass/verification",
-      icon: VerifiedOutlinedIcon,
-      permission: "OUTPASS_VERIFY",
-    },
+    // {
+    //   label: "Approvals",
+    //   path: "/outpass/approvals",
+    //   icon: FactCheckOutlinedIcon,
+    //   permission: "OUTPASS_APPROVE",
+    // },
+    // {
+    //   label: "Checking Centre",
+    //   path: "/outpass/verification",
+    //   icon: VerifiedOutlinedIcon,
+    //   permission: "OUTPASS_VERIFY",
+    // },
     {
       label: "Gate Entry / Exit",
       path: "/outpass/gate",

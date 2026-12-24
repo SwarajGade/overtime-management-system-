@@ -17,6 +17,8 @@ export interface EmployeeAttendance {
   status: EmployeeAttendanceStatus;
   importedBy: number;
   importedAt: string;
+  updatedBy?: number | null;
+  updatedAt?: string | null;
 }
 
 export interface AttendanceFilters {
@@ -78,4 +80,9 @@ export interface AttendanceApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
+}
+
+export interface UpdateEmployeeAttendanceRequest {
+  checkInTime: string | null;
+  checkOutTime: string | null;
 }

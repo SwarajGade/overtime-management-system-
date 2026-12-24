@@ -520,6 +520,13 @@ public class SecurityConfig {
                                                 .hasAuthority(
                                                                 PermissionCodes.EMPLOYEE_ATTENDANCE_VIEW)
 
+                                                .requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/attendance",
+                                                                "/api/v1/attendance/**")
+                                                .hasAuthority(
+                                                                PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE)
+
                                                 // =========================================================
                                                 // ATTENDANCE IMPORT AND VERIFICATION
                                                 // =========================================================

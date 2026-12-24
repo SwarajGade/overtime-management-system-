@@ -29,14 +29,19 @@ interface AttendanceDetailsDialogProps {
   onClose: () => void;
 }
 
-// Reusable attendance detail field
+interface DetailItemProps {
+  label: string;
+  value: string | number | null | undefined;
+}
+
+/**
+ * Reusable attendance detail field.
+ * Displays a fallback when the value is unavailable.
+ */
 function DetailItem({
   label,
   value,
-}: {
-  label: string;
-  value: string | number;
-}) {
+}: DetailItemProps) {
   return (
     <Box>
       <Typography
@@ -53,7 +58,7 @@ function DetailItem({
           mt: 0.5,
         }}
       >
-        {value}
+        {value ?? "—"}
       </Typography>
     </Box>
   );

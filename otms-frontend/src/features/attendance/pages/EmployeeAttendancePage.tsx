@@ -1,6 +1,5 @@
-import { useState } from "react";
-
 import dayjs from "dayjs";
+import { useState } from "react";
 
 import {
   Alert,
@@ -13,56 +12,37 @@ import {
   Typography,
 } from "@mui/material";
 
-import CalendarMonthOutlinedIcon from
-  "@mui/icons-material/CalendarMonthOutlined";
-
-import CheckCircleOutlineIcon from
-  "@mui/icons-material/CheckCircleOutlined";
-
-import AccessTimeOutlinedIcon from
-  "@mui/icons-material/AccessTimeOutlined";
-
-import EventBusyOutlinedIcon from
-  "@mui/icons-material/EventBusyOutlined";
-
-import WarningAmberOutlinedIcon from
-  "@mui/icons-material/WarningAmberOutlined";
-
-import RefreshOutlinedIcon from
-  "@mui/icons-material/RefreshOutlined";
-
-import FileDownloadOutlinedIcon from
-  "@mui/icons-material/FileDownloadOutlined";
+import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
+import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 
 import type {
   GridPaginationModel,
 } from "@mui/x-data-grid";
 
+import { useQuery } from "@tanstack/react-query";
+
 import { useAccess } from "../../auth/hooks/useAccess";
 
-import AttendanceSummaryCard from
-  "../components/AttendanceSummaryCard";
+import AttendanceSummaryCard from "../components/AttendanceSummaryCard";
 
 import AttendanceFilters, {
   type DepartmentOption,
 } from "../components/AttendanceFilters";
 
-import AttendanceTable from
-  "../components/AttendanceTable";
-
-import AttendanceDetailsDialog from
-  "../components/AttendanceDetailsDialog";
-
-import AttendanceVerificationTab from
-  "../components/AttendanceVerificationTab";
-
-import AttendanceReportsTab from
-  "../components/AttendanceReportsTab";
+import AttendanceDetailsDialog from "../components/AttendanceDetailsDialog";
+import AttendanceReportsTab from "../components/AttendanceReportsTab";
+import AttendanceTable from "../components/AttendanceTable";
+import AttendanceVerificationTab from "../components/AttendanceVerificationTab";
 
 import {
-  useEmployeeAttendance,
-  useAttendanceSummary,
   useAttendanceExport,
+  useAttendanceSummary,
+  useEmployeeAttendance,
 } from "../hooks/useEmployeeAttendance";
 
 import {
@@ -70,11 +50,9 @@ import {
 } from "../utils/attendanceUtils";
 
 import type {
-  AttendanceFilters as Filters,
   EmployeeAttendanceStatus,
+  AttendanceFilters as Filters,
 } from "../types/attendanceTypes";
-
-import { useQuery } from "@tanstack/react-query";
 
 import { apiClient } from "../../../services/apiClient";
 
@@ -83,45 +61,91 @@ import type {
   PageResponse,
 } from "../../../types/api.types";
 
+// =========================================================
+// ATTENDANCE TAB TYPES
+// =========================================================
+
 type AttendanceTab =
   | "records"
   | "verification"
   | "reports";
 
+// =========================================================
+// DEFAULT ATTENDANCE FILTERS
+// =========================================================
+
+/**
+ * Returns the current month's default attendance filters.
+ */
 function defaultFilters(): Filters {
   return {
-    fromDate: dayjs().startOf("month").format("YYYY-MM-DD"),
+    fromDate: dayjs()
+      .startOf("month")
+      .format("YYYY-MM-DD"),
+
     toDate: dayjs().format("YYYY-MM-DD"),
   };
 }
 
+// =========================================================
+// EMPLOYEE ATTENDANCE PAGE
+// =========================================================
+
 export default function EmployeeAttendancePage() {
+
+  // =======================================================
+  // USER ACCESS AND PERMISSIONS
+  // =======================================================
+
   const access = useAccess();
 
   const permissions = access.data?.permissions ?? [];
 
+  // View employee attendance records.
   const canView = permissions.includes(
     "EMPLOYEE_ATTENDANCE_VIEW",
   );
 
+  // Update employee check-in and check-out timings.
+  const canUpdateAttendance = permissions.includes(
+    "EMPLOYEE_ATTENDANCE_UPDATE",
+  );
+
+  // Export employee attendance records.
   const canExport = permissions.includes(
     "EMPLOYEE_ATTENDANCE_EXPORT",
   );
 
+  // Import employee attendance reports.
   const canImport = permissions.includes(
     "ATTENDANCE_VERIFICATION_UPDATE",
   );
 
+  // Access attendance verification.
   const canViewVerification =
     canImport ||
-    permissions.includes("ATTENDANCE_VERIFICATION_VIEW");
+    permissions.includes(
+      "ATTENDANCE_VERIFICATION_VIEW",
+    );
 
-  // Fetch department master data for attendance filters.
+  // =======================================================
+  // DEPARTMENT MASTER DATA
+  // =======================================================
+
+  /**
+   * Retrieve department master data for attendance filters.
+   */
   const departmentsQuery = useQuery({
-    queryKey: ["departments", "attendance-options"],
+    queryKey: [
+      "departments",
+      "attendance-options",
+    ],
 
-    queryFn: async ({ signal }): Promise<DepartmentOption[]> => {
+    queryFn: async ({
+      signal,
+    }): Promise<DepartmentOption[]> => {
       const departments: DepartmentOption[] = [];
+
       let page = 0;
 
       while (true) {
@@ -151,9 +175,13 @@ export default function EmployeeAttendancePage() {
       }
 
       return departments.sort((first, second) =>
-        first.name.localeCompare(second.name, undefined, {
-          numeric: true,
-        }),
+        first.name.localeCompare(
+          second.name,
+          undefined,
+          {
+            numeric: true,
+          },
+        ),
       );
     },
 
@@ -162,24 +190,46 @@ export default function EmployeeAttendancePage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Department options for records and reports.
-  const departments = departmentsQuery.data ?? [];
+  const departments =
+    departmentsQuery.data ?? [];
+
+  // =======================================================
+  // PERMISSION-BASED TAB CONFIGURATION
+  // =======================================================
 
   const availableTabs: AttendanceTab[] = [];
 
-  if (canView) availableTabs.push("records");
-  if (canViewVerification) availableTabs.push("verification");
-  if (canExport) availableTabs.push("reports");
+  if (canView) {
+    availableTabs.push("records");
+  }
+
+  if (canViewVerification) {
+    availableTabs.push("verification");
+  }
+
+  if (canExport) {
+    availableTabs.push("reports");
+  }
 
   const [selectedTab, setSelectedTab] =
     useState<AttendanceTab>("records");
 
-  const activeTab = availableTabs.includes(selectedTab)
+  const activeTab = availableTabs.includes(
+    selectedTab,
+  )
     ? selectedTab
     : availableTabs[0];
 
+  // =======================================================
+  // ATTENDANCE FILTER STATE
+  // =======================================================
+
   const [filters, setFilters] =
     useState<Filters>(defaultFilters);
+
+  // =======================================================
+  // TABLE PAGINATION STATE
+  // =======================================================
 
   const [pagination, setPagination] =
     useState<GridPaginationModel>({
@@ -187,20 +237,37 @@ export default function EmployeeAttendancePage() {
       pageSize: 25,
     });
 
-  const [selectedAttendanceId, setSelectedAttendanceId] =
-    useState<number | null>(null);
+  // =======================================================
+  // ATTENDANCE DETAILS STATE
+  // =======================================================
+
+  const [
+    selectedAttendanceId,
+    setSelectedAttendanceId,
+  ] = useState<number | null>(null);
+
+  // =======================================================
+  // DATE RANGE VALIDATION
+  // =======================================================
 
   const invalidDateRange = Boolean(
     filters.fromDate &&
-    filters.toDate &&
-    filters.fromDate > filters.toDate,
+      filters.toDate &&
+      filters.fromDate > filters.toDate,
   );
+
+  // =======================================================
+  // ATTENDANCE QUERIES
+  // =======================================================
 
   const recordsEnabled =
     canView &&
     activeTab === "records" &&
     !invalidDateRange;
 
+  /**
+   * Retrieve paginated employee attendance records.
+   */
   const recordsQuery = useEmployeeAttendance(
     {
       ...filters,
@@ -210,15 +277,28 @@ export default function EmployeeAttendancePage() {
     recordsEnabled,
   );
 
+  /**
+   * Retrieve attendance summary statistics.
+   */
   const summaryQuery = useAttendanceSummary(
     filters,
     recordsEnabled,
   );
 
+  /**
+   * Export attendance records.
+   */
   const exportMutation = useAttendanceExport();
 
   const summary = summaryQuery.data;
 
+  // =======================================================
+  // FILTER HANDLERS
+  // =======================================================
+
+  /**
+   * Update attendance filters and reset pagination.
+   */
   function updateFilters(nextFilters: Filters) {
     setFilters(nextFilters);
 
@@ -228,10 +308,16 @@ export default function EmployeeAttendancePage() {
     }));
   }
 
+  /**
+   * Reset attendance filters to the current month.
+   */
   function resetFilters() {
     updateFilters(defaultFilters());
   }
 
+  /**
+   * Filter attendance records using a summary card.
+   */
   function selectStatus(
     status?: EmployeeAttendanceStatus,
   ) {
@@ -241,8 +327,17 @@ export default function EmployeeAttendancePage() {
     });
   }
 
+  // =======================================================
+  // ATTENDANCE EXPORT HANDLER
+  // =======================================================
+
+  /**
+   * Download filtered attendance records as an Excel file.
+   */
   async function handleExport() {
-    if (!canExport || invalidDateRange) return;
+    if (invalidDateRange || !canExport) {
+      return;
+    }
 
     try {
       const blob =
@@ -250,16 +345,29 @@ export default function EmployeeAttendancePage() {
 
       downloadAttendanceFile(blob);
     } catch {
-      // Error is displayed below.
+      // Export errors are displayed in the page.
     }
   }
 
+  // =======================================================
+  // REFRESH ATTENDANCE RECORDS
+  // =======================================================
+
+  /**
+   * Refresh attendance records and summary statistics.
+   */
   function refreshRecords() {
-    if (!recordsEnabled) return;
+    if (!recordsEnabled) {
+      return;
+    }
 
     void recordsQuery.refetch();
     void summaryQuery.refetch();
   }
+
+  // =======================================================
+  // ATTENDANCE SUMMARY CARDS
+  // =======================================================
 
   const summaryCards = [
     {
@@ -299,6 +407,30 @@ export default function EmployeeAttendancePage() {
     },
   ];
 
+  // =======================================================
+  // ACCESS LOADING STATE
+  // =======================================================
+
+  if (access.isLoading) {
+    return <LinearProgress />;
+  }
+
+  // =======================================================
+  // ACCESS ERROR STATE
+  // =======================================================
+
+  if (access.isError) {
+    return (
+      <Alert severity="error">
+        Unable to retrieve user access permissions.
+      </Alert>
+    );
+  }
+
+  // =======================================================
+  // ACCESS DENIED STATE
+  // =======================================================
+
   if (availableTabs.length === 0) {
     return (
       <Alert severity="error">
@@ -307,9 +439,16 @@ export default function EmployeeAttendancePage() {
     );
   }
 
+  // =======================================================
+  // RENDER EMPLOYEE ATTENDANCE PAGE
+  // =======================================================
+
   return (
     <Stack spacing={3}>
-      {/* Page heading */}
+
+      {/* =================================================
+          PAGE HEADER
+          ================================================= */}
 
       <Box
         sx={{
@@ -324,22 +463,33 @@ export default function EmployeeAttendancePage() {
           <Typography
             component="h1"
             variant="h5"
-            sx={{ fontWeight: 700 }}
+            sx={{
+              fontWeight: 700,
+            }}
           >
             Employee Attendance
           </Typography>
 
           <Typography
             variant="body2"
-            color="text.secondary"
+            sx={{
+              color: "text.secondary",
+            }}
           >
-            View attendance records, verify reports and
-            export employee attendance information.
+            View attendance records, verify reports
+            and export employee attendance information.
           </Typography>
         </Box>
 
+        {/* ===============================================
+            PAGE ACTIONS
+            =============================================== */}
+
         {activeTab === "records" && (
-          <Stack direction="row" spacing={1}>
+          <Stack
+            direction="row"
+            spacing={1}
+          >
             <Button
               variant="outlined"
               color="inherit"
@@ -353,23 +503,34 @@ export default function EmployeeAttendancePage() {
             {canExport && (
               <Button
                 variant="contained"
-                startIcon={<FileDownloadOutlinedIcon />}
+                startIcon={
+                  <FileDownloadOutlinedIcon />
+                }
                 disabled={
                   exportMutation.isPending ||
                   invalidDateRange
                 }
                 onClick={() => void handleExport()}
               >
-                Export
+                {exportMutation.isPending
+                  ? "Exporting..."
+                  : "Export"}
               </Button>
             )}
           </Stack>
         )}
       </Box>
 
-      {/* Permission-based tab navigation */}
+      {/* =================================================
+          PERMISSION-BASED TAB NAVIGATION
+          ================================================= */}
 
-      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+      <Box
+        sx={{
+          borderBottom: 1,
+          borderColor: "divider",
+        }}
+      >
         <Tabs
           value={activeTab}
           onChange={(_, value: AttendanceTab) =>
@@ -393,16 +554,28 @@ export default function EmployeeAttendancePage() {
           )}
 
           {canExport && (
-            <Tab value="reports" label="Reports" />
+            <Tab
+              value="reports"
+              label="Reports"
+            />
           )}
         </Tabs>
       </Box>
 
-      {/* Attendance records */}
+      {/* =================================================
+          ATTENDANCE RECORDS TAB
+          ================================================= */}
 
       {activeTab === "records" && canView && (
         <Stack spacing={3}>
-          {summaryQuery.isFetching && <LinearProgress />}
+
+          {/* Summary loading state */}
+
+          {summaryQuery.isFetching && (
+            <LinearProgress />
+          )}
+
+          {/* Summary error state */}
 
           {summaryQuery.isError && (
             <Alert severity="error">
@@ -410,7 +583,9 @@ export default function EmployeeAttendancePage() {
             </Alert>
           )}
 
-          {/* Clickable dashboard cards */}
+          {/* =============================================
+              ATTENDANCE SUMMARY CARDS
+              ============================================= */}
 
           <Box
             sx={{
@@ -431,19 +606,29 @@ export default function EmployeeAttendancePage() {
                 value={card.value}
                 icon={card.icon}
                 color={card.color}
-                selected={filters.status === card.status}
-                onClick={() => selectStatus(card.status)}
+                selected={
+                  filters.status === card.status
+                }
+                onClick={() =>
+                  selectStatus(card.status)
+                }
               />
             ))}
           </Box>
 
-          {/* Department loading error */}
+          {/* =============================================
+              DEPARTMENT LOADING ERROR
+              ============================================= */}
+
           {departmentsQuery.isError && (
             <Alert severity="warning">
               Unable to retrieve departments.
             </Alert>
           )}
-          {/* Search and filters */}
+
+          {/* =============================================
+              ATTENDANCE FILTERS
+              ============================================= */}
 
           <AttendanceFilters
             filters={filters}
@@ -452,11 +637,15 @@ export default function EmployeeAttendancePage() {
             onReset={resetFilters}
           />
 
+          {/* Invalid date range */}
+
           {invalidDateRange && (
             <Alert severity="warning">
               From date cannot be later than to date.
             </Alert>
           )}
+
+          {/* Attendance records error */}
 
           {recordsQuery.isError && (
             <Alert severity="error">
@@ -464,13 +653,17 @@ export default function EmployeeAttendancePage() {
             </Alert>
           )}
 
+          {/* Attendance export error */}
+
           {exportMutation.isError && (
             <Alert severity="error">
               Unable to export attendance records.
             </Alert>
           )}
 
-          {/* Paginated attendance table */}
+          {/* =============================================
+              ATTENDANCE TABLE
+              ============================================= */}
 
           <AttendanceTable
             rows={
@@ -487,11 +680,16 @@ export default function EmployeeAttendancePage() {
             pagination={pagination}
             onPaginationChange={setPagination}
             onView={setSelectedAttendanceId}
+
+            // Permission-based attendance editing.
+            canUpdateAttendance={canUpdateAttendance}
           />
         </Stack>
       )}
 
-      {/* Attendance verification */}
+      {/* =================================================
+          ATTENDANCE VERIFICATION TAB
+          ================================================= */}
 
       {activeTab === "verification" &&
         canViewVerification && (
@@ -500,7 +698,9 @@ export default function EmployeeAttendancePage() {
           />
         )}
 
-      {/* Attendance reports */}
+      {/* =================================================
+          ATTENDANCE REPORTS TAB
+          ================================================= */}
 
       {activeTab === "reports" && canExport && (
         <AttendanceReportsTab
@@ -512,13 +712,17 @@ export default function EmployeeAttendancePage() {
         />
       )}
 
-      {/* Individual attendance details */}
+      {/* =================================================
+          ATTENDANCE DETAILS DIALOG
+          ================================================= */}
 
       {canView && (
         <AttendanceDetailsDialog
           attendanceId={selectedAttendanceId}
           open={selectedAttendanceId !== null}
-          onClose={() => setSelectedAttendanceId(null)}
+          onClose={() =>
+            setSelectedAttendanceId(null)
+          }
         />
       )}
     </Stack>

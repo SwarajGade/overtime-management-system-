@@ -1,14 +1,15 @@
 import { apiClient } from "../../../services/apiClient";
 
 import type {
-    AttendanceApiResponse,
-    AttendanceFilters,
-    AttendanceImportResult,
-    AttendancePage,
-    AttendancePageRequest,
-    AttendancePreview,
-    AttendanceSummary,
-    EmployeeAttendance,
+  AttendanceApiResponse,
+  AttendanceFilters,
+  AttendanceImportResult,
+  AttendancePage,
+  AttendancePageRequest,
+  AttendancePreview,
+  AttendanceSummary,
+  EmployeeAttendance,
+  UpdateEmployeeAttendanceRequest,
 } from "../types/attendanceTypes";
 
 const BASE_URL = "/attendance";
@@ -89,6 +90,26 @@ export const attendanceApi = {
     const response = await apiClient.post<
       AttendanceApiResponse<AttendanceImportResult>
     >(`${BASE_URL}/import/confirm`, formData);
+
+    return response.data.data;
+  },
+
+
+// =========================================================
+  // UPDATE EMPLOYEE ATTENDANCE
+  // =========================================================
+
+  /**
+   * Update check-in and check-out times of an existing
+   * employee attendance record.
+   */
+  async updateEmployeeAttendance(
+    id: number,
+    request: UpdateEmployeeAttendanceRequest,
+  ): Promise<EmployeeAttendance> {
+    const response = await apiClient.patch<
+      AttendanceApiResponse<EmployeeAttendance>
+    >(`${BASE_URL}/${id}`, request);
 
     return response.data.data;
   },

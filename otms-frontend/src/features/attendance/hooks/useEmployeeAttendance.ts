@@ -1,15 +1,16 @@
 import {
-    keepPreviousData,
-    useMutation,
-    useQuery,
-    useQueryClient,
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 import { attendanceApi } from "../api/AttendanceApi";
 
 import type {
-    AttendanceFilters,
-    AttendancePageRequest,
+  AttendanceFilters,
+  AttendancePageRequest,
+  UpdateEmployeeAttendanceRequest,
 } from "../types/attendanceTypes";
 
 export const attendanceKeys = {
@@ -99,4 +100,37 @@ export function useAttendanceImport() {
       });
     },
   });
+}
+  /**
+ * Update employee attendance punches.
+ */
+  export function useUpdateEmployeeAttendance() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+      mutationFn: ({
+        id,
+        request,
+      }: {
+        id: number;
+        request: UpdateEmployeeAttendanceRequest;
+      }) =>
+        attendanceApi.updateEmployeeAttendance(id, request),
+
+      onSuccess: async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: ["employee-attendance"],
+          }),
+
+          queryClient.invalidateQueries({
+            queryKey: ["employee-attendance-summary"],
+          }),
+
+          queryClient.invalidateQueries({
+            queryKey: ["employee-attendance-details"],
+          }),
+        ]);
+      },
+    });
 }

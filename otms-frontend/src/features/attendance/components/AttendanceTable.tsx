@@ -1,10 +1,14 @@
+import { useState } from "react";
+
 import {
+  Box,
   Chip,
   IconButton,
   Paper,
   Tooltip,
 } from "@mui/material";
 
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 import {
@@ -25,16 +29,27 @@ import {
   formatPunchTime,
 } from "../utils/attendanceUtils";
 
+import EditAttendanceDialog from "./EditAttendanceDialog";
+
+// =========================================================
+// COMPONENT PROPS
+// =========================================================
+
 interface AttendanceTableProps {
   rows: EmployeeAttendance[];
   totalRows: number;
   loading: boolean;
   pagination: GridPaginationModel;
-  onPaginationChange: (
-    model: GridPaginationModel,
-  ) => void;
+  onPaginationChange: (model: GridPaginationModel) => void;
   onView: (id: number) => void;
+
+  // Permission to update employee attendance.
+  canUpdateAttendance: boolean;
 }
+
+// =========================================================
+// ATTENDANCE TABLE
+// =========================================================
 
 export default function AttendanceTable({
   rows,
@@ -43,15 +58,52 @@ export default function AttendanceTable({
   pagination,
   onPaginationChange,
   onView,
+  canUpdateAttendance,
 }: AttendanceTableProps) {
+
+  // =======================================================
+  // EDIT ATTENDANCE STATE
+  // =======================================================
+
+  const [editingAttendance, setEditingAttendance] =
+    useState<EmployeeAttendance | null>(null);
+
+  // =======================================================
+  // EDIT ATTENDANCE HANDLERS
+  // =======================================================
+
+  /**
+   * Open the edit dialog for the selected attendance record.
+   */
+  const handleEditAttendance = (
+    attendance: EmployeeAttendance,
+  ) => {
+    if (!canUpdateAttendance) {
+      return;
+    }
+
+    setEditingAttendance(attendance);
+  };
+
+  /**
+   * Close the edit dialog and clear the selected record.
+   */
+  const handleCloseEditDialog = () => {
+    setEditingAttendance(null);
+  };
+
+  // =======================================================
+  // TABLE COLUMNS
+  // =======================================================
+
   const columns: GridColDef<EmployeeAttendance>[] = [
     {
       field: "employeeId",
-      headerName: "Employee Code",
+      headerName: "Employee ID",
       width: 130,
       align: "left",
       headerAlign: "left",
-      sortable: true,
+      sortable: false,
       renderCell: ({ row }) => row.employeeId ?? "—",
     },
     {
@@ -107,58 +159,122 @@ export default function AttendanceTable({
         />
       ),
     },
+
+    // =====================================================
+    // VIEW AND EDIT ACTIONS
+    // =====================================================
+
     {
       field: "actions",
       headerName: "Actions",
-      width: 85,
+      width: canUpdateAttendance ? 110 : 85,
       sortable: false,
       filterable: false,
+      disableColumnMenu: true,
       align: "center",
       headerAlign: "center",
+
       renderCell: ({ row }) => (
-        <Tooltip title="View attendance details">
-          <IconButton
-            size="small"
-            aria-label="View attendance details"
-            onClick={() => onView(row.id)}
-          >
-            <VisibilityOutlinedIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 0.5,
+            height: "100%",
+            width: "100%",
+          }}
+        >
+          {/* View attendance details */}
+
+          <Tooltip title="View attendance details">
+            <IconButton
+              size="small"
+              aria-label="View attendance details"
+              onClick={(event) => {
+                event.stopPropagation();
+                onView(row.id);
+              }}
+            >
+              <VisibilityOutlinedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+
+          {/* Edit attendance — permission-based access */}
+
+          {canUpdateAttendance && (
+            <Tooltip title="Edit attendance timings">
+              <IconButton
+                size="small"
+                color="primary"
+                aria-label="Edit attendance timings"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEditAttendance(row);
+                }}
+              >
+                <EditOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
       ),
     },
   ];
 
+  // =======================================================
+  // RENDER ATTENDANCE TABLE
+  // =======================================================
+
   return (
-    <Paper
-      variant="outlined"
-      sx={{ height: 600, borderRadius: 2 }}
-    >
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        loading={loading}
-        rowCount={totalRows}
-        paginationMode="server"
-        paginationModel={pagination}
-        onPaginationModelChange={onPaginationChange}
-        pageSizeOptions={[10, 25, 50, 100]}
-        disableRowSelectionOnClick
-        disableColumnMenu
-        disableColumnSorting
-        disableColumnFilter
-        rowHeight={52}
-        columnHeaderHeight={48}
-        localeText={{
-          noRowsLabel: "No attendance records found",
-        }}
+    <>
+      <Paper
+        variant="outlined"
         sx={{
-          border: 0,
-          "& .MuiDataGrid-columnHeaders": {
-            fontWeight: 600,
-          },
+          height: 600,
+          borderRadius: 2,
         }}
-      />
-    </Paper>
+      >
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          rowCount={totalRows}
+          paginationMode="server"
+          paginationModel={pagination}
+          onPaginationModelChange={onPaginationChange}
+          pageSizeOptions={[10, 25, 50, 100]}
+          disableRowSelectionOnClick
+          disableColumnMenu
+          disableColumnSorting
+          disableColumnFilter
+          rowHeight={52}
+          columnHeaderHeight={48}
+          localeText={{
+            noRowsLabel: "No attendance records found",
+          }}
+          sx={{
+            border: 0,
+            "& .MuiDataGrid-columnHeaders": {
+              fontWeight: 600,
+            },
+          }}
+        />
+      </Paper>
+
+      {/* =================================================
+          EDIT ATTENDANCE DIALOG
+          ================================================= */}
+
+      {canUpdateAttendance && editingAttendance && (
+        <EditAttendanceDialog
+          key={editingAttendance.id}
+          open={Boolean(editingAttendance)}
+          attendance={editingAttendance}
+          onClose={handleCloseEditDialog}
+        />
+      )}
+    </>
   );
 }

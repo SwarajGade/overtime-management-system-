@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -38,6 +39,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,24 +49,33 @@ import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ResourceNotFoundException;
 import com.otms.employee.attendance.dto.EmployeeAttendanceResponse;
 import com.otms.employee.attendance.dto.EmployeeAttendanceSummaryResponse;
+import com.otms.employee.attendance.dto.UpdateEmployeeAttendanceRequest;
+import com.otms.employee.attendance.entity.EmployeeAttendance;
 import com.otms.employee.attendance.enums.EmployeeAttendanceStatus;
 import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.OtmsPrincipal;
 import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
+import com.otms.employee.attendance.repository.EmployeeAttendanceRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EmployeeAttendanceService {
 
+    private final EmployeeAttendanceRepository employeeAttendanceRepository;
+
+    private final AssignmentAccessService accessService;
+
     private static final long MAX_FILE_BYTES = 10L * 1024 * 1024;
     private static final int MAX_ROWS = 25_000;
     private static final int PREVIEW_PAGE_SIZE = 100;
     private static final int MAX_COLUMN_SPAN = 256;
     private static final int REPORT_ROW_ALLOWANCE = 1_000;
-    private static final DateTimeFormatter PUNCH_TIME_FORMATTER =
-            DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter PUNCH_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private static final List<DateTimeFormatter> ATTENDANCE_DATE_FORMATS = List.of(
             DateTimeFormatter.ISO_LOCAL_DATE,
@@ -807,6 +818,129 @@ public class EmployeeAttendanceService {
             return output.toByteArray();
         } catch (IOException e) {
             throw new BusinessException("Could not export attendance records.");
+        }
+    }
+
+    // /**
+    // * Update check-in and check-out times of an existing
+    // * employee attendance record.
+    // */
+    // @Transactional
+    // public EmployeeAttendanceResponse updateAttendance(
+    // Long id,
+    // UpdateEmployeeAttendanceRequest request) {
+
+    // authorization.requirePermission(
+    // PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
+
+    // EmployeeAttendance attendance = employeeAttendanceRepository
+    // .findByIdForUpdate(id)
+    // .orElseThrow(() -> new ResourceNotFoundException(
+    // "Employee attendance not found with ID: " + id));
+
+    // validateAttendanceAccess(attendance.getEmployeeId());
+
+    // validateAttendanceTimings(
+    // request.getCheckInTime(),
+    // request.getCheckOutTime());
+
+    // attendance.setCheckInTime(request.getCheckInTime());
+    // attendance.setCheckOutTime(request.getCheckOutTime());
+
+    // attendance.setUpdatedBy(accessService.getCurrentUserId());
+    // attendance.setUpdatedAt(Instant.now());
+
+    // employeeAttendanceRepository.saveAndFlush(attendance);
+    // return getAttendanceById(id);
+    // }
+
+    // /**
+    // * Validate employee check-in and check-out timings.
+    // */
+    // private void validateAttendanceTimings(
+    // LocalTime checkInTime,
+    // LocalTime checkOutTime) {
+
+    // // Allow missing attendance punches
+    // if (checkInTime == null || checkOutTime == null) {
+    // return;
+    // }
+
+    // // Check-out must not be earlier than check-in
+    // if (checkOutTime.isBefore(checkInTime)) {
+    // throw new BusinessException(
+    // "Check-out time cannot be earlier than check-in time");
+    // }
+    // }
+
+    // /**
+    // * Validate whether the authenticated user has access
+    // * to the specified attendance record.
+    // */
+    // private void validateAttendanceAccess(Long attendanceId) {
+    // getAttendanceById(attendanceId);
+    // }
+    // =========================================================
+    // UPDATE EMPLOYEE ATTENDANCE
+    // =========================================================
+
+    /**
+     * Update check-in and check-out times of an existing
+     * employee attendance record.
+     */
+    @Transactional
+    public EmployeeAttendanceResponse updateAttendance(
+            Long id,
+            UpdateEmployeeAttendanceRequest request) {
+
+        // Validate update permission
+        authorization.requirePermission(PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
+
+        // Validate employee attendance access
+        validateAttendanceAccess(id);
+
+        // Retrieve and lock attendance record
+        EmployeeAttendance attendance = employeeAttendanceRepository
+                .findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Attendance record not found."));
+        // Validate attendance timings
+        validateAttendanceTimings(request.getCheckInTime(), request.getCheckOutTime());
+        // Update attendance punches
+        attendance.setCheckInTime(request.getCheckInTime());
+        attendance.setCheckOutTime(request.getCheckOutTime());
+        // Update modification metadata
+        attendance.setUpdatedBy(accessService.getCurrentUserId());
+        attendance.setUpdatedAt(Instant.now());
+        // Persist changes before retrieving the updated response
+        employeeAttendanceRepository.saveAndFlush(attendance);
+        return getAttendanceById(id);
+    }
+
+    /**
+     * Validate whether the authenticated user has access
+     * to the specified attendance record.
+     */
+    private void validateAttendanceAccess(Long attendanceId) {
+        getAttendanceById(attendanceId);
+    }
+
+    /**
+     * Validate employee check-in and check-out timings.
+     */
+    private void validateAttendanceTimings(
+            LocalTime checkInTime,
+            LocalTime checkOutTime) {
+
+        // Allow missing attendance punches
+        if (checkInTime == null || checkOutTime == null) {
+            return;
+        }
+
+        // Prevent invalid attendance timings for same-day shifts
+        if (checkOutTime.isBefore(checkInTime)) {
+            throw new BusinessException(
+                    "Check-out time cannot be earlier than check-in time.");
         }
     }
 }
