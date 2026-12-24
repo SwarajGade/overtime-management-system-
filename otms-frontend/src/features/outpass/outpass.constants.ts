@@ -14,6 +14,7 @@ export const OUTPASS_COLORS = [
   "#DB2777",
   "#475569",
   "#111827",
+  "#c46767"
 ] as const;
 
 export const MOVEMENT_TYPE_OPTIONS = [
