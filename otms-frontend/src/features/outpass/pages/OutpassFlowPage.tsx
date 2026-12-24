@@ -7,6 +7,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { useNavigate } from "react-router-dom";
+
 import {
   Alert,
   Box,
@@ -24,9 +26,9 @@ import {
   Typography,
 } from "@mui/material";
 
-import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 
 import { useAccess } from "../../auth/hooks/useAccess";
@@ -34,33 +36,33 @@ import { useActiveOutpassTypes } from "../hooks/useOutPassTypes";
 
 import {
   flowApi,
-  type OutpassRequest,
   type OutpassEmployee,
+  type OutpassRequest,
 } from "../flowApi";
 
 import { getErrorMessage } from "../../../utils/errorUtils";
 
-import OutpassPrintDialog from "../components/OutpassPrintDialog";
-import OutpassGateScanner from "../components/OutpassGateScanner";
 import OutpassEmployeeAutocomplete from "../../outpass/components/OutpassEmployeeAutocomplete";
+import OutpassGateScanner from "../components/OutpassGateScanner";
+import OutpassPrintDialog from "../components/OutpassPrintDialog";
 import {
-  OUTPASS_PAGE_SIZE as PAGE_SIZE,
-  OUTPASS_MODE_LABELS as LABELS,
-  OUTPASS_STATUSES as STATUSES,
-  PRINTABLE_OUTPASS_STATUSES as PRINTABLE_STATUSES,
   CANCELLABLE_OUTPASS_STATUSES as CANCELLABLE_STATUSES,
   CHECKPOINT_OUTPASS_ACTIONS as CHECKPOINT_ACTIONS,
+  OUTPASS_MODE_LABELS as LABELS,
+  OUTPASS_PAGE_SIZE as PAGE_SIZE,
+  PRINTABLE_OUTPASS_STATUSES as PRINTABLE_STATUSES,
   REJECTION_OUTPASS_ACTIONS as REJECTION_ACTIONS,
+  OUTPASS_STATUSES as STATUSES,
   type OutpassMode as Mode,
   type OutpassAction,
 } from "../outpassFlowConfig";
 import {
-  formatOutpassTime as formatTime,
-  formatOutpassMinutes as formatMinutes,
   dateInput,
+  downloadOutpassReport as downloadReport,
+  formatOutpassMinutes as formatMinutes,
+  formatOutpassTime as formatTime,
   getOutpassStartDate as getStartDate,
   getOutpassStatusColor as getStatusColor,
-  downloadOutpassReport as downloadReport,
 } from "../outpassFormat";
 
 function OutpassFlowContent({
@@ -69,7 +71,7 @@ function OutpassFlowContent({
   mode: Mode;
 }) {
   const client = useQueryClient();
-
+  const navigate = useNavigate();
   const access = useAccess();
 
   const permissions =
@@ -175,27 +177,45 @@ function OutpassFlowContent({
     setError("");
   }
 
+  // =========================================================
+  // ISSUE OUTPASS
+  // =========================================================
+
   const issue = useMutation({
     mutationFn: flowApi.issue,
 
     onSuccess: pass => {
+      // Clear the submitted form.
       resetForm();
 
+      // Display the success message.
       setMessage(
         `Outpass ${pass.passNumber} issued successfully`,
       );
 
+      // Refresh requests and dashboard statistics.
+      void refreshOutpasses();
+
+      // Open the print dialog for printable outpasses.
       if (PRINTABLE_STATUSES.has(pass.status)) {
         setSelected(null);
         setPrintData(pass);
-      } else {
-        setSelected(pass);
+        return;
       }
 
-      void refreshOutpasses();
+      // Redirect non-printable outpasses to requests.
+      if (has("OUTPASS_REQUEST_VIEW")) {
+        navigate("/outpass/requests", {
+          replace: true,
+        });
+
+        return;
+      }
+
+      // Fallback for users without request view permission.
+      setSelected(pass);
     },
   });
-
   const action = useMutation({
     mutationFn: ({
       id,
@@ -386,7 +406,21 @@ function OutpassFlowContent({
     setPrintData(selected);
     setSelected(null);
   }
+  // =========================================================
+  // CLOSE PRINT DIALOG AND REDIRECT
+  // =========================================================
 
+  function handlePrintDialogClose() {
+    // Close the print preview dialog.
+    setPrintData(null);
+
+    // Redirect only when printing from Create Outpass.
+    if (isCreate && has("OUTPASS_REQUEST_VIEW")) {
+      navigate("/outpass/requests", {
+        replace: true,
+      });
+    }
+  }
   async function showQr(pass: OutpassRequest) {
     setError("");
     try {
@@ -1490,7 +1524,7 @@ function OutpassFlowContent({
         key={printData?.id ?? "closed"}
         open={printData !== null}
         data={printData}
-        onClose={() => setPrintData(null)}
+        onClose={handlePrintDialogClose}
       />
       <Dialog open={!!qrUrl} onClose={closeQr}>
         <DialogTitle>Outpass QR Code</DialogTitle>
