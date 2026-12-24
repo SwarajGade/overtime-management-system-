@@ -27,6 +27,7 @@ public class OutpassTypeMapper {
                 outpassType.isActive(),
                 outpassType.getCreatedAt(),
                 outpassType.getUpdatedAt(),
-                outpassType.getVersion());
+                outpassType.getVersion(),
+                outpassType.getNumberPrefix());
     }
 }

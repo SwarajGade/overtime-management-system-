@@ -1,7 +1,7 @@
 package com.otms.outpass.dto;
 
 import com.otms.outpass.enums.MovementType;
-
+import com.otms.outpass.enums.OutpassNumberPrefix;
 import jakarta.validation.constraints.*;
 
 public record CreateOutpassTypeRequest(
@@ -15,5 +15,6 @@ public record CreateOutpassTypeRequest(
                 @NotNull Boolean approvalRequired,
                 @NotNull Boolean verificationRequired,
                 @NotNull Boolean returnRequired,
-                @NotNull Boolean reasonRequired) {
+                @NotNull Boolean reasonRequired,
+                @NotNull(message = "Number prefix is required") OutpassNumberPrefix numberPrefix) {
 }

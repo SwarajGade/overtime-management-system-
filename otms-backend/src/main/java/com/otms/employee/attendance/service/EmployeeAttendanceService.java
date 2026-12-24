@@ -39,7 +39,6 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -52,14 +51,11 @@ import com.otms.employee.attendance.dto.EmployeeAttendanceSummaryResponse;
 import com.otms.employee.attendance.dto.UpdateEmployeeAttendanceRequest;
 import com.otms.employee.attendance.entity.EmployeeAttendance;
 import com.otms.employee.attendance.enums.EmployeeAttendanceStatus;
+import com.otms.employee.attendance.repository.EmployeeAttendanceRepository;
 import com.otms.sanghi.security.AuthorizationService;
-import com.otms.sanghi.security.OtmsPrincipal;
 import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
-import com.otms.employee.attendance.repository.EmployeeAttendanceRepository;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @RequiredArgsConstructor

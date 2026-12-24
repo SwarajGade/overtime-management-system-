@@ -25,15 +25,21 @@ import CheckIcon from "@mui/icons-material/Check";
 import {
   INITIAL_OUTPASS_TYPE_FORM,
   MOVEMENT_TYPE_OPTIONS,
+  NUMBER_PREFIX_OPTIONS,
   OUTPASS_COLORS,
 } from "../outpass.constants";
 
 import type {
-  OutpassType,
-  OutpassTypeFormValues,
   CreateOutpassTypeRequest,
   MovementType,
+  OutpassNumberPrefix,
+  OutpassType,
+  OutpassTypeFormValues,
 } from "../outpass.types";
+
+// =========================================================
+// COMPONENT PROPS
+// =========================================================
 
 interface OutpassTypeFormProps {
   passType: OutpassType | null;
@@ -49,20 +55,27 @@ type FormErrors = Partial<
   Record<keyof OutpassTypeFormValues, string>
 >;
 
+// =========================================================
+// INITIALIZE CREATE / EDIT FORM
+// =========================================================
+
 function getInitialValues(
   passType: OutpassType | null,
 ): OutpassTypeFormValues {
 
+  // Initialize default values for a new pass type.
   if (!passType) {
     return { ...INITIAL_OUTPASS_TYPE_FORM };
   }
 
+  // Populate existing values when editing a pass type.
   return {
     code: passType.code,
     name: passType.name,
     description: passType.description ?? "",
     colorCode: passType.colorCode,
     movementType: passType.movementType,
+    numberPrefix: passType.numberPrefix,
 
     defaultDurationMinutes:
       passType.defaultDurationMinutes?.toString() ?? "",
@@ -77,13 +90,21 @@ function getInitialValues(
   };
 }
 
+// =========================================================
+// CONVERT DURATION INPUT TO NUMBER
+// =========================================================
+
 function parseDuration(value: string): number | null {
   return value.trim() === ""
     ? null
     : Number(value);
 }
 
-function isValidDuration(value: number | null) {
+// =========================================================
+// VALIDATE DURATION
+// =========================================================
+
+function isValidDuration(value: number | null): boolean {
   return (
     value === null ||
     (
@@ -93,6 +114,10 @@ function isValidDuration(value: number | null) {
     )
   );
 }
+
+// =========================================================
+// OUTPASS TYPE FORM COMPONENT
+// =========================================================
 
 export default function OutpassTypeForm({
   passType,
@@ -111,6 +136,10 @@ export default function OutpassTypeForm({
 
   const isEditing = passType !== null;
 
+  // =======================================================
+  // UPDATE INDIVIDUAL FORM FIELD
+  // =======================================================
+
   function updateField<
     K extends keyof OutpassTypeFormValues
   >(
@@ -128,15 +157,21 @@ export default function OutpassTypeForm({
     }));
   }
 
+  // =======================================================
+  // VALIDATE FORM VALUES
+  // =======================================================
+
   function validate(): boolean {
 
     const nextErrors: FormErrors = {};
 
+    // Validate pass code.
     if (!/^[A-Z0-9_]{1,30}$/.test(values.code)) {
       nextErrors.code =
         "Use 1–30 letters, numbers or underscores";
     }
 
+    // Validate pass name.
     if (
       !values.name.trim() ||
       values.name.trim().length > 100
@@ -145,32 +180,47 @@ export default function OutpassTypeForm({
         "Enter a name containing 1–100 characters";
     }
 
+    // Validate description.
     if (values.description.length > 500) {
       nextErrors.description =
         "Description cannot exceed 500 characters";
     }
 
+    // Validate HEX colour.
     if (!/^#[0-9A-Fa-f]{6}$/.test(values.colorCode)) {
       nextErrors.colorCode =
         "Enter a valid HEX colour";
     }
 
+    // Validate number prefix.
+    if (
+      values.numberPrefix !== "OP" &&
+      values.numberPrefix !== "GP"
+    ) {
+      nextErrors.numberPrefix =
+        "Select a valid number prefix";
+    }
+
+    // Parse configured durations.
     const defaultDuration =
       parseDuration(values.defaultDurationMinutes);
 
     const maxDuration =
       parseDuration(values.maxDurationMinutes);
 
+    // Validate default duration.
     if (!isValidDuration(defaultDuration)) {
       nextErrors.defaultDurationMinutes =
         "Enter a positive whole number";
     }
 
+    // Validate maximum duration.
     if (!isValidDuration(maxDuration)) {
       nextErrors.maxDurationMinutes =
         "Enter a positive whole number";
     }
 
+    // Validate the relationship between durations.
     if (
       defaultDuration !== null &&
       maxDuration !== null &&
@@ -184,6 +234,10 @@ export default function OutpassTypeForm({
 
     return Object.keys(nextErrors).length === 0;
   }
+
+  // =======================================================
+  // SUBMIT CREATE / UPDATE REQUEST
+  // =======================================================
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
@@ -200,6 +254,7 @@ export default function OutpassTypeForm({
       description: values.description.trim() || null,
       colorCode: values.colorCode.toUpperCase(),
       movementType: values.movementType,
+      numberPrefix: values.numberPrefix,
 
       defaultDurationMinutes:
         parseDuration(values.defaultDurationMinutes),
@@ -214,10 +269,23 @@ export default function OutpassTypeForm({
     });
   }
 
+  // =======================================================
+  // PASS TYPE PREVIEW
+  // =======================================================
+
   const previewColor =
     /^#[0-9A-Fa-f]{6}$/.test(values.colorCode)
       ? values.colorCode
       : "#64748B";
+
+  // Display the format only.
+  // Actual sequence numbers are generated by the backend.
+  const passNumberFormat =
+    `${values.numberPrefix}-YYYY-NNNNNN`;
+
+  // =======================================================
+  // RENDER FORM
+  // =======================================================
 
   return (
     <Dialog
@@ -244,13 +312,15 @@ export default function OutpassTypeForm({
         <DialogContent dividers>
           <Stack spacing={3}>
 
+            {/* Server error */}
+
             {error && (
               <Alert severity="error">
                 {error}
               </Alert>
             )}
 
-            {/* Colour preview */}
+            {/* Pass type preview */}
 
             <Box
               sx={{
@@ -273,7 +343,28 @@ export default function OutpassTypeForm({
               >
                 {values.code || "PASS_CODE"}
               </Typography>
+
+              <Typography
+                variant="body2"
+                sx={{
+                  mt: 1,
+                  fontWeight: 600,
+                  fontFamily: "monospace",
+                  color: "text.primary",
+                }}
+              >
+                {passNumberFormat}
+              </Typography>
+
+              <Typography
+                variant="caption"
+                color="text.secondary"
+              >
+                Pass number format
+              </Typography>
             </Box>
+
+            {/* Basic pass information */}
 
             <Box
               sx={{
@@ -316,6 +407,8 @@ export default function OutpassTypeForm({
               />
             </Box>
 
+            {/* Description */}
+
             <TextField
               label="Description"
               multiline
@@ -331,6 +424,49 @@ export default function OutpassTypeForm({
                 )
               }
             />
+
+            {/* Number prefix configuration */}
+
+            <TextField
+              select
+              fullWidth
+              required
+              label="Number Prefix"
+              value={values.numberPrefix}
+              disabled={saving}
+              error={Boolean(errors.numberPrefix)}
+              helperText={
+                errors.numberPrefix ||
+                "Determines the independent pass numbering sequence"
+              }
+              onChange={(event) =>
+                updateField(
+                  "numberPrefix",
+                  event.target.value as OutpassNumberPrefix,
+                )
+              }
+            >
+              {NUMBER_PREFIX_OPTIONS.map((option) => (
+                <MenuItem
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {/* Warn when changing an existing prefix */}
+
+            {isEditing &&
+              passType &&
+              values.numberPrefix !== passType.numberPrefix && (
+                <Alert severity="warning">
+                  Changing the number prefix affects future
+                  outpasses only. Previously issued pass
+                  numbers will remain unchanged.
+                </Alert>
+              )}
 
             {/* Colour selection */}
 
@@ -393,6 +529,8 @@ export default function OutpassTypeForm({
                 }
               />
             </Stack>
+
+            {/* Movement type configuration */}
 
             <TextField
               select
@@ -466,6 +604,8 @@ export default function OutpassTypeForm({
             </Box>
 
             <Divider />
+
+            {/* Workflow configuration */}
 
             <Typography
               variant="subtitle1"
@@ -541,6 +681,8 @@ export default function OutpassTypeForm({
             </Stack>
           </Stack>
         </DialogContent>
+
+        {/* Form actions */}
 
         <DialogActions sx={{ p: 2 }}>
           <Button

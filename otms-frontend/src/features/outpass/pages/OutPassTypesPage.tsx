@@ -367,49 +367,49 @@ export default function OutpassTypesPage() {
       {typesQuery.isSuccess &&
         filteredTypes.length === 0 && (
 
-        <Box
-          sx={{
-            py: 8,
-            textAlign: "center",
-            border: 1,
-            borderColor: "divider",
-            borderRadius: 2,
-          }}
-        >
-          <ConfirmationNumberOutlinedIcon
+          <Box
             sx={{
-              fontSize: 48,
-              color: "text.disabled",
-              mb: 2,
+              py: 8,
+              textAlign: "center",
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 2,
             }}
-          />
+          >
+            <ConfirmationNumberOutlinedIcon
+              sx={{
+                fontSize: 48,
+                color: "text.disabled",
+                mb: 2,
+              }}
+            />
 
-          <Typography variant="h6">
-            {allTypes.length === 0
-              ? "No pass types available"
-              : "No matching pass types"}
-          </Typography>
+            <Typography variant="h6">
+              {allTypes.length === 0
+                ? "No pass types available"
+                : "No matching pass types"}
+            </Typography>
 
-          <Typography color="text.secondary">
-            {allTypes.length === 0
-              ? canCreate
-                ? "Create your first outpass category."
-                : "No outpass categories have been configured."
-              : "Try changing your search or status filter."}
-          </Typography>
+            <Typography color="text.secondary">
+              {allTypes.length === 0
+                ? canCreate
+                  ? "Create your first outpass category."
+                  : "No outpass categories have been configured."
+                : "Try changing your search or status filter."}
+            </Typography>
 
-          {canCreate && allTypes.length === 0 && (
-            <Button
-              variant="contained"
-              startIcon={<AddOutlinedIcon />}
-              sx={{ mt: 2 }}
-              onClick={openCreateForm}
-            >
-              Create Pass Type
-            </Button>
-          )}
-        </Box>
-      )}
+            {canCreate && allTypes.length === 0 && (
+              <Button
+                variant="contained"
+                startIcon={<AddOutlinedIcon />}
+                sx={{ mt: 2 }}
+                onClick={openCreateForm}
+              >
+                Create Pass Type
+              </Button>
+            )}
+          </Box>
+        )}
 
       {/* Pass type cards */}
 

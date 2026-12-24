@@ -1,24 +1,26 @@
 package com.otms.outpass.dto;
 
 import com.otms.outpass.enums.MovementType;
+import com.otms.outpass.enums.OutpassNumberPrefix;
 
 import java.time.Instant;
 
 public record OutpassTypeResponse(
-                Long id,
-                String code,
-                String name,
-                String description,
-                String colorCode,
-                MovementType movementType,
-                Integer defaultDurationMinutes,
-                Integer maxDurationMinutes,
-                boolean approvalRequired,
-                boolean verificationRequired,
-                boolean returnRequired,
-                boolean reasonRequired,
-                boolean active,
-                Instant createdAt,
-                Instant updatedAt,
-                Long version) {
+        Long id,
+        String code,
+        String name,
+        String description,
+        String colorCode,
+        MovementType movementType,
+        Integer defaultDurationMinutes,
+        Integer maxDurationMinutes,
+        boolean approvalRequired,
+        boolean verificationRequired,
+        boolean returnRequired,
+        boolean reasonRequired,
+        boolean active,
+        Instant createdAt,
+        Instant updatedAt,
+        Long version,
+        OutpassNumberPrefix numberPrefix) {
 }

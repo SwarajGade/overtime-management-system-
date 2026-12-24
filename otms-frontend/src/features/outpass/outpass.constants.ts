@@ -1,4 +1,5 @@
 import type {
+  OutpassNumberPrefix,
   OutpassTypeFormValues,
 } from "./outpass.types";
 
@@ -41,6 +42,28 @@ export const PASS_TYPE_STATUS_OPTIONS = [
   },
 ] as const;
 
+export const NUMBER_PREFIX_OPTIONS: {
+  value: OutpassNumberPrefix;
+  label: string;
+}[] = [
+  {
+    value: "OP",
+    label: "OP — General Outpass",
+  },
+  {
+    value: "GP",
+    label: "GP — Gold / Stones Pass",
+  },
+];
+
+export const NUMBER_PREFIX_LABELS: Record<
+  OutpassNumberPrefix,
+  string
+> = {
+  OP: "General Outpass",
+  GP: "Gold / Stones Pass",
+};
+
 export const INITIAL_OUTPASS_TYPE_FORM:
   OutpassTypeFormValues = {
 
@@ -50,6 +73,9 @@ export const INITIAL_OUTPASS_TYPE_FORM:
     colorCode: "#2563EB",
     movementType: "INTERNAL",
 
+    // Default numbering category for new pass types.
+    numberPrefix: "OP",
+
     defaultDurationMinutes: "",
     maxDurationMinutes: "",
 
@@ -57,4 +83,4 @@ export const INITIAL_OUTPASS_TYPE_FORM:
     verificationRequired: true,
     returnRequired: true,
     reasonRequired: true,
-};
+  };

@@ -1,27 +1,5 @@
 package com.otms.outpass.service;
 
-import com.google.zxing.BarcodeFormat;
-import com.google.zxing.MultiFormatWriter;
-import com.google.zxing.common.BitMatrix;
-import com.otms.assignment.service.AssignmentAccessService;
-import com.otms.assignment.repository.AssignmentRepository;
-import com.otms.sanghi.security.AuthorizationService;
-import com.otms.sanghi.security.PermissionCodes;
-import com.otms.common.exception.BusinessException;
-import com.otms.common.exception.ConflictException;
-import com.otms.common.exception.ResourceNotFoundException;
-import com.otms.outpass.controller.OutpassFlowController.CheckpointRequest;
-import com.otms.outpass.controller.OutpassFlowController.IssueRequest;
-import com.otms.outpass.dto.GateScanRequest;
-import lombok.RequiredArgsConstructor;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -34,7 +12,32 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+
+import javax.imageio.ImageIO;
+
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+import com.otms.assignment.repository.AssignmentRepository;
+import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.common.exception.BusinessException;
+import com.otms.common.exception.ConflictException;
+import com.otms.common.exception.ResourceNotFoundException;
+import com.otms.outpass.controller.OutpassFlowController.CheckpointRequest;
+import com.otms.outpass.controller.OutpassFlowController.IssueRequest;
+import com.otms.outpass.dto.GateScanRequest;
+import com.otms.outpass.enums.OutpassNumberPrefix;
+import com.otms.sanghi.security.AuthorizationService;
+import com.otms.sanghi.security.PermissionCodes;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +46,7 @@ public class OutpassFlowService {
     private final AssignmentAccessService access;
     private final AssignmentRepository assignments;
     private final AuthorizationService authorization;
+    private final OutpassNumberGenerator outpassNumberGenerator;
 
     private static final String DETAIL = """
             select r.id, r.pass_number as "passNumber", r.employee_id as "employeeId",
@@ -252,38 +256,125 @@ public class OutpassFlowService {
         return id;
     }
 
+    // =========================================================
+    // ISSUE OUTPASS
+    // =========================================================
+
     @Transactional
     public Map<String, Object> issue(IssueRequest body) {
-        authorization.requirePermission(PermissionCodes.OUTPASS_REQUEST_CREATE);
+
+        // Validate permission to create an outpass.
+        authorization.requirePermission(
+                PermissionCodes.OUTPASS_REQUEST_CREATE);
+
         Long actor = access.getCurrentUserId();
-        Map<String, Object> employee = find(
-                "select id, department_id as \"departmentId\" from employees where id=? and active", body.employeeId());
+
+        // =====================================================
+        // FETCH EMPLOYEE AND VALIDATE DEPARTMENT ACCESS
+        // =====================================================
+
+        Map<String, Object> employee = find("""
+                SELECT
+                    id,
+                    department_id AS "departmentId"
+                FROM employees
+                WHERE id = ?
+                  AND active = TRUE
+                """,
+                body.employeeId());
+
         long departmentId = ((Number) employee.get("departmentId")).longValue();
-        requireDepartment(departmentId, body.employeeId());
+
+        requireDepartment(
+                departmentId,
+                body.employeeId());
+
+        // =====================================================
+        // FETCH ACTIVE OUTPASS TYPE CONFIGURATION
+        // =====================================================
+
         Map<String, Object> type = find("""
-                select id, name, movement_type as "movementType", color_code as "colorCode",
-                  default_duration_minutes as "defaultMinutes", max_duration_minutes as "maxMinutes",
-                  approval_required as "approvalRequired", verification_required as "verificationRequired",
-                  return_required as "returnRequired", reason_required as "reasonRequired"
-                from outpass_types where id=? and active
-                """, body.passTypeId());
-        Integer allowed = body.allowedMinutes() == null ? (Integer) type.get("defaultMinutes") : body.allowedMinutes();
+                SELECT
+                    id,
+                    name,
+                    movement_type AS "movementType",
+                    color_code AS "colorCode",
+                    number_prefix AS "numberPrefix",
+                    default_duration_minutes AS "defaultMinutes",
+                    max_duration_minutes AS "maxMinutes",
+                    approval_required AS "approvalRequired",
+                    verification_required AS "verificationRequired",
+                    return_required AS "returnRequired",
+                    reason_required AS "reasonRequired"
+                FROM outpass_types
+                WHERE id = ?
+                  AND active = TRUE
+                """,
+                body.passTypeId());
+
+        // =====================================================
+        // VALIDATE ALLOWED DURATION
+        // =====================================================
+
+        Integer allowed = body.allowedMinutes() == null
+                ? (Integer) type.get("defaultMinutes")
+                : body.allowedMinutes();
+
         Integer max = (Integer) type.get("maxMinutes");
-        if (allowed != null && (allowed <= 0 || max != null && allowed > max)) {
-            throw new BusinessException("Allowed duration is outside the pass type limit");
+
+        if (allowed != null
+                && (allowed <= 0 || (max != null && allowed > max))) {
+
+            throw new BusinessException(
+                    "Allowed duration is outside the pass type limit");
         }
-        String reason = body.reason() == null ? null : body.reason().trim();
-        if (Boolean.TRUE.equals(type.get("reasonRequired")) && (reason == null || reason.isBlank())) {
-            throw new BusinessException("Reason is required for this pass type");
+
+        // =====================================================
+        // VALIDATE OUTPASS REASON
+        // =====================================================
+
+        String reason = body.reason() == null
+                ? null
+                : body.reason().trim();
+
+        if (Boolean.TRUE.equals(type.get("reasonRequired"))
+                && (reason == null || reason.isBlank())) {
+
+            throw new BusinessException(
+                    "Reason is required for this pass type");
         }
+
         if (reason != null && reason.length() > 500) {
-            throw new BusinessException("Reason is too long");
+
+            throw new BusinessException(
+                    "Reason is too long");
         }
-        boolean approval = (boolean) type.get("approvalRequired");
-        String initialStatus = approval ? "PENDING_APPROVAL" : "APPROVED";
-        String number = UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
+
+        // =====================================================
+        // DETERMINE INITIAL OUTPASS STATUS
+        // =====================================================
+
+        boolean approval = Boolean.TRUE.equals(type.get("approvalRequired"));
+
+        String initialStatus = approval
+                ? "PENDING_APPROVAL"
+                : "APPROVED";
+
+        // =====================================================
+        // GENERATE PREFIX-BASED OUTPASS NUMBER
+        // =====================================================
+
+        OutpassNumberPrefix numberPrefix = OutpassNumberPrefix.valueOf(
+                (String) type.get("numberPrefix"));
+
+        String passNumber = outpassNumberGenerator.generate(numberPrefix);
+
+        // =====================================================
+        // SAVE OUTPASS REQUEST
+        // =====================================================
+
         Long id = jdbc.queryForObject("""
-                insert into outpass_requests(
+                INSERT INTO outpass_requests (
                     pass_number,
                     employee_id,
                     department_id,
@@ -301,13 +392,14 @@ public class OutpassFlowService {
                     approved_by,
                     approved_at
                 )
-                values (
-                    ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?
                 )
-                returning id
+                RETURNING id
                 """,
                 Long.class,
-                number,
+                passNumber,
                 body.employeeId(),
                 departmentId,
                 body.passTypeId(),
@@ -324,8 +416,13 @@ public class OutpassFlowService {
                 null,
                 null);
 
+        // =====================================================
+        // RECORD OUTPASS ISSUANCE EVENT
+        // =====================================================
+
         event(id, "ISSUED", actor, null);
 
+        // Return the newly created outpass details.
         return request(id);
     }
 

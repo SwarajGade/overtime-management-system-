@@ -2,20 +2,26 @@ import {
   Box,
   Button,
   Card,
-  CardContent,
   CardActions,
+  CardContent,
   Chip,
   Divider,
   Stack,
   Typography,
 } from "@mui/material";
 
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
-import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutlined";
 import PowerSettingsNewOutlinedIcon from "@mui/icons-material/PowerSettingsNewOutlined";
+import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutlineOutlined";
+
 import type { OutpassType } from "../outpass.types";
+
+import {
+  NUMBER_PREFIX_LABELS,
+} from "../outpass.constants";
+
 
 interface OutpassTypeCardProps {
   passType: OutpassType;
@@ -30,11 +36,11 @@ interface PolicyItemProps {
   label: string;
   required: boolean;
 }
-
 function PolicyItem({
   label,
   required,
-  }: PolicyItemProps) {
+}: PolicyItemProps) {
+
   return (
     <Stack
       direction="row"
@@ -69,6 +75,12 @@ export default function OutpassTypeCard({
   onToggleStatus,
 }: OutpassTypeCardProps) {
 
+  const numberPrefixLabel =
+    NUMBER_PREFIX_LABELS[passType.numberPrefix];
+
+  const passNumberFormat =
+    `${passType.numberPrefix}-YYYY-NNNNNN`;
+
   return (
     <Card
       variant="outlined"
@@ -80,6 +92,8 @@ export default function OutpassTypeCard({
         overflow: "hidden",
       }}
     >
+      {/* Pass type colour indicator */}
+
       <Box
         sx={{
           height: 5,
@@ -133,11 +147,21 @@ export default function OutpassTypeCard({
 
             <Chip
               size="small"
-              label={passType.active ? "Active" : "Inactive"}
-              color={passType.active ? "success" : "default"}
+              label={
+                passType.active
+                  ? "Active"
+                  : "Inactive"
+              }
+              color={
+                passType.active
+                  ? "success"
+                  : "default"
+              }
               variant="outlined"
             />
           </Stack>
+
+          {/* Movement type */}
 
           <Chip
             size="small"
@@ -150,6 +174,8 @@ export default function OutpassTypeCard({
             sx={{ alignSelf: "flex-start" }}
           />
 
+          {/* Pass description */}
+
           {passType.description && (
             <Typography
               variant="body2"
@@ -159,6 +185,48 @@ export default function OutpassTypeCard({
               {passType.description}
             </Typography>
           )}
+
+          {/* Numbering configuration */}
+
+          <Box
+            sx={{
+              p: 1.5,
+              borderRadius: 1.5,
+              bgcolor: "action.hover",
+              border: 1,
+              borderColor: "divider",
+            }}
+          >
+            <Stack spacing={0.5}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+              >
+                Numbering Category
+              </Typography>
+
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 600 }}
+              >
+                {passType.numberPrefix}
+                {" — "}
+                {numberPrefixLabel}
+              </Typography>
+
+              <Typography
+                variant="body2"
+                sx={{
+                  fontFamily: "monospace",
+                  fontWeight: 500,
+                  color: "text.secondary",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {passNumberFormat}
+              </Typography>
+            </Stack>
+          </Box>
 
           <Divider />
 
@@ -243,6 +311,8 @@ export default function OutpassTypeCard({
         </Stack>
       </CardContent>
 
+      {/* Permission-based card actions */}
+
       {(canEdit || canChangeStatus) && (
         <>
           <Divider />
@@ -255,28 +325,40 @@ export default function OutpassTypeCard({
               gap: 1,
             }}
           >
-            <Button
-              size="small"
-              variant="outlined"
-              color={passType.active ? "error" : "success"}
-              startIcon={<PowerSettingsNewOutlinedIcon />}
-              disabled={disabled}
-              onClick={() => onToggleStatus(passType)}
-              sx={{ display: canChangeStatus ? undefined : "none" }}
-            >
-              {passType.active ? "Deactivate" : "Activate"}
-            </Button>
+            {canChangeStatus && (
+              <Button
+                size="small"
+                variant="outlined"
+                color={
+                  passType.active
+                    ? "error"
+                    : "success"
+                }
+                startIcon={
+                  <PowerSettingsNewOutlinedIcon />
+                }
+                disabled={disabled}
+                onClick={() =>
+                  onToggleStatus(passType)
+                }
+              >
+                {passType.active
+                  ? "Deactivate"
+                  : "Activate"}
+              </Button>
+            )}
 
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<EditOutlinedIcon />}
-              disabled={disabled}
-              onClick={() => onEdit(passType)}
-              sx={{ display: canEdit ? undefined : "none" }}
-            >
-              Edit
-            </Button>
+            {canEdit && (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<EditOutlinedIcon />}
+                disabled={disabled}
+                onClick={() => onEdit(passType)}
+              >
+                Edit
+              </Button>
+            )}
           </CardActions>
         </>
       )}

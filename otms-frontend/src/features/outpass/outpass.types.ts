@@ -1,5 +1,8 @@
 export type MovementType = "INTERNAL" | "EXTERNAL";
 
+// Independent numbering sequences for outpass categories.
+export type OutpassNumberPrefix = "OP" | "GP";
+
 export type OutpassStatus =
   | "CREATED"
   | "PENDING_APPROVAL"
@@ -23,6 +26,7 @@ export interface OutpassType {
   description: string | null;
   colorCode: string;
   movementType: MovementType;
+  numberPrefix: OutpassNumberPrefix;
 
   defaultDurationMinutes: number | null;
   maxDurationMinutes: number | null;
@@ -44,6 +48,7 @@ export interface CreateOutpassTypeRequest {
   description: string | null;
   colorCode: string;
   movementType: MovementType;
+  numberPrefix: OutpassNumberPrefix;
 
   defaultDurationMinutes: number | null;
   maxDurationMinutes: number | null;
@@ -54,13 +59,22 @@ export interface CreateOutpassTypeRequest {
   reasonRequired: boolean;
 }
 
+// The code cannot be modified after creation.
+// Version is required for optimistic locking.
+
 export type UpdateOutpassTypeRequest =
-  Omit<CreateOutpassTypeRequest, "code"> & { version: number };
+  Omit<CreateOutpassTypeRequest, "code"> & {
+    version: number;
+  };
 
 export interface UpdateOutpassTypeStatusRequest {
   active: boolean;
   version: number;
 }
+
+// =========================================================
+// OUTPASS TYPE FORM VALUES
+// =========================================================
 
 export interface OutpassTypeFormValues {
   code: string;
@@ -68,6 +82,7 @@ export interface OutpassTypeFormValues {
   description: string;
   colorCode: string;
   movementType: MovementType;
+  numberPrefix: OutpassNumberPrefix;
 
   defaultDurationMinutes: string;
   maxDurationMinutes: string;
