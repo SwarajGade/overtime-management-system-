@@ -57,6 +57,10 @@ import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
 
+import com.otms.overtime.calculation.service.OvertimeCalculationJobService;
+import com.otms.overtime.calculation.service.OvertimeCalculationJobService.CalculationJobRequest;
+import com.otms.overtime.calculation.enums.OvertimeCalculationTriggerSource;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -65,6 +69,8 @@ public class EmployeeAttendanceService {
     private final EmployeeAttendanceRepository employeeAttendanceRepository;
 
     private final AssignmentAccessService accessService;
+
+    private final OvertimeCalculationJobService overtimeCalculationJobService;
 
     private static final long MAX_FILE_BYTES = 10L * 1024 * 1024;
     private static final int MAX_ROWS = 25_000;
@@ -604,66 +610,67 @@ public class EmployeeAttendanceService {
     private record AttendanceKey(Long employeeId, LocalDate date) {
     }
 
-    @Transactional
-    public ImportResult confirmImport(MultipartFile file) {
-        authorization.requirePermission("ATTENDANCE_VERIFICATION_UPDATE");
+    // @Transactional
+    // public ImportResult confirmImport(MultipartFile file) {
+    // authorization.requirePermission("ATTENDANCE_VERIFICATION_UPDATE");
 
-        Long importerId = assignments.getCurrentUserId();
-        List<PreviewRow> rows = readPreviewRows(file);
+    // Long importerId = assignments.getCurrentUserId();
+    // List<PreviewRow> rows = readPreviewRows(file);
 
-        // If a file contains conflicting punches for the same employee and day,
-        // skip that employee-day so file order cannot decide which punches are saved.
-        Map<AttendanceKey, PreviewRow> candidates = new LinkedHashMap<>();
-        Set<AttendanceKey> conflicts = new HashSet<>();
-        int skipped = 0;
+    // // If a file contains conflicting punches for the same employee and day,
+    // // skip that employee-day so file order cannot decide which punches are
+    // saved.
+    // Map<AttendanceKey, PreviewRow> candidates = new LinkedHashMap<>();
+    // Set<AttendanceKey> conflicts = new HashSet<>();
+    // int skipped = 0;
 
-        for (PreviewRow row : rows) {
-            if (row.issue() != null || row.employeeId() == null || row.date() == null) {
-                skipped++;
-                continue;
-            }
+    // for (PreviewRow row : rows) {
+    // if (row.issue() != null || row.employeeId() == null || row.date() == null) {
+    // skipped++;
+    // continue;
+    // }
 
-            var key = new AttendanceKey(row.employeeId(), row.date());
-            PreviewRow previous = candidates.putIfAbsent(key, row);
+    // var key = new AttendanceKey(row.employeeId(), row.date());
+    // PreviewRow previous = candidates.putIfAbsent(key, row);
 
-            if (previous != null) {
-                skipped++;
-                if (!Objects.equals(previous.checkInTime(), row.checkInTime())
-                        || !Objects.equals(previous.checkOutTime(), row.checkOutTime())) {
-                    conflicts.add(key);
-                }
-            }
-        }
+    // if (previous != null) {
+    // skipped++;
+    // if (!Objects.equals(previous.checkInTime(), row.checkInTime())
+    // || !Objects.equals(previous.checkOutTime(), row.checkOutTime())) {
+    // conflicts.add(key);
+    // }
+    // }
+    // }
 
-        int saved = 0;
-        int alreadyRecorded = 0;
+    // int saved = 0;
+    // int alreadyRecorded = 0;
 
-        for (var entry : candidates.entrySet()) {
-            if (conflicts.contains(entry.getKey())) {
-                skipped++;
-                continue;
-            }
+    // for (var entry : candidates.entrySet()) {
+    // if (conflicts.contains(entry.getKey())) {
+    // skipped++;
+    // continue;
+    // }
 
-            PreviewRow row = entry.getValue();
-            int inserted = jdbc.update("""
-                    INSERT INTO employee_attendance
-                        (employee_id, attendance_date, check_in_time, check_out_time,
-                         imported_by, imported_at)
-                    VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                    ON CONFLICT (employee_id, attendance_date) DO NOTHING
-                    """,
-                    row.employeeId(),
-                    row.date(),
-                    row.checkInTime(),
-                    row.checkOutTime(),
-                    importerId);
+    // PreviewRow row = entry.getValue();
+    // int inserted = jdbc.update("""
+    // INSERT INTO employee_attendance
+    // (employee_id, attendance_date, check_in_time, check_out_time,
+    // imported_by, imported_at)
+    // VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    // ON CONFLICT (employee_id, attendance_date) DO NOTHING
+    // """,
+    // row.employeeId(),
+    // row.date(),
+    // row.checkInTime(),
+    // row.checkOutTime(),
+    // importerId);
 
-            saved += inserted;
-            alreadyRecorded += 1 - inserted;
-        }
+    // saved += inserted;
+    // alreadyRecorded += 1 - inserted;
+    // }
 
-        return new ImportResult(saved, alreadyRecorded, skipped);
-    }
+    // return new ImportResult(saved, alreadyRecorded, skipped);
+    // }
 
     private record AttendanceQuery(String sql, List<Object> args) {
     }
@@ -816,7 +823,6 @@ public class EmployeeAttendanceService {
             throw new BusinessException("Could not export attendance records.");
         }
     }
-
     // /**
     // * Update check-in and check-out times of an existing
     // * employee attendance record.
@@ -826,90 +832,104 @@ public class EmployeeAttendanceService {
     // Long id,
     // UpdateEmployeeAttendanceRequest request) {
 
-    // authorization.requirePermission(
-    // PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
+    // // Validate update permission
+    // authorization.requirePermission(PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
 
+    // // Validate employee attendance access
+    // validateAttendanceAccess(id);
+
+    // // Retrieve and lock attendance record
     // EmployeeAttendance attendance = employeeAttendanceRepository
     // .findByIdForUpdate(id)
     // .orElseThrow(() -> new ResourceNotFoundException(
-    // "Employee attendance not found with ID: " + id));
-
-    // validateAttendanceAccess(attendance.getEmployeeId());
-
-    // validateAttendanceTimings(
-    // request.getCheckInTime(),
+    // "Attendance record not found."));
+    // // Validate attendance timings
+    // validateAttendanceTimings(request.getCheckInTime(),
     // request.getCheckOutTime());
-
+    // // Update attendance punches
     // attendance.setCheckInTime(request.getCheckInTime());
     // attendance.setCheckOutTime(request.getCheckOutTime());
-
+    // // Update modification metadata
     // attendance.setUpdatedBy(accessService.getCurrentUserId());
     // attendance.setUpdatedAt(Instant.now());
-
+    // // Persist changes before retrieving the updated response
     // employeeAttendanceRepository.saveAndFlush(attendance);
     // return getAttendanceById(id);
     // }
-
-    // /**
-    // * Validate employee check-in and check-out timings.
-    // */
-    // private void validateAttendanceTimings(
-    // LocalTime checkInTime,
-    // LocalTime checkOutTime) {
-
-    // // Allow missing attendance punches
-    // if (checkInTime == null || checkOutTime == null) {
-    // return;
-    // }
-
-    // // Check-out must not be earlier than check-in
-    // if (checkOutTime.isBefore(checkInTime)) {
-    // throw new BusinessException(
-    // "Check-out time cannot be earlier than check-in time");
-    // }
-    // }
-
-    // /**
-    // * Validate whether the authenticated user has access
-    // * to the specified attendance record.
-    // */
-    // private void validateAttendanceAccess(Long attendanceId) {
-    // getAttendanceById(attendanceId);
-    // }
-    // =========================================================
-    // UPDATE EMPLOYEE ATTENDANCE
-    // =========================================================
-
     /**
-     * Update check-in and check-out times of an existing
-     * employee attendance record.
+     * Updates employee attendance punches and queues
+     * the employee's overtime for recalculation.
+     *
+     * Attendance modification and calculation job creation
+     * execute within the same transaction.
      */
     @Transactional
     public EmployeeAttendanceResponse updateAttendance(
             Long id,
             UpdateEmployeeAttendanceRequest request) {
 
-        // Validate update permission
-        authorization.requirePermission(PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
+        // Validate update permission.
+        authorization.requirePermission(
+                PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE);
 
-        // Validate employee attendance access
+        // Validate attendance access.
         validateAttendanceAccess(id);
 
-        // Retrieve and lock attendance record
+        // Retrieve and lock attendance record.
         EmployeeAttendance attendance = employeeAttendanceRepository
                 .findByIdForUpdate(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Attendance record not found."));
-        // Validate attendance timings
-        validateAttendanceTimings(request.getCheckInTime(), request.getCheckOutTime());
-        // Update attendance punches
-        attendance.setCheckInTime(request.getCheckInTime());
-        attendance.setCheckOutTime(request.getCheckOutTime());
-        // Update modification metadata
-        attendance.setUpdatedBy(accessService.getCurrentUserId());
-        attendance.setUpdatedAt(Instant.now());
-        // Persist changes before retrieving the updated response
-        employeeAttendanceRepository.saveAndFlush(attendance);
+                .orElseThrow(
+                        () -> new ResourceNotFoundException(
+                                "Attendance record not found."));
+
+        // Validate attendance timings.
+        validateAttendanceTimings(
+                request.getCheckInTime(),
+                request.getCheckOutTime());
+
+        // Avoid unnecessary updates and recalculation
+        // when attendance punches have not changed.
+        boolean punchesChanged = !Objects.equals(
+                attendance.getCheckInTime(),
+                request.getCheckInTime())
+
+                || !Objects.equals(
+                        attendance.getCheckOutTime(),
+                        request.getCheckOutTime());
+
+        if (!punchesChanged) {
+
+            return getAttendanceById(id);
+        }
+
+        // Update attendance punches.
+        attendance.setCheckInTime(
+                request.getCheckInTime());
+
+        attendance.setCheckOutTime(
+                request.getCheckOutTime());
+
+        // Update modification metadata.
+        attendance.setUpdatedBy(
+                accessService.getCurrentUserId());
+
+        attendance.setUpdatedAt(
+                Instant.now());
+
+        // Persist attendance modifications.
+        employeeAttendanceRepository.saveAndFlush(
+                attendance);
+
+        // Queue overtime recalculation.
+        overtimeCalculationJobService.enqueueJob(
+
+                attendance.getEmployeeId(),
+
+                attendance.getAttendanceDate(),
+
+                OvertimeCalculationTriggerSource.ATTENDANCE_UPDATE);
+
+        // Return updated attendance details.
         return getAttendanceById(id);
     }
 
@@ -922,7 +942,10 @@ public class EmployeeAttendanceService {
     }
 
     /**
-     * Validate employee check-in and check-out timings.
+     * Validates attendance punches for same-day shifts.
+     *
+     * Missing punches are allowed and will require
+     * attendance verification.
      */
     private void validateAttendanceTimings(
             LocalTime checkInTime,
@@ -933,10 +956,234 @@ public class EmployeeAttendanceService {
             return;
         }
 
-        // Prevent invalid attendance timings for same-day shifts
-        if (checkOutTime.isBefore(checkInTime)) {
+        // Checkout must be strictly later than check-in.
+        if (!checkOutTime.isAfter(checkInTime)) {
             throw new BusinessException(
-                    "Check-out time cannot be earlier than check-in time.");
+                    "Check-out time must be after check-in time.");
         }
+    }
+
+    /**
+     * Validates and imports employee attendance records.
+     *
+     * Successfully inserted attendance records are queued
+     * for background overtime calculation.
+     *
+     * Attendance persistence and job creation execute
+     * within the same database transaction.
+     */
+    @Transactional
+    public ImportResult confirmImport(MultipartFile file) {
+
+        authorization.requirePermission(
+                "ATTENDANCE_VERIFICATION_UPDATE");
+
+        Long importerId = assignments.getCurrentUserId();
+
+        List<PreviewRow> rows = readPreviewRows(file);
+
+        // Resolve valid attendance records and conflicts.
+        AttendanceImportCandidates importCandidates = resolveImportCandidates(rows);
+
+        int saved = 0;
+
+        int alreadyRecorded = 0;
+
+        int skipped = importCandidates.skipped();
+
+        // Collect successfully inserted attendance records
+        // for background overtime calculation.
+        List<CalculationJobRequest> calculationJobs = new ArrayList<>();
+
+        // Persist validated attendance records.
+        for (var entry : importCandidates.candidates().entrySet()) {
+
+            AttendanceKey key = entry.getKey();
+
+            // Skip employee-day combinations containing
+            // conflicting attendance punches.
+            if (importCandidates.conflicts().contains(key)) {
+
+                skipped++;
+
+                continue;
+            }
+
+            PreviewRow row = entry.getValue();
+
+            int inserted = insertAttendanceRecord(
+                    row,
+                    importerId);
+
+            if (inserted == 1) {
+
+                saved++;
+
+                calculationJobs.add(
+                        new CalculationJobRequest(
+                                row.employeeId(),
+                                row.date()));
+
+            } else {
+
+                alreadyRecorded++;
+            }
+        }
+
+        // Queue overtime calculations before committing
+        // the attendance import transaction.
+        enqueueAttendanceCalculationJobs(calculationJobs);
+
+        return new ImportResult(
+                saved,
+                alreadyRecorded,
+                skipped);
+    }
+
+    /**
+     * Filters invalid attendance rows, removes duplicates
+     * and identifies conflicting punches for the same
+     * employee and attendance date.
+     */
+    private AttendanceImportCandidates resolveImportCandidates(
+            List<PreviewRow> rows) {
+
+        Map<AttendanceKey, PreviewRow> candidates = new LinkedHashMap<>();
+
+        Set<AttendanceKey> conflicts = new HashSet<>();
+
+        int skipped = 0;
+
+        for (PreviewRow row : rows) {
+
+            // Skip invalid or unmatched attendance rows.
+            if (row.issue() != null
+                    || row.employeeId() == null
+                    || row.date() == null) {
+
+                skipped++;
+
+                continue;
+            }
+
+            AttendanceKey key = new AttendanceKey(
+                    row.employeeId(),
+                    row.date());
+
+            PreviewRow previous = candidates.putIfAbsent(key, row);
+
+            // Handle duplicate employee/date combinations.
+            if (previous != null) {
+
+                skipped++;
+
+                if (hasConflictingPunches(previous, row)) {
+
+                    conflicts.add(key);
+                }
+            }
+        }
+
+        return new AttendanceImportCandidates(
+                candidates,
+                conflicts,
+                skipped);
+    }
+
+    /**
+     * Determines whether two attendance rows for the
+     * same employee and date contain different punches.
+     */
+    private boolean hasConflictingPunches(
+            PreviewRow previous,
+            PreviewRow current) {
+
+        return !Objects.equals(
+                previous.checkInTime(),
+                current.checkInTime())
+
+                || !Objects.equals(
+                        previous.checkOutTime(),
+                        current.checkOutTime());
+    }
+
+    /**
+     * Inserts a validated attendance record.
+     *
+     * Existing attendance records are not overwritten.
+     *
+     * Returns:
+     * 1 - Attendance inserted successfully.
+     * 0 - Attendance already exists.
+     */
+    private int insertAttendanceRecord(
+            PreviewRow row,
+            Long importerId) {
+
+        return jdbc.update("""
+                INSERT INTO employee_attendance (
+                    employee_id,
+                    attendance_date,
+                    check_in_time,
+                    check_out_time,
+                    imported_by,
+                    imported_at
+                )
+                VALUES (
+                    ?, ?, ?, ?, ?, CURRENT_TIMESTAMP
+                )
+                ON CONFLICT (
+                    employee_id,
+                    attendance_date
+                )
+                DO NOTHING
+                """,
+
+                row.employeeId(),
+
+                row.date(),
+
+                row.checkInTime(),
+
+                row.checkOutTime(),
+
+                importerId);
+    }
+
+    /**
+     * Queues newly imported attendance records for
+     * asynchronous overtime calculation.
+     *
+     * The background scheduler processes these jobs
+     * after the attendance transaction commits.
+     */
+    private void enqueueAttendanceCalculationJobs(
+            List<CalculationJobRequest> calculationJobs) {
+
+        if (calculationJobs.isEmpty()) {
+
+            return;
+        }
+
+        overtimeCalculationJobService.enqueueJobs(
+
+                calculationJobs,
+
+                OvertimeCalculationTriggerSource.ATTENDANCE_IMPORT);
+    }
+
+    /**
+     * Holds validated attendance candidates, conflicting
+     * employee/date combinations and skipped row count.
+     */
+    private record AttendanceImportCandidates(
+
+            Map<AttendanceKey, PreviewRow> candidates,
+
+            Set<AttendanceKey> conflicts,
+
+            int skipped
+
+    ) {
     }
 }

@@ -203,3 +203,14 @@ databaseChangeLog:
   - include:
       file: changes/067-seed-default-outpass-types.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/068-create-employee-ot-calculations.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/069-create-ot-calculation-jobs.sql
+      relativeToChangelogFile: true
+#   - include:
+#       file: changes/070-overtime-calculation-permissions.sql
+#       relativeToChangelogFile: true
+
+

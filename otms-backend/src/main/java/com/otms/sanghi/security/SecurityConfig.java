@@ -576,6 +576,45 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/v1/assignments/**")
                                                 .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
+                                                // =========================================================
+                                                // OVERTIME CALCULATION ENDPOINTS
+                                                // =========================================================
+
+                                                // Background job monitoring
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/overtime/calculations/jobs")
+                                                .hasAuthority(PermissionCodes.OT_CALCULATION_JOB_VIEW)
+
+                                                // Historical overtime processing
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/v1/overtime/calculations/backfill")
+                                                .hasAuthority(PermissionCodes.OT_CALCULATION_BACKFILL)
+
+                                                // Manual recalculation
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/overtime/calculations/recalculate")
+                                                .hasAuthority(
+                                                                PermissionCodes.OT_CALCULATION_RECALCULATE)
+
+                                                // Retry failed calculation job
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/overtime/calculations/jobs/*/retry")
+                                                .hasAuthority(
+                                                                PermissionCodes.OT_CALCULATION_JOB_RETRY)
+
+                                                // Calculation records, details and summary
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/overtime/calculations",
+                                                                "/api/v1/overtime/calculations/**")
+                                                .hasAuthority(
+                                                                PermissionCodes.OT_CALCULATION_VIEW)
+
+                                                // Reject undefined calculation operations
+                                                .requestMatchers(
+                                                                "/api/v1/overtime/calculations/**")
+                                                .denyAll()
 
                                                 // ==================================================
                                                 // OVERTIME MANAGEMENT

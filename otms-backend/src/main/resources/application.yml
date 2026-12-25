@@ -21,6 +21,14 @@ spring:
     port: 587
     username: learnshopify4@gmail.com
     password: lufk ymvt evby emzg
+  task:
+    scheduling:
+      pool:
+        size: 2
+      thread-name-prefix: otms-scheduler-
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
 
 server:
   port: 8083
@@ -46,11 +54,19 @@ app:
 otms:
   organization:
     time-zone: Asia/Kolkata
-
   overtime:
     max-minutes: 480
     normal-backdate-days: 1
     authorized-backdate-days: 30
+    calculation:
+      enabled: true # Enable automatic background calculation.
+      batch-size: 20 # Maximum jobs processed per scheduler batch.
+      processing-interval-ms: 10000 # Check pending jobs every 10 seconds.
+      processing-initial-delay-ms: 15000 # Start processing 15 seconds after startup.
+      recovery-interval-ms: 60000 # Check interrupted jobs every 60 seconds.
+      recovery-initial-delay-ms: 5000 # Start recovery 5 seconds after startup.
+      processing-timeout-seconds: 600 # Recover jobs stuck in PROCESSING for 10 minutes.
+
 logging:
   level:
     org.springframework.web: DEBUG

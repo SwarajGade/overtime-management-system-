@@ -42,6 +42,12 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Set;
 
+import com.otms.overtime.calculation.enums.OvertimeCalculationTriggerSource;
+import com.otms.overtime.calculation.service.OvertimeCalculationJobService;
+import com.otms.overtime.calculation.service.OvertimeCalculationJobService.CalculationJobRequest;
+
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -69,6 +75,8 @@ public class ManagementApprovalService {
         private final ApprovalMapper approvalMapper;
 
         private final Clock organizationClock;
+
+        private final OvertimeCalculationJobService overtimeCalculationJobService;
 
         private static final Set<OvertimeStatus> VISIBLE_STATUSES = Set.of(
                         OvertimeStatus.PENDING_PRODUCTION_APPROVAL,
@@ -193,132 +201,90 @@ public class ManagementApprovalService {
                                 ).map(overtimeMapper::toResponse);
         }
 
-        // FINAL APPROVAL OR REJECTION
-
         // @Transactional
         // public ApprovalResponse decide(
-
         // Long requestId,
-
         // ApprovalDecisionRequest dto) {
 
         // masterDataLock.acquire();
 
         // authorization.requirePermission(decisionPermission(dto));
+
         // User managementUser = requireManagementUser();
 
-        // OvertimeRequest request =
-        // requestRepository
+        // boolean isSuperAdmin = SuperAdminPolicy.hasActiveRole(managementUser);
+
+        // OvertimeRequest request = requestRepository
         // .findByIdForUpdate(requestId)
-        // .orElseThrow(() ->
-        // new ResourceNotFoundException(
-        // "Overtime request not found"
-        // )
-        // );
+        // .orElseThrow(() -> new ResourceNotFoundException(
+        // "Overtime request not found"));
+
+        // // Department scope and self-approval restrictions
+        // if (!isSuperAdmin) {
+
         // requireScope(request.getDepartment().getId());
-        // if (request.getSupervisor().getId().equals(managementUser.getId()))
-        // throw new AccessDeniedException("Cannot approve your own request");
 
-        // // Validate current status
+        // if (request.getSupervisor().getId()
+        // .equals(managementUser.getId())) {
 
-        // if (request.getStatus()
-        // != OvertimeStatus.PENDING_MANAGEMENT_APPROVAL) {
-
-        // throw new ConflictException(
-        // "Request is not pending management approval"
-        // );
+        // throw new AccessDeniedException(
+        // "Cannot approve your own request");
+        // }
         // }
 
-        // // Verify the general manager approved this request before final approval.
-
-        // boolean generalManagerApproved =
-        // approvalRepository
-        // .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
-
-        // requestId,
-
-        // ApprovalLevel.GENERAL_MANAGER,
-
-        // ApprovalDecision.APPROVED,
-
-        // OvertimeStatus.PENDING_MANAGEMENT_APPROVAL
-        // );
-
-        // if (!generalManagerApproved) {
+        // // Validate current status
+        // if (request.getStatus() != OvertimeStatus.PENDING_MANAGEMENT_APPROVAL) {
 
         // throw new ConflictException(
-        // "Valid general manager approval is required"
-        // );
+        // "Request is not pending management approval");
+        // }
+
+        // // Validate previous general manager approval
+        // boolean generalManagerApproved = approvalRepository
+        // .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
+        // requestId,
+        // ApprovalLevel.GENERAL_MANAGER,
+        // ApprovalDecision.APPROVED,
+        // OvertimeStatus.PENDING_MANAGEMENT_APPROVAL);
+
+        // if (!generalManagerApproved) {
+        // throw new ConflictException(
+        // "Valid general manager approval is required");
         // }
 
         // // Prevent duplicate management decisions
-
         // if (approvalRepository
         // .existsByOvertimeRequest_IdAndApprovalLevel(
-
         // requestId,
-
-        // ApprovalLevel.MANAGEMENT
-        // )) {
+        // ApprovalLevel.MANAGEMENT)) {
 
         // throw new ConflictException(
-        // "Management decision already recorded"
-        // );
+        // "Management decision already recorded");
         // }
 
-        // String remarks =
-        // normalizeRemarks(dto.remarks());
+        // // Validate decision and remarks
+        // String remarks = normalizeRemarks(dto.remarks());
 
-        // validateDecision(
-        // dto.decision(),
-        // remarks
-        // );
+        // validateDecision(dto.decision(), remarks);
 
-        // OvertimeStatus previousStatus =
-        // request.getStatus();
+        // OvertimeStatus previousStatus = request.getStatus();
 
-        // OvertimeStatus newStatus =
-        // resolveNewStatus(dto.decision());
+        // OvertimeStatus newStatus = resolveNewStatus(dto.decision());
 
         // // Create approval history
-
-        // OvertimeApprovalHistory history =
-        // new OvertimeApprovalHistory();
+        // OvertimeApprovalHistory history = new OvertimeApprovalHistory();
 
         // history.setOvertimeRequest(request);
-
         // history.setApprover(managementUser);
+        // history.setApproverName(managementUser.getFullName());
+        // history.setApprovalLevel(ApprovalLevel.MANAGEMENT);
+        // history.setDecision(dto.decision());
+        // history.setPreviousStatus(previousStatus);
+        // history.setNewStatus(newStatus);
+        // history.setRemarks(remarks);
+        // history.setDecidedAt(organizationClock.instant());
 
-        // history.setApproverName(
-        // managementUser.getFullName()
-        // );
-
-        // history.setApprovalLevel(
-        // ApprovalLevel.MANAGEMENT
-        // );
-
-        // history.setDecision(
-        // dto.decision()
-        // );
-
-        // history.setPreviousStatus(
-        // previousStatus
-        // );
-
-        // history.setNewStatus(
-        // newStatus
-        // );
-
-        // history.setRemarks(
-        // remarks
-        // );
-
-        // history.setDecidedAt(
-        // organizationClock.instant()
-        // );
-
-        // // Update overtime request status
-
+        // // Update request
         // request.setStatus(newStatus);
 
         // requestRepository.saveAndFlush(request);
@@ -326,17 +292,28 @@ public class ManagementApprovalService {
         // OvertimeApprovalHistory savedHistory =
         // approvalRepository.saveAndFlush(history);
 
-        // audit.record("OT_MANAGEMENT_" + history.getDecision(), "OVERTIME_REQUEST",
-        // request.getId(), null);
+        // // Record audit
+        // audit.record(
+        // "OT_MANAGEMENT_" + dto.decision(),
+        // "OVERTIME_REQUEST",
+        // request.getId(),
+        // null);
 
         // return new ApprovalResponse(
-
         // overtimeMapper.toResponse(request),
-
-        // approvalMapper.toResponse(savedHistory)
-        // );
+        // approvalMapper.toResponse(savedHistory));
         // }
 
+        /**
+         * Processes the final management decision for an overtime
+         * request.
+         *
+         * When approved, calculation jobs are created for all
+         * employees included in the overtime request.
+         *
+         * Approval, approval history and calculation job creation
+         * execute within the same database transaction.
+         */
         @Transactional
         public ApprovalResponse decide(
                         Long requestId,
@@ -344,7 +321,8 @@ public class ManagementApprovalService {
 
                 masterDataLock.acquire();
 
-                authorization.requirePermission(decisionPermission(dto));
+                authorization.requirePermission(
+                                decisionPermission(dto));
 
                 User managementUser = requireManagementUser();
 
@@ -352,13 +330,14 @@ public class ManagementApprovalService {
 
                 OvertimeRequest request = requestRepository
                                 .findByIdForUpdate(requestId)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Overtime request not found"));
+                                .orElseThrow(
+                                                () -> new ResourceNotFoundException(
+                                                                "Overtime request not found"));
 
-                // Department scope and self-approval restrictions
                 if (!isSuperAdmin) {
 
-                        requireScope(request.getDepartment().getId());
+                        requireScope(
+                                        request.getDepartment().getId());
 
                         if (request.getSupervisor().getId()
                                         .equals(managementUser.getId())) {
@@ -368,14 +347,12 @@ public class ManagementApprovalService {
                         }
                 }
 
-                // Validate current status
                 if (request.getStatus() != OvertimeStatus.PENDING_MANAGEMENT_APPROVAL) {
 
                         throw new ConflictException(
                                         "Request is not pending management approval");
                 }
 
-                // Validate previous general manager approval
                 boolean generalManagerApproved = approvalRepository
                                 .existsByOvertimeRequest_IdAndApprovalLevelAndDecisionAndNewStatus(
                                                 requestId,
@@ -384,11 +361,11 @@ public class ManagementApprovalService {
                                                 OvertimeStatus.PENDING_MANAGEMENT_APPROVAL);
 
                 if (!generalManagerApproved) {
+
                         throw new ConflictException(
                                         "Valid general manager approval is required");
                 }
 
-                // Prevent duplicate management decisions
                 if (approvalRepository
                                 .existsByOvertimeRequest_IdAndApprovalLevel(
                                                 requestId,
@@ -398,36 +375,51 @@ public class ManagementApprovalService {
                                         "Management decision already recorded");
                 }
 
-                // Validate decision and remarks
                 String remarks = normalizeRemarks(dto.remarks());
 
-                validateDecision(dto.decision(), remarks);
+                validateDecision(
+                                dto.decision(),
+                                remarks);
 
                 OvertimeStatus previousStatus = request.getStatus();
 
                 OvertimeStatus newStatus = resolveNewStatus(dto.decision());
 
-                // Create approval history
                 OvertimeApprovalHistory history = new OvertimeApprovalHistory();
 
                 history.setOvertimeRequest(request);
-                history.setApprover(managementUser);
-                history.setApproverName(managementUser.getFullName());
-                history.setApprovalLevel(ApprovalLevel.MANAGEMENT);
-                history.setDecision(dto.decision());
-                history.setPreviousStatus(previousStatus);
-                history.setNewStatus(newStatus);
-                history.setRemarks(remarks);
-                history.setDecidedAt(organizationClock.instant());
 
-                // Update request
+                history.setApprover(managementUser);
+
+                history.setApproverName(
+                                managementUser.getFullName());
+
+                history.setApprovalLevel(
+                                ApprovalLevel.MANAGEMENT);
+
+                history.setDecision(
+                                dto.decision());
+
+                history.setPreviousStatus(previousStatus);
+
+                history.setNewStatus(newStatus);
+
+                history.setRemarks(remarks);
+
+                history.setDecidedAt(
+                                organizationClock.instant());
+
                 request.setStatus(newStatus);
 
                 requestRepository.saveAndFlush(request);
 
                 OvertimeApprovalHistory savedHistory = approvalRepository.saveAndFlush(history);
 
-                // Record audit
+                if (newStatus == OvertimeStatus.APPROVED) {
+
+                        enqueueApprovedOvertimeCalculations(request);
+                }
+
                 audit.record(
                                 "OT_MANAGEMENT_" + dto.decision(),
                                 "OVERTIME_REQUEST",
@@ -435,10 +427,55 @@ public class ManagementApprovalService {
                                 null);
 
                 return new ApprovalResponse(
+
                                 overtimeMapper.toResponse(request),
+
                                 approvalMapper.toResponse(savedHistory));
         }
 
+        /**
+         * Creates background calculation jobs for all employees
+         * included in a finally approved overtime request.
+         *
+         * Jobs are uniquely identified by employee ID and work date.
+         *
+         * Existing jobs are requeued automatically by the
+         * calculation job service.
+         */
+        private void enqueueApprovedOvertimeCalculations(
+                        OvertimeRequest request) {
+
+                if (request.getStatus() != OvertimeStatus.APPROVED) {
+
+                        return;
+                }
+
+                LocalDate workDate = request.getWorkDate();
+
+                // Create a unique calculation job for each employee.
+                List<CalculationJobRequest> calculationJobs = request.getItems()
+                                .stream()
+                                .map(item -> item.getEmployee().getId())
+                                .distinct()
+                                .sorted()
+                                .map(employeeId -> new CalculationJobRequest(
+                                                employeeId,
+                                                workDate))
+                                .toList();
+
+                // Avoid unnecessary database operations.
+                if (calculationJobs.isEmpty()) {
+
+                        return;
+                }
+
+                // Enqueue jobs within the current approval transaction.
+                overtimeCalculationJobService.enqueueJobs(
+
+                                calculationJobs,
+
+                                OvertimeCalculationTriggerSource.OT_APPROVAL);
+        }
         // MANAGEMENT DASHBOARD
 
         public ManagementDashboardResponse getDashboard() {
