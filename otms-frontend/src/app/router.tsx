@@ -18,6 +18,7 @@ import PermissionRoute from "../routes/PermissionRoute";
 
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
+import { useAccess } from "../features/auth/hooks/useAccess";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
@@ -50,7 +51,23 @@ const VerificationPage = lazy(() => import("../features/verifications/pages/Veri
 const VerificationDetailPage = lazy(() => import("../features/verifications/pages/VerificationDetailPage"));
 const AttendanceVerificationPage = lazy(() => import("../features/verifications/pages/AttendanceVerificationPage"));
 const EmployeeAttendancePage = lazy(() => import("../features/attendance/pages/EmployeeAttendancePage"),);
+const OvertimeCalculationPage = lazy(
+  () => import(
+    "../features/overtime/calculation/pages/OvertimeCalculationPage"
+  )
+);
+function OvertimeCalculationRoute() {
 
+  const access = useAccess();
+
+  const permissions = access.data?.permissions ?? [];
+
+  return (
+    <OvertimeCalculationPage
+      permissions={permissions}
+    />
+  );
+}
 function NotFoundPage() {
   return (
     <Box sx={{ textAlign: "center", py: 10 }}>
@@ -348,6 +365,23 @@ export const router = createBrowserRouter([
             ]
           },
 
+          {
+            element: (
+              <PermissionRoute
+                anyOf={[
+                  "OT_CALCULATION_VIEW",
+                  "OT_CALCULATION_JOB_VIEW",
+                ]}
+              />
+            ),
+
+            children: [
+              {
+                path: "overtime/calculations",
+                element: <OvertimeCalculationRoute />,
+              },
+            ],
+          },
           // PRODUCTION MANAGER ROUTES
           {
             element: (

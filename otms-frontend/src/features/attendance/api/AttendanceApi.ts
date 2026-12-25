@@ -95,9 +95,6 @@ export const attendanceApi = {
   },
 
 
-// =========================================================
-  // UPDATE EMPLOYEE ATTENDANCE
-  // =========================================================
 
   /**
    * Update check-in and check-out times of an existing

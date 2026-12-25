@@ -209,8 +209,12 @@ databaseChangeLog:
   - include:
       file: changes/069-create-ot-calculation-jobs.sql
       relativeToChangelogFile: true
-#   - include:
-#       file: changes/070-overtime-calculation-permissions.sql
-#       relativeToChangelogFile: true
+  - include:
+      file: changes/070-overtime-calculation-permissions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/071-allow-extra-payable-ot.sql
+      relativeToChangelogFile: true
+
 
 

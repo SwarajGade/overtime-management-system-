@@ -501,10 +501,6 @@ public class SecurityConfig {
                                                 .hasAuthority(
                                                                 PermissionCodes.EMPLOYEE_TRANSFER)
 
-                                                // =========================================================
-                                                // EMPLOYEE ATTENDANCE - MASTER
-                                                // =========================================================
-
                                                 // Export employee attendance records
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
@@ -526,10 +522,6 @@ public class SecurityConfig {
                                                                 "/api/v1/attendance/**")
                                                 .hasAuthority(
                                                                 PermissionCodes.EMPLOYEE_ATTENDANCE_UPDATE)
-
-                                                // =========================================================
-                                                // ATTENDANCE IMPORT AND VERIFICATION
-                                                // =========================================================
 
                                                 // Preview attendance import
                                                 .requestMatchers(
@@ -576,9 +568,6 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/v1/assignments/**")
                                                 .hasAuthority(PermissionCodes.EMPLOYEE_ASSIGN)
-                                                // =========================================================
-                                                // OVERTIME CALCULATION ENDPOINTS
-                                                // =========================================================
 
                                                 // Background job monitoring
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/overtime/calculations/jobs")

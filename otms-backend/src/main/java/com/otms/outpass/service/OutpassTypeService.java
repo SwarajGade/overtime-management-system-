@@ -32,9 +32,6 @@ public class OutpassTypeService {
     private final OutpassTypeMapper outpassTypeMapper;
     private final AuthorizationService authorization;
 
-    // =========================================================
-    // CREATE OUTPASS TYPE
-    // =========================================================
 
     @Transactional
     public OutpassTypeResponse createOutpassType(
@@ -107,10 +104,6 @@ public class OutpassTypeService {
         return outpassTypeMapper.toResponse(savedOutpassType);
     }
 
-    // =========================================================
-    // GET ALL OUTPASS TYPES
-    // =========================================================
-
     public Page<OutpassTypeResponse> getAllOutpassTypes(
             Boolean active,
             Pageable pageable) {
@@ -137,9 +130,6 @@ public class OutpassTypeService {
                 outpassTypeMapper::toResponse);
     }
 
-    // =========================================================
-    // GET ACTIVE OUTPASS TYPES
-    // =========================================================
 
     public List<OutpassTypeResponse> getActiveOutpassTypes() {
 
@@ -154,9 +144,6 @@ public class OutpassTypeService {
                 .toList();
     }
 
-    // =========================================================
-    // GET OUTPASS TYPE BY ID
-    // =========================================================
 
     public OutpassTypeResponse getOutpassTypeById(Long id) {
 
@@ -167,9 +154,6 @@ public class OutpassTypeService {
                 findOutpassType(id));
     }
 
-    // =========================================================
-    // UPDATE OUTPASS TYPE
-    // =========================================================
 
     @Transactional
     public OutpassTypeResponse updateOutpassType(
@@ -235,9 +219,6 @@ public class OutpassTypeService {
                 outpassTypeRepository.saveAndFlush(outpassType));
     }
 
-    // =========================================================
-    // UPDATE OUTPASS TYPE STATUS
-    // =========================================================
 
     @Transactional
     public OutpassTypeResponse updateOutpassTypeStatus(
@@ -259,10 +240,6 @@ public class OutpassTypeService {
                 outpassTypeRepository.saveAndFlush(outpassType));
     }
 
-    // =========================================================
-    // OPTIMISTIC LOCKING VALIDATION
-    // =========================================================
-
     private void requireCurrentVersion(
             OutpassType outpassType,
             Long expectedVersion) {
@@ -275,9 +252,6 @@ public class OutpassTypeService {
         }
     }
 
-    // =========================================================
-    // FIND OUTPASS TYPE
-    // =========================================================
 
     private OutpassType findOutpassType(Long id) {
 
@@ -286,9 +260,6 @@ public class OutpassTypeService {
                         "Outpass type not found with ID: " + id));
     }
 
-    // =========================================================
-    // VALIDATE OUTPASS DURATION
-    // =========================================================
 
     private void validateDuration(
             Integer defaultDuration,
@@ -315,9 +286,6 @@ public class OutpassTypeService {
         }
     }
 
-    // =========================================================
-    // NORMALIZE DESCRIPTION
-    // =========================================================
 
     private String normalizeDescription(String description) {
 
@@ -327,10 +295,6 @@ public class OutpassTypeService {
 
         return description.trim();
     }
-
-    // =========================================================
-    // NORMALIZE COLOR CODE
-    // =========================================================
 
     private String normalizeColor(String colorCode) {
 

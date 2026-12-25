@@ -177,9 +177,6 @@ function OutpassFlowContent({
     setError("");
   }
 
-  // =========================================================
-  // ISSUE OUTPASS
-  // =========================================================
 
   const issue = useMutation({
     mutationFn: flowApi.issue,
@@ -406,9 +403,6 @@ function OutpassFlowContent({
     setPrintData(selected);
     setSelected(null);
   }
-  // =========================================================
-  // CLOSE PRINT DIALOG AND REDIRECT
-  // =========================================================
 
   function handlePrintDialogClose() {
     // Close the print preview dialog.

@@ -4,182 +4,535 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 
+import com.otms.overtime.calculation.service.OvertimeAmountCalculator.CalculationResult;
+
 class OvertimeAmountCalculatorTest {
 
-    private final OvertimeAmountCalculator calculator = new OvertimeAmountCalculator();
+        private final OvertimeAmountCalculator calculator = new OvertimeAmountCalculator();
 
-    private static final BigDecimal MONTHLY_SALARY = new BigDecimal("20800.00");
+        private static final LocalDate WORK_DATE = LocalDate.of(2026, 12, 25);
 
-    private static final LocalDateTime APPROVED_START = LocalDateTime.of(2026, 12, 3, 19, 0);
+        private static final BigDecimal MONTHLY_SALARY = new BigDecimal("50000.00");
 
-    private static final LocalDateTime APPROVED_END = LocalDateTime.of(2026, 12, 3, 22, 0);
+        private static final int GRACE_MINUTES = 120;
 
-    private static final LocalDateTime CHECK_IN = LocalDateTime.of(2026, 12, 3, 9, 0);
+        // Employee shift: 09:00 to 19:00.
+        private static final LocalDateTime SHIFT_END = WORK_DATE.atTime(19, 0);
 
-    @Test
-    void shouldCalculateFullyCompletedOvertime() {
+        private static final LocalDateTime CHECK_IN = WORK_DATE.atTime(9, 0);
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                APPROVED_START,
-                APPROVED_END,
-                CHECK_IN,
-                APPROVED_END);
+        // =========================================================
+        // GRACE PERIOD ELIGIBILITY TESTS
+        // =========================================================
 
-        assertEquals(180, result.approvedOtMinutes());
-        assertEquals(180, result.completedOtMinutes());
-        assertEquals(180, result.payableOtMinutes());
+        /**
+         * Employee completed 119 minutes against a grace
+         * period of 120 minutes.
+         *
+         * Employee is not eligible for overtime payment.
+         */
+        @Test
+        void shouldNotPayOvertimeBelowGracePeriod() {
 
-        assertEquals(
-                new BigDecimal("300.00"),
-                result.otAmount());
-    }
+                CalculationResult result = calculate(
+                                240,
+                                119,
+                                GRACE_MINUTES);
 
-    @Test
-    void shouldCalculatePartiallyCompletedOvertime() {
+                assertEquals(240, result.approvedOtMinutes());
+                assertEquals(119, result.completedOtMinutes());
+                assertEquals(0, result.payableOtMinutes());
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                APPROVED_START,
-                APPROVED_END,
-                CHECK_IN,
-                APPROVED_END.minusMinutes(30));
+                assertEquals(
+                                new BigDecimal("0.00"),
+                                result.otAmount());
+        }
 
-        assertEquals(180, result.approvedOtMinutes());
-        assertEquals(150, result.completedOtMinutes());
-        assertEquals(150, result.payableOtMinutes());
+        /**
+         * Exactly matching the grace period is eligible.
+         *
+         * Entire completed overtime must be paid.
+         */
+        @Test
+        void shouldPayEntireOvertimeWhenGracePeriodIsReached() {
 
-        assertEquals(
-                new BigDecimal("250.00"),
-                result.otAmount());
-    }
+                CalculationResult result = calculate(
+                                240,
+                                120,
+                                GRACE_MINUTES);
 
-    @Test
-    void shouldNotExceedApprovedOvertime() {
+                assertEquals(240, result.approvedOtMinutes());
+                assertEquals(120, result.completedOtMinutes());
+                assertEquals(120, result.payableOtMinutes());
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                APPROVED_START,
-                APPROVED_END,
-                CHECK_IN,
-                APPROVED_END.plusHours(1));
+                assertEquals(
+                                new BigDecimal("480.77"),
+                                result.otAmount());
+        }
 
-        assertEquals(180, result.payableOtMinutes());
+        /**
+         * Employee completed 121 minutes against a grace
+         * period of 120 minutes.
+         *
+         * All 121 minutes must be paid, not just one minute.
+         */
+        @Test
+        void shouldPayEntireOvertimeAboveGracePeriod() {
 
-        assertEquals(
-                new BigDecimal("300.00"),
-                result.otAmount());
-    }
+                CalculationResult result = calculate(
+                                240,
+                                121,
+                                GRACE_MINUTES);
 
-    @Test
-    void shouldReturnZeroWhenEmployeeLeavesBeforeOvertime() {
+                assertEquals(121, result.completedOtMinutes());
+                assertEquals(121, result.payableOtMinutes());
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                APPROVED_START,
-                APPROVED_END,
-                CHECK_IN,
-                APPROVED_START.minusMinutes(10));
+                assertEquals(
+                                new BigDecimal("484.78"),
+                                result.otAmount());
+        }
 
-        assertEquals(0, result.completedOtMinutes());
-        assertEquals(0, result.payableOtMinutes());
+        /**
+         * Employee-specific grace period must be respected.
+         */
+        @Test
+        void shouldRespectEmployeeSpecificGracePeriod() {
 
-        assertEquals(
-                new BigDecimal("0.00"),
-                result.otAmount());
-    }
+                CalculationResult result = calculate(
+                                120,
+                                60,
+                                60);
 
-    @Test
-    void shouldCalculateOvertimeForLateArrival() {
+                assertEquals(60, result.completedOtMinutes());
+                assertEquals(60, result.payableOtMinutes());
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                APPROVED_START,
-                APPROVED_END,
-                APPROVED_START.plusMinutes(30),
-                APPROVED_END);
+                assertEquals(
+                                new BigDecimal("240.38"),
+                                result.otAmount());
+        }
 
-        assertEquals(150, result.payableOtMinutes());
+        /**
+         * A zero-minute grace period allows payment
+         * for any positive completed overtime.
+         */
+        @Test
+        void shouldPayOvertimeWhenGracePeriodIsZero() {
 
-        assertEquals(
-                new BigDecimal("250.00"),
-                result.otAmount());
-    }
+                CalculationResult result = calculate(
+                                60,
+                                30,
+                                0);
 
-    @Test
-    void shouldCalculateOvernightOvertime() {
+                assertEquals(30, result.payableOtMinutes());
 
-        LocalDateTime start = LocalDateTime.of(2026, 12, 3, 22, 0);
+                assertEquals(
+                                new BigDecimal("120.19"),
+                                result.otAmount());
+        }
 
-        LocalDateTime end = LocalDateTime.of(2026, 12, 4, 2, 0);
+        // =========================================================
+        // APPROVED VS ACTUAL OVERTIME TESTS
+        // =========================================================
 
-        var result = calculator.calculate(
-                MONTHLY_SALARY,
-                start,
-                end,
-                CHECK_IN,
-                end);
+        /**
+         * Approved OT is four hours.
+         * Actual OT is two hours.
+         * Grace period is two hours.
+         *
+         * Employee must receive payment for two hours.
+         */
+        @Test
+        void shouldPayActualOvertimeWhenLessThanApproved() {
 
-        assertEquals(240, result.payableOtMinutes());
+                CalculationResult result = calculate(
+                                240,
+                                120,
+                                GRACE_MINUTES);
 
-        assertEquals(
-                new BigDecimal("400.00"),
-                result.otAmount());
-    }
+                assertEquals(240, result.approvedOtMinutes());
+                assertEquals(120, result.completedOtMinutes());
+                assertEquals(120, result.payableOtMinutes());
 
-    @Test
-    void shouldRoundFinalAmountToTwoDecimalPlaces() {
+                assertEquals(
+                                new BigDecimal("480.77"),
+                                result.otAmount());
+        }
 
-        BigDecimal amount = calculator.calculateOvertimeAmount(
-                new BigDecimal("25000.00"),
-                90);
+        /**
+         * Approved OT is two hours.
+         * Actual OT is three hours.
+         *
+         * Approved duration must not cap payable overtime.
+         */
+        @Test
+        void shouldPayOvertimeBeyondApprovedDuration() {
 
-        assertEquals(
-                new BigDecimal("180.29"),
-                amount);
-    }
+                CalculationResult result = calculate(
+                                120,
+                                180,
+                                GRACE_MINUTES);
 
-    @Test
-    void shouldRejectMissingSalary() {
+                assertEquals(120, result.approvedOtMinutes());
+                assertEquals(180, result.completedOtMinutes());
+                assertEquals(180, result.payableOtMinutes());
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> calculator.calculateHourlyRate(null));
-    }
+                assertEquals(
+                                new BigDecimal("721.15"),
+                                result.otAmount());
+        }
 
-    @Test
-    void shouldRejectNegativeSalary() {
+        /**
+         * Approved OT is one hour.
+         * Actual OT is thirty minutes.
+         * Grace period is two hours.
+         *
+         * Employee is not eligible for payment.
+         */
+        @Test
+        void shouldNotPayThirtyMinutesAgainstTwoHourGrace() {
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> calculator.calculateHourlyRate(
-                        new BigDecimal("-1000")));
-    }
+                CalculationResult result = calculate(
+                                60,
+                                30,
+                                GRACE_MINUTES);
 
-    @Test
-    void shouldRejectMissingCheckOut() {
+                assertEquals(60, result.approvedOtMinutes());
+                assertEquals(30, result.completedOtMinutes());
+                assertEquals(0, result.payableOtMinutes());
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> calculator.calculate(
-                        MONTHLY_SALARY,
-                        APPROVED_START,
-                        APPROVED_END,
-                        CHECK_IN,
-                        null));
-    }
+                assertEquals(
+                                new BigDecimal("0.00"),
+                                result.otAmount());
+        }
 
-    @Test
-    void shouldRejectInvalidApprovedOvertimeRange() {
+        // =========================================================
+        // SHIFT-BASED OVERTIME TESTS
+        // =========================================================
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> calculator.calculateApprovedOtMinutes(
-                        APPROVED_END,
-                        APPROVED_START));
-    }
+        /**
+         * Actual OT must start from shift end,
+         * not from the approved OT start time.
+         */
+        @Test
+        void shouldCalculateOvertimeFromShiftEnd() {
+
+                CalculationResult result = calculator.calculate(
+                                MONTHLY_SALARY,
+                                WORK_DATE.atTime(20, 0),
+                                WORK_DATE.atTime(22, 0),
+                                SHIFT_END,
+                                CHECK_IN,
+                                WORK_DATE.atTime(22, 0),
+                                GRACE_MINUTES);
+
+                assertEquals(120, result.approvedOtMinutes());
+                assertEquals(180, result.completedOtMinutes());
+                assertEquals(180, result.payableOtMinutes());
+
+                assertEquals(
+                                new BigDecimal("721.15"),
+                                result.otAmount());
+        }
+
+        /**
+         * Employee checks out before shift end.
+         *
+         * No overtime is completed.
+         */
+        @Test
+        void shouldReturnZeroWhenCheckoutIsBeforeShiftEnd() {
+
+                CalculationResult result = calculator.calculate(
+                                MONTHLY_SALARY,
+                                SHIFT_END,
+                                SHIFT_END.plusHours(2),
+                                SHIFT_END,
+                                CHECK_IN,
+                                WORK_DATE.atTime(18, 30),
+                                GRACE_MINUTES);
+
+                assertEquals(0, result.completedOtMinutes());
+                assertEquals(0, result.payableOtMinutes());
+
+                assertEquals(
+                                new BigDecimal("0.00"),
+                                result.otAmount());
+        }
+
+        /**
+         * Employee checks out exactly at shift end.
+         */
+        @Test
+        void shouldReturnZeroWhenCheckoutEqualsShiftEnd() {
+
+                CalculationResult result = calculate(
+                                120,
+                                0,
+                                GRACE_MINUTES);
+
+                assertEquals(0, result.completedOtMinutes());
+                assertEquals(0, result.payableOtMinutes());
+
+                assertEquals(
+                                new BigDecimal("0.00"),
+                                result.otAmount());
+        }
+
+        /**
+         * Employee checks in after shift end.
+         *
+         * Overtime must not include time before actual check-in.
+         */
+        @Test
+        void shouldNotPayOvertimeBeforeActualCheckIn() {
+
+                CalculationResult result = calculator.calculate(
+                                MONTHLY_SALARY,
+                                SHIFT_END,
+                                SHIFT_END.plusHours(4),
+                                SHIFT_END,
+                                WORK_DATE.atTime(20, 0),
+                                WORK_DATE.atTime(22, 0),
+                                GRACE_MINUTES);
+
+                assertEquals(120, result.completedOtMinutes());
+                assertEquals(120, result.payableOtMinutes());
+
+                assertEquals(
+                                new BigDecimal("480.77"),
+                                result.otAmount());
+        }
+
+        // =========================================================
+        // FINANCIAL CALCULATION TESTS
+        // =========================================================
+
+        /**
+         * Hourly rate = Monthly Salary / 208.
+         */
+        @Test
+        void shouldCalculateHourlyRateCorrectly() {
+
+                BigDecimal hourlyRate = calculator.calculateHourlyRate(
+                                MONTHLY_SALARY);
+
+                assertEquals(
+                                new BigDecimal("240.384615"),
+                                hourlyRate);
+        }
+
+        /**
+         * OT Amount = Monthly Salary / 208 × Payable Hours.
+         */
+        @Test
+        void shouldCalculateOvertimeAmountCorrectly() {
+
+                BigDecimal amount = calculator.calculateOvertimeAmount(
+                                new BigDecimal("20800.00"),
+                                180);
+
+                assertEquals(
+                                new BigDecimal("300.00"),
+                                amount);
+        }
+
+        /**
+         * Verifies final monetary rounding to two decimal places.
+         */
+        @Test
+        void shouldRoundOvertimeAmountToTwoDecimalPlaces() {
+
+                BigDecimal amount = calculator.calculateOvertimeAmount(
+                                MONTHLY_SALARY,
+                                150);
+
+                assertEquals(
+                                new BigDecimal("600.96"),
+                                amount);
+        }
+
+        /**
+         * No payable minutes must produce a zero amount.
+         */
+        @Test
+        void shouldReturnZeroAmountForZeroPayableMinutes() {
+
+                BigDecimal amount = calculator.calculateOvertimeAmount(
+                                MONTHLY_SALARY,
+                                0);
+
+                assertEquals(
+                                new BigDecimal("0.00"),
+                                amount);
+        }
+
+        // =========================================================
+        // VALIDATION TESTS
+        // =========================================================
+
+        @Test
+        void shouldRejectNullMonthlySalary() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                null,
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                CHECK_IN,
+                                                SHIFT_END.plusHours(2),
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectNegativeMonthlySalary() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                new BigDecimal("-50000"),
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                CHECK_IN,
+                                                SHIFT_END.plusHours(2),
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectNegativeGracePeriod() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculate(
+                                                120,
+                                                120,
+                                                -1));
+        }
+
+        @Test
+        void shouldRejectNegativeCompletedOvertime() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculatePayableOtMinutes(
+                                                -1,
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectNegativePayableMinutes() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculateOvertimeAmount(
+                                                MONTHLY_SALARY,
+                                                -1));
+        }
+
+        @Test
+        void shouldRejectMissingShiftEnd() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                MONTHLY_SALARY,
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                null,
+                                                CHECK_IN,
+                                                SHIFT_END.plusHours(2),
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectMissingCheckIn() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                MONTHLY_SALARY,
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                null,
+                                                SHIFT_END.plusHours(2),
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectMissingCheckOut() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                MONTHLY_SALARY,
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                CHECK_IN,
+                                                null,
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectInvalidApprovedOvertimeRange() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                MONTHLY_SALARY,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                SHIFT_END,
+                                                CHECK_IN,
+                                                SHIFT_END.plusHours(2),
+                                                GRACE_MINUTES));
+        }
+
+        @Test
+        void shouldRejectInvalidAttendanceRange() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> calculator.calculate(
+                                                MONTHLY_SALARY,
+                                                SHIFT_END,
+                                                SHIFT_END.plusHours(2),
+                                                SHIFT_END,
+                                                WORK_DATE.atTime(22, 0),
+                                                WORK_DATE.atTime(20, 0),
+                                                GRACE_MINUTES));
+        }
+
+        // =========================================================
+        // TEST HELPER
+        // =========================================================
+
+        /**
+         * Creates a calculation using approved duration,
+         * completed duration and employee-specific grace period.
+         *
+         * Reduces repetitive date-time setup across test cases.
+         */
+        private CalculationResult calculate(
+                        int approvedMinutes,
+                        int completedMinutes,
+                        int graceMinutes) {
+
+                return calculator.calculate(
+                                MONTHLY_SALARY,
+                                SHIFT_END,
+                                SHIFT_END.plusMinutes(approvedMinutes),
+                                SHIFT_END,
+                                CHECK_IN,
+                                SHIFT_END.plusMinutes(completedMinutes),
+                                graceMinutes);
+        }
 }

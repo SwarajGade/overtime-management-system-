@@ -1,19 +1,20 @@
 import type { SvgIconComponent } from "@mui/icons-material";
-import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
-import PeopleOutlineIcon from "@mui/icons-material/PeopleOutlined";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
-import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlined";
-import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
-import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
-import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
-import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
-import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined"
-import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import PeopleOutlineIcon from "@mui/icons-material/PeopleOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 
 interface NavigationItem {
   label: string;
@@ -155,6 +156,16 @@ export const navigationItems: NavigationItem[] = [
     icon: VerifiedOutlinedIcon,
     permission: "OT_VERIFICATION_VIEW",
     section: "overtime",
+  },
+  {
+    label: "Overtime Calculation",
+    path: "/overtime/calculations",
+    icon: CalculateOutlinedIcon,
+    section: "overtime",
+    permissionAnyOf: [
+      "OT_CALCULATION_VIEW",
+      "OT_CALCULATION_JOB_VIEW",
+    ],
   },
   {
     label: "Reports",

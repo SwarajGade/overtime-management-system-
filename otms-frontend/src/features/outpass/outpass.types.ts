@@ -72,9 +72,6 @@ export interface UpdateOutpassTypeStatusRequest {
   version: number;
 }
 
-// =========================================================
-// OUTPASS TYPE FORM VALUES
-// =========================================================
 
 export interface OutpassTypeFormValues {
   code: string;

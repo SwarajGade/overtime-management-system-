@@ -256,10 +256,6 @@ public class OutpassFlowService {
         return id;
     }
 
-    // =========================================================
-    // ISSUE OUTPASS
-    // =========================================================
-
     @Transactional
     public Map<String, Object> issue(IssueRequest body) {
 

@@ -31,9 +31,6 @@ import {
 
 import EditAttendanceDialog from "./EditAttendanceDialog";
 
-// =========================================================
-// COMPONENT PROPS
-// =========================================================
 
 interface AttendanceTableProps {
   rows: EmployeeAttendance[];
@@ -47,9 +44,6 @@ interface AttendanceTableProps {
   canUpdateAttendance: boolean;
 }
 
-// =========================================================
-// ATTENDANCE TABLE
-// =========================================================
 
 export default function AttendanceTable({
   rows,
@@ -61,16 +55,10 @@ export default function AttendanceTable({
   canUpdateAttendance,
 }: AttendanceTableProps) {
 
-  // =======================================================
-  // EDIT ATTENDANCE STATE
-  // =======================================================
 
   const [editingAttendance, setEditingAttendance] =
     useState<EmployeeAttendance | null>(null);
 
-  // =======================================================
-  // EDIT ATTENDANCE HANDLERS
-  // =======================================================
 
   /**
    * Open the edit dialog for the selected attendance record.

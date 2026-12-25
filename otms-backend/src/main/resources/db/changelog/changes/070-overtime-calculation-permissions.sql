@@ -2,9 +2,6 @@
 
 --changeset otms:070-overtime-calculation-permissions
 
--- =========================================================
--- REGISTER OVERTIME CALCULATION PERMISSIONS
--- =========================================================
 
 INSERT INTO permissions (
     code,
@@ -52,9 +49,6 @@ VALUES
 ON CONFLICT (code) DO NOTHING;
 
 
--- =========================================================
--- GRANT PERMISSIONS TO SUPER ADMIN
--- =========================================================
 
 INSERT INTO role_permissions (
     role_id,

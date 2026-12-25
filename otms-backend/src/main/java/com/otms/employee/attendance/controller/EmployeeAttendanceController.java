@@ -48,9 +48,6 @@ public class EmployeeAttendanceController {
                                 attendanceService.confirmImport(file));
         }
 
-        // =========================================================
-        // EMPLOYEE ATTENDANCE RECORDS
-        // =========================================================
 
         /**
          * Retrieve paginated employee attendance records.
@@ -92,9 +89,6 @@ public class EmployeeAttendanceController {
                                 attendanceService.getAttendanceById(id));
         }
 
-        // =========================================================
-        // ATTENDANCE SUMMARY
-        // =========================================================
 
         /**
          * Retrieve attendance counts for dashboard cards.
@@ -117,9 +111,6 @@ public class EmployeeAttendanceController {
                                                 search));
         }
 
-        // =========================================================
-        // ATTENDANCE EXPORT
-        // =========================================================
 
         /**
          * Export filtered attendance records to Excel.
@@ -157,10 +148,6 @@ public class EmployeeAttendanceController {
                                                                 .toString())
                                 .body(content);
         }
-
-        // =========================================================
-        // UPDATE EMPLOYEE ATTENDANCE
-        // =========================================================
 
         /**
          * Update check-in and check-out times of an existing attendance record.
