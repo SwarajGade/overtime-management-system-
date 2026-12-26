@@ -1,8 +1,12 @@
+
+import type { ReactNode } from "react";
+
 import {
-  Stack,
+  Box,
   TextField,
   MenuItem,
   Button,
+  Typography,
 } from "@mui/material";
 
 import { useAccess } from "../../../auth/hooks/useAccess";
@@ -26,10 +30,59 @@ import {
 
 interface Props {
   value: OvertimeCalculationSummaryFilters;
+  onChange: (value: OvertimeCalculationSummaryFilters) => void;
+}
 
-  onChange: (
-    value: OvertimeCalculationSummaryFilters,
-  ) => void;
+interface FilterFieldProps {
+  label: string;
+  id: string;
+  children: ReactNode;
+}
+
+// =========================================================
+// SHARED STYLES
+// =========================================================
+
+const inputSx = {
+  minWidth: 0,
+
+  "& .MuiInputBase-root": {
+    minHeight: 40,
+    backgroundColor: "background.paper",
+  },
+};
+
+const labelSx = {
+  display: "block",
+  typography: "body2",
+  fontWeight: 500,
+  color: "text.secondary",
+  mb: 0.5,
+};
+
+// =========================================================
+// REUSABLE FILTER FIELD
+// =========================================================
+
+function FilterField({
+  label,
+  id,
+  children,
+}: FilterFieldProps) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography
+        component="label"
+        id={`${id}-label`}
+        htmlFor={id}
+        sx={labelSx}
+      >
+        {label}
+      </Typography>
+
+      {children}
+    </Box>
+  );
 }
 
 // =========================================================
@@ -41,168 +94,252 @@ export default function OvertimeCalculationFilters({
   onChange,
 }: Props) {
 
+  // DEPARTMENT ACCESS
+
   const access = useAccess();
 
-  const permissions = access.data?.permissions ?? [];
-
   const canViewDepartments =
-    permissions.includes("DEPARTMENT_VIEW");
+    access.data?.permissions?.includes("DEPARTMENT_VIEW")
+    ?? false;
 
   const departments =
     useCalculationDepartments(canViewDepartments);
 
+  // FILTER CHANGE HANDLER
+
+  const updateFilter = <
+    K extends keyof OvertimeCalculationSummaryFilters,
+  >(
+    key: K,
+    filterValue: OvertimeCalculationSummaryFilters[K],
+  ) => {
+    onChange({
+      ...value,
+      [key]: filterValue,
+    });
+  };
+
+  // FILTER LAYOUT
+
   return (
-    <Stack
-      direction="row"
-      spacing={2}
-      useFlexGap
+    <Box
       sx={{
-        flexWrap: "wrap",
-        alignItems: "center",
+        width: "100%",
+        minWidth: 0,
+        overflowX: "auto",
+        pb: 0.5,
       }}
     >
+      <Box
+        sx={{
+          display: "grid",
 
-      {/* Employee search */}
+          gridTemplateColumns: canViewDepartments
+            ? `
+                minmax(170px, 1.4fr)
+                repeat(2, minmax(140px, 1fr))
+                repeat(2, minmax(150px, 1.1fr))
+                auto
+              `
+            : `
+                minmax(170px, 1.4fr)
+                repeat(2, minmax(140px, 1fr))
+                minmax(150px, 1.1fr)
+                auto
+              `,
 
-      <TextField
-        size="small"
-        label="Employee search"
-        placeholder="Name or employee code"
-        value={value.search ?? ""}
-        sx={{ minWidth: 220 }}
-        onChange={(event) =>
-          onChange({
-            ...value,
-            search: event.target.value || undefined,
-          })
-        }
-      />
-
-      {/* From date */}
-
-      <TextField
-        size="small"
-        type="date"
-        label="From Date"
-        slotProps={{
-          inputLabel: {
-            shrink: true,
-          },
+          gap: 1.5,
+          alignItems: "start",
+          minWidth: canViewDepartments ? 900 : 740,
         }}
-        value={value.fromDate ?? ""}
-        onChange={(event) =>
-          onChange({
-            ...value,
-            fromDate: event.target.value || undefined,
-          })
-        }
-      />
+      >
 
-      {/* To date */}
+        {/* EMPLOYEE SEARCH */}
 
-      <TextField
-        size="small"
-        type="date"
-        label="To Date"
-        slotProps={{
-          inputLabel: {
-            shrink: true,
-          },
-        }}
-        value={value.toDate ?? ""}
-        onChange={(event) =>
-          onChange({
-            ...value,
-            toDate: event.target.value || undefined,
-          })
-        }
-      />
-
-      {/* Department dropdown */}
-
-      {canViewDepartments && (
-        <TextField
-          select
-          size="small"
-          label="Department"
-          value={value.departmentId ?? ""}
-          disabled={departments.isLoading}
-          error={departments.isError}
-          helperText={
-            departments.isError
-              ? "Unable to load departments"
-              : undefined
-          }
-          sx={{ minWidth: 200 }}
-          onChange={(event) =>
-            onChange({
-              ...value,
-              departmentId: event.target.value
-                ? Number(event.target.value)
-                : undefined,
-            })
-          }
+        <FilterField
+          label="Employee"
+          id="ot-employee-search"
         >
+          <TextField
+            id="ot-employee-search"
+            fullWidth
+            size="small"
+            placeholder="Name or employee code"
+            value={value.search ?? ""}
+            sx={inputSx}
+            onChange={(event) =>
+              updateFilter(
+                "search",
+                event.target.value || undefined,
+              )
+            }
+          />
+        </FilterField>
 
-          <MenuItem value="">
-            All Departments
-          </MenuItem>
+        {/* FROM DATE */}
 
-          {departments.data?.map((department) => (
-            <MenuItem
-              key={department.id}
-              value={department.id}
-            >
-              {department.name}
-              {!department.active ? " (Inactive)" : ""}
-            </MenuItem>
-          ))}
+        <FilterField
+          label="From date"
+          id="ot-from-date"
+        >
+          <TextField
+            id="ot-from-date"
+            type="date"
+            fullWidth
+            size="small"
+            value={value.fromDate ?? ""}
+            sx={inputSx}
+            onChange={(event) =>
+              updateFilter(
+                "fromDate",
+                event.target.value || undefined,
+              )
+            }
+          />
+        </FilterField>
 
-        </TextField>
-      )}
+        {/* TO DATE */}
 
-      {/* Calculation status */}
+        <FilterField
+          label="To date"
+          id="ot-to-date"
+        >
+          <TextField
+            id="ot-to-date"
+            type="date"
+            fullWidth
+            size="small"
+            value={value.toDate ?? ""}
+            sx={inputSx}
+            onChange={(event) =>
+              updateFilter(
+                "toDate",
+                event.target.value || undefined,
+              )
+            }
+          />
+        </FilterField>
 
-      <TextField
-        select
-        size="small"
-        label="Status"
-        value={value.status ?? ""}
-        sx={{ minWidth: 200 }}
-        onChange={(event) =>
-          onChange({
-            ...value,
-            status: (
-              event.target.value || undefined
-            ) as OvertimeCalculationStatus | undefined,
-          })
-        }
-      >
+        {/* DEPARTMENT FILTER */}
 
-        <MenuItem value="">
-          All Statuses
-        </MenuItem>
-
-        {calculationStatuses.map((status) => (
-          <MenuItem
-            key={status}
-            value={status}
+        {canViewDepartments && (
+          <FilterField
+            label="Department"
+            id="ot-department"
           >
-            {statusLabel(status)}
-          </MenuItem>
-        ))}
+            <TextField
+              id="ot-department"
+              select
+              fullWidth
+              size="small"
+              value={value.departmentId ?? ""}
+              disabled={departments.isLoading}
+              error={departments.isError}
+              helperText={
+                departments.isError
+                  ? "Unable to load departments"
+                  : undefined
+              }
+              slotProps={{
+                select: {
+                  displayEmpty: true,
+                  labelId: "ot-department-label",
+                },
+              }}
+              sx={inputSx}
+              onChange={(event) =>
+                updateFilter(
+                  "departmentId",
+                  event.target.value
+                    ? Number(event.target.value)
+                    : undefined,
+                )
+              }
+            >
+              <MenuItem value="">
+                All departments
+              </MenuItem>
 
-      </TextField>
+              {departments.data?.map((department) => (
+                <MenuItem
+                  key={department.id}
+                  value={department.id}
+                >
+                  {department.name}
+                  {!department.active ? " (Inactive)" : ""}
+                </MenuItem>
+              ))}
+            </TextField>
+          </FilterField>
+        )}
 
-      {/* Reset filters */}
+        {/* CALCULATION STATUS */}
 
-      <Button
-        variant="outlined"
-        onClick={() => onChange({})}
-      >
-        Clear Filters
-      </Button>
+        <FilterField
+          label="Status"
+          id="ot-status"
+        >
+          <TextField
+            id="ot-status"
+            select
+            fullWidth
+            size="small"
+            value={value.status ?? ""}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                labelId: "ot-status-label",
+              },
+            }}
+            sx={inputSx}
+            onChange={(event) =>
+              updateFilter(
+                "status",
+                (event.target.value || undefined) as
+                OvertimeCalculationStatus | undefined,
+              )
+            }
+          >
+            <MenuItem value="">
+              All statuses
+            </MenuItem>
 
-    </Stack>
+            {calculationStatuses.map((status) => (
+              <MenuItem key={status} value={status}>
+                {statusLabel(status)}
+              </MenuItem>
+            ))}
+          </TextField>
+        </FilterField>
+
+        {/* CLEAR FILTERS */}
+
+        <Box>
+          <Typography
+            aria-hidden="true"
+            sx={{
+              ...labelSx,
+              visibility: "hidden",
+            }}
+          >
+            Actions
+          </Typography>
+
+          <Button
+            variant="outlined"
+            onClick={() => onChange({})}
+            sx={{
+              minHeight: 40,
+              px: 2,
+              whiteSpace: "nowrap",
+              textTransform: "none",
+            }}
+          >
+            Clear filters
+          </Button>
+        </Box>
+
+      </Box>
+    </Box>
   );
 }

@@ -24,7 +24,6 @@ import com.otms.sanghi.security.AuthorizationService;
 import com.otms.sanghi.security.PermissionCodes;
 
 import lombok.RequiredArgsConstructor;
-import com.otms.overtime.calculation.service.OvertimeCalculationAccessService.CalculationAccessScope;
 
 @Service
 @RequiredArgsConstructor
@@ -43,7 +42,6 @@ public class OvertimeCalculationQueryService {
 
         private final AssignmentAccessService assignmentAccessService;
 
-        private final OvertimeCalculationAccessService calculationAccess;
 
         public Page<OvertimeCalculationResponse> getCalculations(
 

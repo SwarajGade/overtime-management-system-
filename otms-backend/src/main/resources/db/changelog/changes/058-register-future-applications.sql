@@ -44,9 +44,9 @@ VALUES
     TRUE
 ),
 (
-    'DONK_TRANSACTIONS',
-    'Donk Transactions',
-    'Manage and track Donk transactions.',
+    'DANK_TRANSACTIONS',
+    'Dank Transactions',
+    'Manage and track Dank transactions.',
     'transactions',
     16,
     'UPCOMING',
