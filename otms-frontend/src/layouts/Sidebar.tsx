@@ -24,11 +24,8 @@ import { outpassNavigationItems } from "../features/outpass/config/outpassNaviga
 import CompanyBrand from "../features/applications/components/CompanyBrand";
 import { useAccess } from "../features/auth/hooks/useAccess";
 import { verificationOptions } from "../features/verifications/config/verificationConfig";
-import {
-  isApplicationRoute,
-  matchesRoute,
-  normalizePath,
-} from "../config/applicationRoutes";
+import { isApplicationRoute, matchesRoute, normalizePath, } from "../config/applicationRoutes";
+import { performanceNavigationItems, } from "../features/performance/config/performanceNavigation";
 
 export const DRAWER_WIDTH = 250;
 
@@ -77,6 +74,14 @@ export default function Sidebar({
     normalizedPath,
     "/verifications",
   );
+  /**
+ * Determines whether the current route belongs
+ * to the Performance Reports application.
+ */
+  const isPerformance = matchesRoute(
+    normalizedPath,
+    "/performance",
+  );
   const grantedPermissions = access.data?.permissions ?? [];
 
   const verificationItems = verificationOptions.filter(({ permission }) =>
@@ -90,6 +95,8 @@ export default function Sidebar({
   const items = navigationItems.filter(canSeeItem);
 
   const outpassItems = outpassNavigationItems.filter(canSeeItem);
+  const performanceItems =
+    performanceNavigationItems.filter(canSeeItem);
   const directItems = items.filter((item) => !item.section &&
     (isApplicationPage ? item.path === "/" : true));
   const masterItems = items.filter((item) => item.section === "master");
@@ -287,32 +294,70 @@ export default function Sidebar({
           minHeight: 0,
         }}>
         {isOutpass ? (
+
+          // Outpass navigation
           outpassItems.map((item) => renderItem(item))
+
+        ) : isPerformance ? (
+
+          // Performance Reports navigation
+          <>
+            {items
+              .filter((item) => item.path === "/")
+              .map((item) => renderItem(item))}
+
+            {performanceItems.map((item) => renderItem(item))}
+          </>
+
         ) : isVerification ? (
-          verificationItems.map(({ id, path, name, icon: Icon }) => (
-            <ListItemButton
-              key={id}
-              component={NavLink}
-              to={path}
-              onClick={onClose}
-              sx={itemStyles}
-            >
-              <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
-                <Icon />
-              </ListItemIcon>
-              <ListItemText primary={name} />
-            </ListItemButton>
-          ))
+
+          // Verification navigation
+          verificationItems.map(
+            ({ id, path, name, icon: Icon }) => (
+              <ListItemButton
+                key={id}
+                component={NavLink}
+                to={path}
+                onClick={onClose}
+                sx={itemStyles}
+              >
+                <ListItemIcon
+                  sx={{
+                    color: "inherit",
+                    minWidth: 40,
+                  }}
+                >
+                  <Icon />
+                </ListItemIcon>
+
+                <ListItemText primary={name} />
+              </ListItemButton>
+            ),
+          )
+
         ) : (
+
+          // Existing Master and Overtime navigation
           <>
             {directItems.map((item) => renderItem(item))}
 
             {isApplicationPage &&
-              renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
+              renderSection(
+                "master",
+                "Master",
+                BusinessOutlinedIcon,
+                masterItems,
+              )}
 
             {!isApplicationPage &&
-              renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
+              renderSection(
+                "overtime",
+                "Overtime",
+                AccessTimeOutlinedIcon,
+                overtimeItems,
+              )}
           </>
+
         )}
         {/* <Typography variant="caption" sx={{ display: "block", px: 2, mb: 1.5, color: "#94A3B8", fontSize: "0.65rem", fontWeight: 600, letterSpacing: 1.5, }}>
           NAVIGATION

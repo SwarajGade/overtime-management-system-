@@ -37,6 +37,9 @@ const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
 const PerformancePage = lazy(() => import("../features/performance/pages/PerformancePage"));
 const PerformanceDetailPage = lazy(() => import("../features/performance/pages/PerformanceDetailPage"));
+const PerformanceSummaryPage = lazy(() => import("../features/performance/pages/PerformanceSummaryPage"));
+const EmployeePerformancePage = lazy(() => import("../features/performance/pages/EmployeePerformancePage"));
+const PerformanceReportPage = lazy(() => import("../features/performance/pages/PerformanceReportPage"));
 const OutpassDashboardPage = lazy(() => import("../features/outpass/pages/OutpassDashboardPage"));
 const OutpassTypesPage = lazy(() => import("../features/outpass/pages/OutPassTypesPage"));
 const OutpassFlowPage = lazy(() => import("../features/outpass/pages/OutpassFlowPage"));
@@ -129,18 +132,49 @@ export const router = createBrowserRouter([
             ]
           },
           {
-            element: <PermissionRoute anyOf={["PERFORMANCE_COSTING", "PERFORMANCE_EMPLOYEE"]} />, children: [
-              { path: "performance", element: <PerformancePage /> },
-            ]
+            element: ( <PermissionRoute
+                anyOf={[
+                  "PERFORMANCE_SUMMARY_VIEW",
+                  "PERFORMANCE_COSTING","PERFORMANCE_EMPLOYEE",
+                ]}
+              />
+            ),
+            children: [
+              {
+                path: "performance",
+                element: <PerformancePage />,
+              },
+            ],
+          },
+          {
+            element: (
+              <PermissionRoute permission="PERFORMANCE_SUMMARY_VIEW" />
+            ),
+            children: [
+              {
+                path: "performance/summary",
+                element: <PerformanceSummaryPage />,
+              },
+            ],
+          },
+          {
+            element: (
+              <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />
+            ),
+            children: [
+              {
+                path: "performance/employee",
+                element: <EmployeePerformancePage />,
+              },
+              {
+                path: "performance/employee/:id/report",
+                element: <PerformanceReportPage />,
+              },
+            ],
           },
           {
             element: <PermissionRoute permission="PERFORMANCE_COSTING" />, children: [
               { path: "performance/costing", element: <PerformanceDetailPage title="Costing" /> },
-            ]
-          },
-          {
-            element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
-              { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
             ]
           },
           {

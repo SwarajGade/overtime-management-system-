@@ -215,6 +215,24 @@ databaseChangeLog:
   - include:
       file: changes/071-allow-extra-payable-ot.sql
       relativeToChangelogFile: true
-
-
-
+  - include:
+      file: changes/072-performance-permissions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/073-performance-criteria.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/074-employee-performance.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/075-performance-scores.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/076-performance-approvals.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/077-performance-data-integrity.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/078-performance-permission-mapping.sql
+      relativeToChangelogFile: true
