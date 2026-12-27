@@ -1,12 +1,13 @@
 import {
   Box,
   Button,
-  Typography,
+  Typography
 } from "@mui/material";
 
 import { Link } from "react-router-dom";
 
-import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
+import ArrowBackOutlinedIcon from
+  "@mui/icons-material/ArrowBackOutlined";
 
 import PerformanceCard from "../components/PerformanceCard";
 
@@ -15,15 +16,11 @@ import { useAccess } from "../../auth/hooks/useAccess";
 
 export default function PerformancePage() {
   const access = useAccess();
-
-  const permissions = access.data?.permissions ?? [];
-
-  const visibleOptions = performanceOptions.filter((option) =>
-    permissions.includes(option.permission),
-  );
+  const visibleOptions = performanceOptions.filter(option => access.data?.permissions.includes(option.permission));
 
   return (
     <Box>
+
       <Button
         component={Link}
         to="/"
@@ -53,10 +50,9 @@ export default function PerformancePage() {
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
-            sm: "repeat(2, 1fr)",
-            md: "repeat(3, 1fr)",
+            sm: "repeat(2, 1fr)"
           },
-          gap: 2,
+          gap: 2
         }}
       >
         {visibleOptions.map((option) => (
@@ -69,6 +65,7 @@ export default function PerformancePage() {
           />
         ))}
       </Box>
+
     </Box>
   );
 }
