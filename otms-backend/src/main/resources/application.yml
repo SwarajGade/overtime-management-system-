@@ -21,7 +21,18 @@ spring:
     port: 587
     username: learnshopify4@gmail.com
     password: lufk ymvt evby emzg
-
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: false
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
 server:
   port: 8083
   address: 127.0.0.1
