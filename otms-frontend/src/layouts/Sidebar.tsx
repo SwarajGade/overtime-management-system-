@@ -15,6 +15,7 @@ import {
 import LogoutIcon from "@mui/icons-material/Logout";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { NavLink, useLocation } from "react-router-dom";
@@ -76,6 +77,10 @@ export default function Sidebar({
   const isVerification = matchesRoute(
     normalizedPath,
     "/verifications",
+  );
+  const isDailyProductivity = matchesRoute(
+    normalizedPath,
+    "/daily-productivity",
   );
   const grantedPermissions = access.data?.permissions ?? [];
 
@@ -285,61 +290,90 @@ export default function Sidebar({
           overflowY: "auto",
           overflowX: "hidden",
           minHeight: 0,
-        }}>
-        {isOutpass ? (
+        }}
+      >
+        {/* Daily Productivity application */}
+        {isDailyProductivity ? (
+          <>
+            {/* Applications navigation */}
+            {items
+              .filter((item) => item.path === "/")
+              .map((item) => renderItem(item))}
+
+            {/* Daily Productivity navigation */}
+            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) && (
+              <ListItemButton
+                component={NavLink}
+                to="/daily-productivity"
+                onClick={onClose}
+                sx={{
+                  ...itemStyles,
+                  pl: 2,
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    color: "inherit",
+                    minWidth: 40,
+                  }}
+                >
+                  <TrendingUpOutlinedIcon />
+                </ListItemIcon>
+
+                <ListItemText primary="Daily Productivity" />
+              </ListItemButton>
+            )}
+          </>
+        ) : isOutpass ? (
+          /* Outpass navigation */
           outpassItems.map((item) => renderItem(item))
         ) : isVerification ? (
-          verificationItems.map(({ id, path, name, icon: Icon }) => (
-            <ListItemButton
-              key={id}
-              component={NavLink}
-              to={path}
-              onClick={onClose}
-              sx={itemStyles}
-            >
-              <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
-                <Icon />
-              </ListItemIcon>
-              <ListItemText primary={name} />
-            </ListItemButton>
-          ))
+          /* Verification navigation */
+          verificationItems.map(
+            ({ id, path, name, icon: Icon }) => (
+              <ListItemButton
+                key={id}
+                component={NavLink}
+                to={path}
+                onClick={onClose}
+                sx={itemStyles}
+              >
+                <ListItemIcon
+                  sx={{
+                    color: "inherit",
+                    minWidth: 40,
+                  }}
+                >
+                  <Icon />
+                </ListItemIcon>
+
+                <ListItemText primary={name} />
+              </ListItemButton>
+            ),
+          )
         ) : (
+          /* Existing Master and Overtime navigation */
           <>
             {directItems.map((item) => renderItem(item))}
 
             {isApplicationPage &&
-              renderSection("master", "Master", BusinessOutlinedIcon, masterItems)}
+              renderSection(
+                "master",
+                "Master",
+                BusinessOutlinedIcon,
+                masterItems,
+              )}
 
             {!isApplicationPage &&
-              renderSection("overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems)}
+              renderSection(
+                "overtime",
+                "Overtime",
+                AccessTimeOutlinedIcon,
+                overtimeItems,
+              )}
           </>
         )}
-        {/* <Typography variant="caption" sx={{ display: "block", px: 2, mb: 1.5, color: "#94A3B8", fontSize: "0.65rem", fontWeight: 600, letterSpacing: 1.5, }}>
-          NAVIGATION
-        </Typography> */}
-        {/* {isOutpass ? (
-          <>
-            {outpassItems.map((item) =>
-              renderItem(item)
-            )}
-          </>
-        ) : (
-          <>
-            {directItems.map((item) =>
-              renderItem(item)
-            )}
-
-            {isApplicationPage && renderSection(
-              "master", "Master", BusinessOutlinedIcon, masterItems
-            )}
-
-            {!isApplicationPage && renderSection(
-              "overtime", "Overtime", AccessTimeOutlinedIcon, overtimeItems
-            )}
-          </>
-        )} */}
       </List>
-
       <Divider sx={{ borderColor: "#334155" }} />
 
       {/* Logout */}

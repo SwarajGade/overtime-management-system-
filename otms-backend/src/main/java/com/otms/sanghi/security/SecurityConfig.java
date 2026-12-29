@@ -703,6 +703,11 @@ public class SecurityConfig {
                                                                 HttpMethod.POST,
                                                                 "/api/v1/excel-import/preview")
                                                 .authenticated()
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/workforce")
+
+                                                .authenticated()
 
                                                 // ==================================================
                                                 // REPORTING

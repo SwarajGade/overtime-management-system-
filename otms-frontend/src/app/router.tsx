@@ -57,6 +57,12 @@ const OvertimeCalculationPage = lazy(
     "../features/overtime/calculation/pages/OvertimeCalculationPage"
   )
 );
+const DailyProductivityPage = lazy(
+  () =>
+    import(
+      "../features/daily-productivity/pages/DailyProductivityPage"
+    )
+);
 function OvertimeCalculationRoute() {
 
   const access = useAccess();
@@ -147,6 +153,24 @@ export const router = createBrowserRouter([
           {
             path: "master/excel-importer",
             element: <ExcelImporterPage />,
+          },
+          {
+            element: (
+              <PermissionRoute permission="DEPARTMENT_VIEW" />
+            ),
+            children: [
+              {
+                element: (
+                  <PermissionRoute permission="EMPLOYEE_VIEW" />
+                ),
+                children: [
+                  {
+                    path: "daily-productivity",
+                    element: <DailyProductivityPage />,
+                  },
+                ],
+              },
+            ],
           },
           {
             element: (

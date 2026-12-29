@@ -30,9 +30,16 @@ export default function DashboardLayout() {
   // External application pages
   const isOsTicket = normalizedPath === "/osticket";
 
+  // Performance module
   const isPerformance = matchesRoute(
     normalizedPath,
     "/performance",
+  );
+
+  // Daily Productivity module
+  const isDailyProductivity = matchesRoute(
+    normalizedPath,
+    "/daily-productivity",
   );
 
   const isLauncher =
@@ -58,13 +65,15 @@ export default function DashboardLayout() {
       ? "osTicket"
       : isPerformance
         ? "Performance Reports"
-        : isOutpass
-          ? "Outpass Management System"
-          : isVerification
-            ? "Verifications"
-            : isMasterPage
-              ? "SANGHI Master"
-              : "Overtime Management System";
+        : isDailyProductivity
+          ? "Daily Productivity"
+          : isOutpass
+            ? "Outpass Management System"
+            : isVerification
+              ? "Verifications"
+              : isMasterPage
+                ? "SANGHI Master"
+                : "Overtime Management System";
 
   return (
     <Box
@@ -116,10 +125,10 @@ export default function DashboardLayout() {
             },
             ...(isLauncher
               ? {
-                  maxWidth: 1400,
-                  mx: "auto",
-                  width: "100%",
-                }
+                maxWidth: 1400,
+                mx: "auto",
+                width: "100%",
+              }
               : {}),
           }}
         >
