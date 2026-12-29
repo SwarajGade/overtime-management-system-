@@ -699,6 +699,10 @@ public class SecurityConfig {
                                                                 "/api/v1/dashboard",
                                                                 "/api/v1/dashboard/**")
                                                 .hasAuthority(PermissionCodes.OT_DASHBOARD_VIEW)
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/excel-import/preview")
+                                                .authenticated()
 
                                                 // ==================================================
                                                 // REPORTING

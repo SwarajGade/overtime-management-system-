@@ -19,6 +19,7 @@ import PermissionRoute from "../routes/PermissionRoute";
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
 import { useAccess } from "../features/auth/hooks/useAccess";
+import ExcelImporterPage from "../shared/excel-importer/pages/ExcelImporterPage";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
 const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
@@ -142,6 +143,10 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
               { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
             ]
+          },
+          {
+            path: "master/excel-importer",
+            element: <ExcelImporterPage />,
           },
           {
             element: (

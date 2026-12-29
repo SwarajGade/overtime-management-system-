@@ -15,6 +15,7 @@ import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
+import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 
 interface NavigationItem {
   label: string;
@@ -100,6 +101,12 @@ export const navigationItems: NavigationItem[] = [
       "ATTENDANCE_VERIFICATION_VIEW",
       "ATTENDANCE_VERIFICATION_UPDATE",
     ],
+  },
+  {
+    label: "Excel Importer",
+    path: "/master/excel-importer",
+    icon: UploadFileOutlinedIcon,
+    section: "master",
   },
   {
     label: "Assignments",
