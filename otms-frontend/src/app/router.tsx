@@ -57,6 +57,11 @@ const OvertimeCalculationPage = lazy(
     "../features/overtime/calculation/pages/OvertimeCalculationPage"
   )
 );
+const EmployeePerformanceDemoPage = lazy(() =>
+  import(
+    "../features/performance/employee-performance-demo/EmployeePerformanceDemoPage"
+  )
+);
 function OvertimeCalculationRoute() {
 
   const access = useAccess();
@@ -143,6 +148,17 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
               { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
             ]
+          },
+          {
+            element: (
+              <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />
+            ),
+            children: [
+              {
+                path: "performance/employee-demo",
+                element: <EmployeePerformanceDemoPage />,
+              },
+            ],
           },
           {
             path: "master/excel-importer",
