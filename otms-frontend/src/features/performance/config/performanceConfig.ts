@@ -4,6 +4,14 @@ import PriceCheckOutlinedIcon from "@mui/icons-material/PriceCheckOutlined";
 
 export const performanceOptions = [
   {
+    id: "production",
+    permission: "PERFORMANCE_PRODUCTION_VIEW",
+    name: "Production Performance",
+    description: "Cell owners, Karigar groups, production inputs and costing.",
+    icon: BarChartOutlinedIcon,
+    path: "/performance/production",
+  },
+  {
     id: "summary",
     permission: "PERFORMANCE_SUMMARY_VIEW",
     name: "Performance Summary",
@@ -15,7 +23,7 @@ export const performanceOptions = [
     id: "employee-performance",
     permission: "PERFORMANCE_EMPLOYEE",
     name: "Employee Performance",
-    description: "Review employee performance reports.",
+    description: "Create and review employee performance evaluations.",
     icon: AssessmentOutlinedIcon,
     path: "/performance/employee",
   },

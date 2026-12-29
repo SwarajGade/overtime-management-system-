@@ -10,12 +10,12 @@ export default function PerformanceCriteriaTable({ scores, editable, onChange }:
       <TableHead><TableRow>{["Criterion", "Norm", "Achieved", "Maximum marks", "Scored marks", "Remarks"].map((head) => <TableCell key={head} sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>{head}</TableCell>)}</TableRow></TableHead>
       <TableBody>{scores.map((score) => <TableRow key={score.criteriaId}>
         <TableCell sx={{ whiteSpace: "nowrap" }}>{score.name}</TableCell>
-        <TableCell>{score.normValue == null ? "—" : `${score.normValue} ${score.unit}`}</TableCell>
+        <TableCell>{score.normValue == null ? "—" : `${score.normValue} ${score.unit ?? ""}`}</TableCell>
         <TableCell>{editable ? <TextField size="small" type="number" value={score.achievedValue ?? ""} onChange={(event) => setScore(score.criteriaId, { achievedValue: event.target.value === "" ? null : Number(event.target.value) })} sx={{ width: 105 }} /> : score.achievedValue ?? "—"}</TableCell>
         <TableCell>{score.marks}</TableCell>
-        <TableCell>{editable ? <TextField size="small" type="number" value={score.scoredMarks} error={!Number.isFinite(score.scoredMarks) || score.scoredMarks < 0 || score.scoredMarks > score.marks}
-          onChange={(event) => setScore(score.criteriaId, { scoredMarks: event.target.value === "" ? 0 : Number(event.target.value) })} sx={{ width: 105 }} /> : score.scoredMarks.toFixed(2)}</TableCell>
-        <TableCell>{editable ? <TextField size="small" value={score.remarks} onChange={(event) => setScore(score.criteriaId, { remarks: event.target.value })} fullWidth /> : score.remarks || "—"}</TableCell>
+        <TableCell>{editable ? <TextField size="small" type="number" value={Number.isFinite(score.scoredMarks) ? score.scoredMarks : ""} error={!Number.isFinite(score.scoredMarks) || score.scoredMarks < 0 || score.scoredMarks > score.marks}
+          onChange={(event) => setScore(score.criteriaId, { scoredMarks: event.target.value === "" ? NaN : Number(event.target.value) })} sx={{ width: 105 }} /> : score.scoredMarks.toFixed(2)}</TableCell>
+        <TableCell>{editable ? <TextField size="small" value={score.remarks ?? ""} onChange={(event) => setScore(score.criteriaId, { remarks: event.target.value })} fullWidth /> : score.remarks || "—"}</TableCell>
       </TableRow>)}</TableBody>
     </Table></TableContainer>
   </Paper>;

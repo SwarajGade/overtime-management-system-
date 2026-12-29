@@ -236,3 +236,26 @@ databaseChangeLog:
   - include:
       file: changes/078-performance-permission-mapping.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/079-performance-department-scope.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/080-performance-evaluation-write.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/081-performance-approval-workflow.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/082-performance-criteria-management.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/083-performance-reporting-hierarchy.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/083a-performance-multiple-reporting.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/084-production-performance.sql
+      relativeToChangelogFile: true

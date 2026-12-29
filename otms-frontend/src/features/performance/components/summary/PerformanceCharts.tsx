@@ -1,16 +1,14 @@
 import { Box } from "@mui/material";
-import type { DepartmentPerformanceSummary, EmployeePerformanceSummary } from "../../types/performanceSummary.types";
-import type { EmployeePerformanceRecord } from "../../types/employeePerformance.types";
+import type { PerformanceSummaryResponse } from "../../types/performanceSummary.types";
 import DepartmentScoreChart from "../department/DepartmentScoreChart";
 import PerformanceDistributionChart from "./PerformanceDistributionChart";
 import CriteriaPerformanceChart from "./CriteriaPerformanceChart";
-export default function PerformanceCharts({ departments, employees, records }: {
-  departments: DepartmentPerformanceSummary[]; employees: EmployeePerformanceSummary[]; records: EmployeePerformanceRecord[];
-}) {
+export default function PerformanceCharts({ data }: { data: PerformanceSummaryResponse }) {
   return <Box sx={{ display: "grid", gridTemplateColumns: "1fr", gap: 2 }}>
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2,minmax(0,1fr))" }, gap: 2 }}>
-      <DepartmentScoreChart rows={departments} /><PerformanceDistributionChart rows={employees} />
+      <DepartmentScoreChart rows={data.departmentRows} />
+      <PerformanceDistributionChart status={data.statusDistribution} grades={data.gradeDistribution} />
     </Box>
-    <CriteriaPerformanceChart records={records} />
+    <CriteriaPerformanceChart rows={data.criteriaPerformance} />
   </Box>;
 }

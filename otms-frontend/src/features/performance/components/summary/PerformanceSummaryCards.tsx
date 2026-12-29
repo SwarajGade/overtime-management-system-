@@ -22,7 +22,7 @@ interface Props {
 export default function PerformanceSummaryCards({
   summary,
 }: Props) {
-  const percentage = (value?: number) =>
+  const percentage = (value?: number | null) =>
     value == null ? "—" : `${value.toFixed(2)}%`;
 
   const cards = [

@@ -35,6 +35,7 @@ const OvertimeEditorPage = lazy(() => import("../features/overtime/OvertimeEdito
 const OvertimeRequestsPage = lazy(() => import("../features/overtime/OvertimeRequestsPage"));
 const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
+const ProductionPage = lazy(() => import("../features/performance/production/ProductionPage"));
 const PerformancePage = lazy(() => import("../features/performance/pages/PerformancePage"));
 const PerformanceDetailPage = lazy(() => import("../features/performance/pages/PerformanceDetailPage"));
 const PerformanceSummaryPage = lazy(() => import("../features/performance/pages/PerformanceSummaryPage"));
@@ -135,7 +136,7 @@ export const router = createBrowserRouter([
             element: ( <PermissionRoute
                 anyOf={[
                   "PERFORMANCE_SUMMARY_VIEW",
-                  "PERFORMANCE_COSTING","PERFORMANCE_EMPLOYEE",
+                  "PERFORMANCE_COSTING","PERFORMANCE_EMPLOYEE","PERFORMANCE_PRODUCTION_VIEW",
                 ]}
               />
             ),
@@ -170,6 +171,12 @@ export const router = createBrowserRouter([
                 path: "performance/employee/:id/report",
                 element: <PerformanceReportPage />,
               },
+            ],
+          },
+          {
+            element: <PermissionRoute permission="PERFORMANCE_PRODUCTION_VIEW" />,
+            children: [
+              { path: "performance/production", element: <ProductionPage /> },
             ],
           },
           {

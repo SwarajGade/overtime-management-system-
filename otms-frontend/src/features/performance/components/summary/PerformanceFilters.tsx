@@ -27,7 +27,7 @@ const MONTHS = [
 
 interface Props {
   filters: PerformanceSummaryFilters;
-  departments: PerformanceDepartmentOption[];
+  departments?: PerformanceDepartmentOption[];
   onChange: (filters: PerformanceSummaryFilters) => void;
 }
 
@@ -42,6 +42,9 @@ export default function PerformanceFilters({
     { length: 7 },
     (_, index) => currentYear - 5 + index,
   );
+
+  const options = departments && filters.departmentId !== null && !departments.some(d => d.id === filters.departmentId)
+    ? [...departments, { id: filters.departmentId, name: "Selected department" }] : departments;
 
   return (
     <Paper
@@ -102,7 +105,7 @@ export default function PerformanceFilters({
           ))}
         </TextField>
 
-        <TextField
+        {options && <TextField
           select
           fullWidth
           size="small"
@@ -122,7 +125,7 @@ export default function PerformanceFilters({
             All Departments
           </MenuItem>
 
-          {departments.map((department) => (
+          {options.map((department) => (
             <MenuItem
               key={department.id}
               value={department.id}
@@ -130,7 +133,7 @@ export default function PerformanceFilters({
               {department.name}
             </MenuItem>
           ))}
-        </TextField>
+        </TextField>}
       </Box>
     </Paper>
   );

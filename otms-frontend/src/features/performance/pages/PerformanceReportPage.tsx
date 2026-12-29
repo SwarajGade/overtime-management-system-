@@ -1,23 +1,33 @@
 import { Alert, Box, Button, Typography } from "@mui/material";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import { Link, useParams } from "react-router-dom";
-import { useEmployeePerformanceRecord } from "../hooks/useEmployeePerformance";
+import { useEmployeePerformanceRecord, useEvaluation } from "../hooks/useEmployeePerformance";
+import { usePerformanceAccess } from "../hooks/usePerformanceAccess";
 import EmployeePerformanceForm from "../components/employee/EmployeePerformanceForm";
-import PerformanceExportButtons from "../components/common/PerformanceExportButtons";
-import { downloadPerformanceCsv } from "../utils/performanceExportUtils";
+import PerformanceQueryState from "../components/common/PerformanceQueryState";
+import { errorStatus } from "../utils/performanceUtils";
 export default function PerformanceReportPage() {
   const { id } = useParams<{ id: string }>();
   const recordId = id && /^\d+$/.test(id) ? Number(id) : NaN;
-  const record = useEmployeePerformanceRecord(recordId);
+  const valid = Number.isSafeInteger(recordId) && recordId > 0;
+  const access = usePerformanceAccess();
+  const query = useEmployeePerformanceRecord(recordId, valid);
+  const canEdit = query.data?.status === "DRAFT" || query.data?.status === "REJECTED";
+  const editor = useEvaluation(recordId, valid && !!canEdit && !query.isError);
+  const record = query.isError ? undefined : query.data;
   return <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-        <Button component={Link} to="/performance/employee" startIcon={<ArrowBackOutlinedIcon />} sx={{ "@media print": { display: "none" } }}>Employee Performance</Button>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>Performance Report</Typography>
-      </Box>
-      {record && <PerformanceExportButtons onPrint={() => window.print()} onExport={() => downloadPerformanceCsv(`demo-performance-${record.employeeCode}.csv`, ["Criterion", "Norm", "Unit", "Achieved", "Maximum marks", "Scored marks", "Remarks"], record.scores.map((s) => [s.name, s.normValue, s.unit, s.achievedValue, s.marks, s.scoredMarks, s.remarks]))} />}
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+      <Button component={Link} to="/performance/employee" startIcon={<ArrowBackOutlinedIcon />} sx={{ "@media print": { display: "none" } }}>Employee Performance</Button>
+      <Typography variant="h5" sx={{ fontWeight: 700 }}>Performance Report</Typography>
+      <Button onClick={() => { void query.refetch(); if (canEdit && access.editor) void editor.refetch(); }} disabled={!valid || !access.employee || query.isFetching}>Refresh</Button>
     </Box>
-    <Alert severity="info">Demo report — synthetic data only. CSV export uses the saved demo draft; printing uses the visible report.</Alert>
-    {record ? <EmployeePerformanceForm key={record.id} record={record} /> : <Alert severity="warning">No demo performance record found. Open an employee evaluation from the listing.</Alert>}
+    {!valid ? <Alert severity="warning">Invalid performance record ID.</Alert> : !access.employee ? <Alert severity="warning">Employee performance permission is required.</Alert> : <>
+      <PerformanceQueryState loading={query.isPending} error={query.error} retry={() => void query.refetch()} />
+      {record && <>
+        {canEdit && access.editor && editor.isError && ![403,404].includes(errorStatus(editor.error) ?? 0) &&
+          <PerformanceQueryState loading={false} error={editor.error} retry={() => void editor.refetch()} />}
+        <EmployeePerformanceForm record={record} evaluation={!editor.isError && access.editor ? editor.data : undefined} refreshing={query.isFetching || editor.isFetching} />
+      </>}
+    </>}
   </Box>;
 }

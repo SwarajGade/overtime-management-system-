@@ -9,7 +9,7 @@ export default function EmployeeInformationCard({ record }: { record: EmployeePe
     </Box>
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(5, minmax(0, 1fr))" }, gap: 2 }}>
       {[["Code", record.employeeCode], ["Employee", record.employeeName], ["Department", record.departmentName],
-        ["Period", period], ["Calendar quarter", record.quarter]].map(([label, value]) =>
+        ["Period", period], ["Quarter", record.quarter ?? "—"]].map(([label, value]) =>
         <Box key={label}><Typography variant="body2" color="text.secondary">{label}</Typography><Typography sx={{ fontWeight: 600 }}>{value}</Typography></Box>)}
     </Box>
   </Paper>;

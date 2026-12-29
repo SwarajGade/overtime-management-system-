@@ -1,122 +1,42 @@
-import type { EmployeePerformanceRecord, PerformanceEmployee, PerformanceScore } from "../types/employeePerformance.types";
+import axios from "axios";
+import type { PerformanceSummaryFilters } from "../types/performanceSummary.types";
+import type { PerformanceScore, SavedScore, ScoreInput } from "../types/employeePerformance.types";
 import type { PerformanceCriterion } from "../types/performanceCriteria.types";
-import type {
-  PerformanceSummaryFilters, PerformanceDepartmentOption, PerformanceSummary,
-  DepartmentPerformanceSummary, EmployeePerformanceSummary,
-} from "../types/performanceSummary.types";
-
-// Frontend preview only. These are synthetic people and manually assigned demo scores.
-const now = new Date();
-export const initialFilters: PerformanceSummaryFilters = {
-  month: now.getMonth() + 1, year: now.getFullYear(), departmentId: null,
-};
-
-export const departments: PerformanceDepartmentOption[] = [
-  { id: 1, name: "Demo Production" }, { id: 2, name: "Demo Finishing" },
-];
-
-export const previewEmployees: PerformanceEmployee[] = [
-  { id: 1, code: "DEMO-001", name: "Demo Employee A", departmentId: 1, departmentName: departments[0].name },
-  { id: 2, code: "DEMO-002", name: "Demo Employee B", departmentId: 1, departmentName: departments[0].name },
-  { id: 3, code: "DEMO-003", name: "Demo Employee C", departmentId: 2, departmentName: departments[1].name },
-  { id: 4, code: "DEMO-004", name: "Demo Employee D", departmentId: 2, departmentName: departments[1].name },
-];
-
-const template: Array<[string, string, number | null, number]> = [
-  ["Overall Efficiency", "%", 100, 15],
-  ["Ghat Productivity", "%", 100, 5],
-  ["Setting Productivity", "%", 100, 5],
-  ["FTA", "%", 95, 20],
-  ["Idle Man Power", "days", 0, 10],
-  ["Absenteeism", "%", 5, 5],
-  ["Highest Bag Days", "days", 5, 10],
-  ["Average Days", "days", 5, 10],
-  ["Cell Loss", "g", 0.1, 5],
-  ["Stock Turn", "", 2.5, 10],
-  ["Error Made", "", null, 5],
-];
-
-export const initialCriteria: PerformanceCriterion[] = template.map(([name, unit, norm, maximumMarks], i) => ({
-  id: i + 1, code: name.toUpperCase().replace(/[^A-Z0-9]+/g, "_"),
-  name, description: "", unit, defaultNorm: norm, maximumMarks,
-  calculationType: null, active: true, displayOrder: i + 1,
-}));
-
-export function scoreTotals(scores: PerformanceScore[]) {
-  const totalMarks = scores.reduce((total, score) => total + score.marks, 0);
-  const scoredMarks = scores.reduce((total, score) => total + score.scoredMarks, 0);
-  return {
-    totalMarks, scoredMarks,
-    percentage: totalMarks > 0 ? scoredMarks / totalMarks * 100 : 0,
-  };
+export function currentFilters(): PerformanceSummaryFilters {
+  const now = new Date();
+  return { month: now.getMonth() + 1, year: now.getFullYear(), departmentId: null };
 }
-
-export function newPreviewRecord(employee: PerformanceEmployee, month: number, year: number, criteria: PerformanceCriterion[], id: number): EmployeePerformanceRecord {
-  return {
-    id, employeeId: employee.id, employeeCode: employee.code, employeeName: employee.name,
-    departmentId: employee.departmentId, departmentName: employee.departmentName,
-    month, year, quarter: `Q${Math.ceil(month / 3)}`,
-    scores: criteria.filter((c) => c.active).sort((a, b) => a.displayOrder - b.displayOrder).map((c) => ({
-      criteriaId: c.id, name: c.name, unit: c.unit, normValue: c.defaultNorm,
-      achievedValue: null, marks: c.maximumMarks, scoredMarks: 0, remarks: "",
-    })),
-    grade: null, remarks: "", status: "DRAFT",
-    approvals: ["Production Manager", "Managing Director"].map((role) => ({
-      role, action: "Not reviewed", approverName: null, remarks: "", actionAt: null,
-    })),
-  };
+export function validDecimal(n: number): boolean {
+  return Number.isFinite(n) && n >= 0 && n <= 99_999_999.99 && Math.abs(n * 100 - Math.round(n * 100)) < 0.00001;
 }
-
-export const initialRecords = previewEmployees.slice(0, 3).map((employee, i) => {
-  const row = newPreviewRecord(employee, initialFilters.month, initialFilters.year, initialCriteria, i + 1);
-  return {
-    ...row, status: i === 0 ? "APPROVED" : i === 1 ? "PENDING_APPROVAL" : "DRAFT",
-    approvals: row.approvals.map((approval) => i === 0 ? {
-      ...approval, action: "Approved (demo)", approverName: "Demo Approver", actionAt: now.toISOString().slice(0, 10),
-    } : approval),
-    scores: row.scores.map((s, index) => ({
-      ...s, scoredMarks: Math.round(s.marks * (0.65 + ((i + index) % 4) * 0.1) * 100) / 100,
-    })),
-  };
-});
-
-export function filterRecords(records: EmployeePerformanceRecord[], filters: PerformanceSummaryFilters) {
-  return records.filter((r) => r.month === filters.month && r.year === filters.year &&
-    (filters.departmentId == null || r.departmentId === filters.departmentId));
+export function validateScores(scores: SavedScore[]): boolean {
+  return scores.length > 0 && scores.length <= 200 && new Set(scores.map(s => s.criteriaId)).size === scores.length
+    && scores.every(s => validDecimal(s.marks) && validDecimal(s.scoredMarks) && s.scoredMarks <= s.marks
+      && (s.achievedValue == null || validDecimal(s.achievedValue)) && (s.remarks?.length ?? 0) <= 500)
+    && scores.reduce((sum, s) => sum + Math.round(s.marks * 100), 0) > 0
+    && scores.reduce((sum, s) => sum + Math.round(s.marks * 100), 0) <= 9_999_999_999;
 }
-
-export function employeeSummary(record: EmployeePerformanceRecord): EmployeePerformanceSummary {
-  return {
-    id: record.id, employeeId: record.employeeId, employeeCode: record.employeeCode,
-    employeeName: record.employeeName, departmentName: record.departmentName,
-    ...scoreTotals(record.scores), grade: record.grade, status: record.status,
-  };
+export function scoreTotals(scores: SavedScore[]) {
+  const max = scores.reduce((sum, s) => sum + Math.round(s.marks * 100), 0);
+  const awarded = scores.reduce((sum, s) => sum + Math.round((Number.isFinite(s.scoredMarks) ? s.scoredMarks : 0) * 100), 0);
+  return { totalMarks: max / 100, scoredMarks: awarded / 100, percentage: max ? Math.round(awarded * 10000 / max) / 100 : 0 };
 }
-
-export function buildSummary(records: EmployeePerformanceRecord[], filters: PerformanceSummaryFilters) {
-  const filtered = filterRecords(records, filters);
-  const rows = filtered.map(employeeSummary);
-  const workers = previewEmployees.filter((e) => filters.departmentId == null || e.departmentId === filters.departmentId);
-  const average = (items: EmployeePerformanceSummary[]) =>
-    items.length ? items.reduce((sum, item) => sum + item.percentage, 0) / items.length : 0;
-  const summary: PerformanceSummary = {
-    totalEmployees: workers.length,
-    evaluatedEmployees: new Set(filtered.map((r) => r.employeeId)).size,
-    pendingEvaluations: Math.max(0, workers.length - new Set(filtered.map((r) => r.employeeId)).size),
-    averagePercentage: average(rows),
-    highestPercentage: rows.length ? Math.max(...rows.map((r) => r.percentage)) : 0,
-    approvedRecords: filtered.filter((r) => r.status === "APPROVED").length,
-  };
-  const departmentRows: DepartmentPerformanceSummary[] = departments
-    .filter((d) => filters.departmentId === null || d.id === filters.departmentId)
-    .map((d) => {
-      const items = filtered.filter((r) => r.departmentId === d.id).map(employeeSummary);
-      const totalEmployees = workers.filter((e) => e.departmentId === d.id).length;
-      return {
-        id: d.id, departmentName: d.name, totalEmployees,
-        evaluatedEmployees: items.length, pendingEvaluations: Math.max(0, totalEmployees - items.length),
-        averagePercentage: average(items),
-      };
-    });
-  return { summary, rows, departmentRows, records: filtered };
+export function scoreInputs(scores: SavedScore[]): ScoreInput[] {
+  return scores.map(({ criteriaId, achievedValue, scoredMarks, remarks }) => ({ criteriaId, achievedValue, scoredMarks, remarks }));
+}
+export function initialScores(criteria: PerformanceCriterion[]): PerformanceScore[] {
+  return criteria.map(c => ({ criteriaId: c.id, name: c.name, unit: c.unit, normValue: c.defaultNorm,
+    marks: c.maximumMarks, achievedValue: null, scoredMarks: NaN, remarks: null }));
+}
+export function errorStatus(error: unknown): number | undefined { return axios.isAxiosError(error) ? error.response?.status : undefined; }
+export function performanceError(error: unknown): string {
+  const status = errorStatus(error);
+  if (status === 403) return "You do not have permission for this operation.";
+  if (status === 404) return "The requested record is unavailable or outside your access.";
+  if (status === 409) return "The record already exists or has changed. Reload before trying again.";
+  if (axios.isAxiosError(error)) {
+    const message: unknown = error.response?.data?.message;
+    return typeof message === "string" && status != null && status < 500 ? message : "Performance request failed. Check the backend and try again.";
+  }
+  return "Performance request failed. Please try again.";
 }

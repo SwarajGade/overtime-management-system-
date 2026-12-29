@@ -709,7 +709,143 @@ public class SecurityConfig {
                                                                 "/api/v1/reports/**")
                                                 .hasAuthority(PermissionCodes.OT_REPORT_VIEW)
                                                 .requestMatchers("/api/v1/reports/**").denyAll()
+                                                // ==================================================
+                                                // PERFORMANCE REPORTS
+                                                // ==================================================
 
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/summary",
+                                                                "/api/v1/performance/departments")
+                                                .hasAuthority("PERFORMANCE_SUMMARY_VIEW")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/employees",
+                                                                "/api/v1/performance/employees/*/report",
+                                                                "/api/v1/performance/criteria")
+                                                .hasAuthority("PERFORMANCE_EMPLOYEE")
+
+                                                // ==================================================
+                                                // PERFORMANCE CRITERIA MANAGEMENT
+                                                // ==================================================
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/criteria/manage",
+                                                                "/api/v1/performance/criteria/manage/*")
+                                                .hasAuthority("PERFORMANCE_CRITERIA_MANAGE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/criteria/manage")
+                                                .hasAuthority("PERFORMANCE_CRITERIA_MANAGE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/v1/performance/criteria/manage/*")
+                                                .hasAuthority("PERFORMANCE_CRITERIA_MANAGE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/performance/criteria/manage/*/status")
+                                                .hasAuthority("PERFORMANCE_CRITERIA_MANAGE")
+
+                                                // ==================================================
+                                                // PERFORMANCE EVALUATIONS
+                                                // ==================================================
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/evaluations/candidates")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_CREATE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/evaluations/*")
+                                                .hasAnyAuthority(
+                                                                "PERFORMANCE_EVALUATION_CREATE",
+                                                                "PERFORMANCE_EVALUATION_UPDATE",
+                                                                "PERFORMANCE_EVALUATION_SUBMIT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/evaluations")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_CREATE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/v1/performance/evaluations/*")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_UPDATE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/evaluations/*/submit")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_SUBMIT")
+
+                                                // ==================================================
+                                                // PERFORMANCE APPROVAL WORKFLOW
+                                                // ==================================================
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/approvals/pending")
+                                                .hasAnyAuthority(
+                                                                "PERFORMANCE_EVALUATION_APPROVE",
+                                                                "PERFORMANCE_EVALUATION_REJECT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/approvals/*/approve")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_APPROVE")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/approvals/*/reject")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_REJECT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/performance/approvals/*/reopen")
+                                                .hasAuthority("PERFORMANCE_EVALUATION_REOPEN")
+
+                                                // Production reporting: per-operation permissions and cell scope
+                                                // are required in ProductionService, including financial access.
+                                                .requestMatchers(HttpMethod.GET,
+                                                        "/api/v1/performance/production/departments",
+                                                        "/api/v1/performance/production/owners",
+                                                        "/api/v1/performance/production/owners/summary",
+                                                        "/api/v1/performance/production/types",
+                                                        "/api/v1/performance/production/periods",
+                                                        "/api/v1/performance/production/periods/*",
+                                                        "/api/v1/performance/production/periods/*/export")
+                                                .hasAuthority("PERFORMANCE_PRODUCTION_VIEW")
+                                                .requestMatchers(HttpMethod.POST,
+                                                        "/api/v1/performance/production/types",
+                                                        "/api/v1/performance/production/periods",
+                                                        "/api/v1/performance/production/periods/*/roster",
+                                                        "/api/v1/performance/production/periods/*/review-roster",
+                                                        "/api/v1/performance/production/periods/*/refresh-sources",
+                                                        "/api/v1/performance/production/periods/*/queue",
+                                                        "/api/v1/performance/production/periods/*/cancel",
+                                                        "/api/v1/performance/production/periods/*/approve")
+                                                .hasAuthority("PERFORMANCE_PRODUCTION_VIEW")
+                                                .requestMatchers(HttpMethod.PUT,
+                                                        "/api/v1/performance/production/types/*/status",
+                                                        "/api/v1/performance/production/periods/*/members",
+                                                        "/api/v1/performance/production/periods/*/entries",
+                                                        "/api/v1/performance/production/periods/*/grades",
+                                                        "/api/v1/performance/production/periods/*/cash")
+                                                .hasAuthority("PERFORMANCE_PRODUCTION_VIEW")
+
+                                                // ==================================================
+                                                // DENY UNDEFINED PERFORMANCE OPERATIONS
+                                                // ==================================================
+
+                                                .requestMatchers(
+                                                                "/api/v1/performance",
+                                                                "/api/v1/performance/**")
+                                                .denyAll()
                                                 // ==================================================
                                                 // DENY UNCONFIGURED ENDPOINTS
                                                 // ==================================================
