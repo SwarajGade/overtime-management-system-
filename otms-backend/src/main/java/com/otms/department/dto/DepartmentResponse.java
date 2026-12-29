@@ -4,18 +4,21 @@ import java.time.Instant;
 
 public record DepartmentResponse(
 
-        Long id,
+                Long id,
 
-        String code,
+                String code,
 
-        String name,
+                String name,
 
-        String description,
+                String description,
 
-        boolean active,
+                boolean active,
 
-        Instant createdAt,
+                Instant createdAt,
 
-        Instant updatedAt
+                Instant updatedAt,
 
-) {}
+                Boolean cell
+
+) {
+}

@@ -1,180 +1,184 @@
 package com.otms.department.service;
 
-import com.otms.common.exception.ConflictException;
-import com.otms.common.exception.ResourceNotFoundException;
-
-import com.otms.department.dto.*;
-import com.otms.department.entity.Department;
-import com.otms.department.mapper.DepartmentMapper;
-import com.otms.department.repository.DepartmentRepository;
-
-import lombok.RequiredArgsConstructor;
+import java.util.Locale;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.otms.employee.repository.EmployeeRepository;
+
 import com.otms.common.exception.BusinessException;
-import java.util.Locale;
+import com.otms.common.exception.ConflictException;
+import com.otms.common.exception.ResourceNotFoundException;
+import com.otms.department.dto.CreateDepartmentRequest;
+import com.otms.department.dto.DepartmentResponse;
+import com.otms.department.dto.UpdateDepartmentRequest;
+import com.otms.department.dto.UpdateDepartmentStatusRequest;
+import com.otms.department.entity.Department;
+import com.otms.department.mapper.DepartmentMapper;
+import com.otms.department.repository.DepartmentRepository;
+import com.otms.employee.repository.EmployeeRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DepartmentService {
 
-    private final DepartmentRepository departmentRepository;
-    private final EmployeeRepository employeeRepository;
+        private final DepartmentRepository departmentRepository;
 
-    private final DepartmentMapper departmentMapper;
+        private final EmployeeRepository employeeRepository;
 
+        private final DepartmentMapper departmentMapper;
 
-    @Transactional
-    public DepartmentResponse createDepartment(
-            CreateDepartmentRequest request) {
+        @Transactional
+        public DepartmentResponse createDepartment(
+                        CreateDepartmentRequest request) {
 
-        String code = request.code()
-                .trim()
-                .toUpperCase(Locale.ROOT);
+                String code = request.code()
+                                .trim()
+                                .toUpperCase(Locale.ROOT);
 
-        String name = request.name().trim();
+                String name = request.name().trim();
 
-        if (departmentRepository.existsByCode(code)) {
+                if (departmentRepository.existsByCode(code)) {
 
-            throw new ConflictException(
-                    "Department code already exists"
-            );
+                        throw new ConflictException(
+                                        "Department code already exists");
+                }
+
+                if (departmentRepository
+                                .existsByNameIgnoreCase(name)) {
+
+                        throw new ConflictException(
+                                        "Department name already exists");
+                }
+
+                Department department = new Department();
+
+                department.setCode(code);
+
+                department.setName(name);
+
+                department.setDescription(
+                                normalizeDescription(request.description()));
+
+                department.setActive(true);
+
+                // Default to Department when cell is omitted.
+                department.setCell(
+                                Boolean.TRUE.equals(request.cell()));
+
+                Department savedDepartment = departmentRepository.saveAndFlush(department);
+
+                return departmentMapper.toResponse(savedDepartment);
         }
 
-        if (departmentRepository
-                .existsByNameIgnoreCase(name)) {
+        public Page<DepartmentResponse> getAllDepartments(
 
-            throw new ConflictException(
-                    "Department name already exists"
-            );
+                        String search,
+                        Boolean cell,
+                        Boolean active,
+                        Pageable pageable) {
+                String normalizedSearch = search == null ? "" : search.trim();
+
+                return departmentRepository
+                                .findFilteredDepartments(
+                                                normalizedSearch,
+                                                cell,
+                                                active,
+                                                pageable)
+                                .map(departmentMapper::toResponse);
         }
 
-        Department department = new Department();
+        // Backward compatibility for existing callers
 
-        department.setCode(code);
-
-        department.setName(name);
-
-        department.setDescription(
-                normalizeDescription(request.description())
-        );
-
-        department.setActive(true);
-
-        Department savedDepartment =
-                departmentRepository.saveAndFlush(department);
-
-        return departmentMapper.toResponse(savedDepartment);
-    }
-
-    public Page<DepartmentResponse> getAllDepartments(
-            Boolean active,
-            Pageable pageable) {
-
-        Page<Department> departments;
-
-        if (active == null) {
-
-            departments =
-                    departmentRepository.findAll(pageable);
-
-        } else {
-
-            departments =
-                    departmentRepository.findByActive(
-                            active,
-                            pageable
-                    );
+        public Page<DepartmentResponse> getAllDepartments(
+                        Boolean active,
+                        Pageable pageable) {
+                return getAllDepartments(
+                                null,
+                                null,
+                                active,
+                                pageable);
         }
 
-        return departments.map(
-                departmentMapper::toResponse
-        );
-    }
+        public DepartmentResponse getDepartmentById(Long id) {
 
-    public DepartmentResponse getDepartmentById(Long id) {
-
-        return departmentMapper.toResponse(
-                findDepartment(id)
-        );
-    }
-
-    @Transactional
-    public DepartmentResponse updateDepartment(
-            Long id,
-            UpdateDepartmentRequest request) {
-
-        Department department = findDepartment(id);
-
-        String name = request.name().trim();
-
-        if (departmentRepository
-                .existsByNameIgnoreCaseAndIdNot(name, id)) {
-
-            throw new ConflictException(
-                    "Department name already exists"
-            );
+                return departmentMapper.toResponse(
+                                findDepartment(id));
         }
 
-        department.setName(name);
+        @Transactional
+        public DepartmentResponse updateDepartment(
+                        Long id,
+                        UpdateDepartmentRequest request) {
 
-        department.setDescription(
-                normalizeDescription(request.description())
-        );
+                Department department = findDepartment(id);
 
-        return departmentMapper.toResponse(
-                departmentRepository.saveAndFlush(department)
-        );
-    }
+                String name = request.name().trim();
 
-    @Transactional
-    public DepartmentResponse updateDepartmentStatus(
-            Long id,
-            UpdateDepartmentStatusRequest request) {
+                if (departmentRepository
+                                .existsByNameIgnoreCaseAndIdNot(name, id)) {
 
-        Department department = findDepartment(id);
+                        throw new ConflictException(
+                                        "Department name already exists");
+                }
 
-        if (!request.active()
-                && employeeRepository
-                .existsByDepartment_IdAndActiveTrue(id)) {
+                department.setName(name);
 
-            throw new BusinessException(
-                    "Department cannot be deactivated "
-                            + "because it contains active employees"
-            );
+                department.setDescription(
+                                normalizeDescription(request.description()));
+
+                // Preserve existing type when cell is omitted.
+                if (request.cell() != null) {
+
+                        department.setCell(request.cell());
+                }
+
+                return departmentMapper.toResponse(
+                                departmentRepository.saveAndFlush(department));
         }
 
-        department.setActive(request.active());
+        @Transactional
+        public DepartmentResponse updateDepartmentStatus(
+                        Long id,
+                        UpdateDepartmentStatusRequest request) {
 
-        return departmentMapper.toResponse(
-                departmentRepository.saveAndFlush(department)
-        );
-    }
+                Department department = findDepartment(id);
 
-    private Department findDepartment(Long id) {
+                if (!request.active()
+                                && employeeRepository
+                                                .existsByDepartment_IdAndActiveTrue(id)) {
 
-        return departmentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Department not found with ID: " + id
-                        )
-                );
-    }
+                        throw new BusinessException(
+                                        "Department cannot be deactivated "
+                                                        + "because it contains active employees");
+                }
 
-    private String normalizeDescription(
-            String description) {
+                department.setActive(request.active());
 
-        if (description == null
-                || description.isBlank()) {
-
-            return null;
+                return departmentMapper.toResponse(
+                                departmentRepository.saveAndFlush(department));
         }
 
-        return description.trim();
-    }
+        private Department findDepartment(Long id) {
+
+                return departmentRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Department not found with ID: " + id));
+        }
+
+        private String normalizeDescription(
+                        String description) {
+
+                if (description == null
+                                || description.isBlank()) {
+
+                        return null;
+                }
+
+                return description.trim();
+        }
 }

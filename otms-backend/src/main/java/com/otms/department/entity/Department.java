@@ -15,42 +15,25 @@ import lombok.NoArgsConstructor;
 @Table(name = "departments")
 public class Department extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
 
-    @Column(
-            name = "code",
-            nullable = false,
-            unique = true,
-            updatable = false,
-            length = 30
-    )
-    private String code;
+        @Column(name = "code", nullable = false, unique = true, updatable = false, length = 30)
+        private String code;
 
-    @Column(
-            name = "name",
-            nullable = false,
-            length = 100
-    )
-    private String name;
+        @Column(name = "name", nullable = false, length = 100)
+        private String name;
 
-    @Column(
-            name = "description",
-            length = 500
-    )
-    private String description;
+        @Column(name = "description", length = 500)
+        private String description;
 
-    @Column(
-            name = "active",
-            nullable = false
-    )
-    private boolean active = true;
+        @Column(name = "active", nullable = false)
+        private boolean active = true;
 
-    @Version
-    @Column(
-            name = "version",
-            nullable = false
-    )
-    private Long version;
+        @Version
+        @Column(name = "version", nullable = false)
+        private Long version;
+        @Column(name = "is_cell", nullable = false)
+        private boolean cell = false;
 }

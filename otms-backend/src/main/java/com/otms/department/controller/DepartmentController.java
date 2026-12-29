@@ -42,12 +42,17 @@ public class DepartmentController {
         @GetMapping
         @PreAuthorize("hasAuthority('" + PermissionCodes.DEPARTMENT_VIEW + "')")
         public ApiResponse<Page<DepartmentResponse>> getAllDepartments(
-
+                        @RequestParam(required = false) String search,
+                        @RequestParam(required = false) Boolean cell,
                         @RequestParam(required = false) Boolean active,
                         @PageableDefault(size = 20, sort = "id") Pageable pageable) {
                 return ApiResponse.success(
                                 "Departments retrieved successfully",
-                                departmentService.getAllDepartments(active, pageable));
+                                departmentService.getAllDepartments(
+                                                search,
+                                                cell,
+                                                active,
+                                                pageable));
         }
 
         @GetMapping("/{id}")

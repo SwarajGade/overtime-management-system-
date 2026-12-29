@@ -19,6 +19,8 @@ public record CreateDepartmentRequest(
         String name,
 
         @Size(max = 500)
-        String description
+        String description,
+
+        Boolean cell
 
 ) {}

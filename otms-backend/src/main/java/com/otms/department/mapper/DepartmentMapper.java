@@ -25,7 +25,7 @@ public class DepartmentMapper {
 
                 department.getCreatedAt(),
 
-                department.getUpdatedAt()
-        );
+                department.getUpdatedAt(),
+                department.isCell());
     }
 }
