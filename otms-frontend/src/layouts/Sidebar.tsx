@@ -30,7 +30,8 @@ import {
   matchesRoute,
   normalizePath,
 } from "../config/applicationRoutes";
-
+import SettingsOutlinedIcon from
+  "@mui/icons-material/SettingsOutlined";
 export const DRAWER_WIDTH = 250;
 
 interface SidebarProps {
@@ -292,37 +293,62 @@ export default function Sidebar({
           minHeight: 0,
         }}
       >
-        {/* Daily Productivity application */}
         {isDailyProductivity ? (
           <>
-            {/* Applications navigation */}
+            {/* Applications */}
             {items
               .filter((item) => item.path === "/")
               .map((item) => renderItem(item))}
 
-            {/* Daily Productivity navigation */}
-            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) && (
-              <ListItemButton
-                component={NavLink}
-                to="/daily-productivity"
-                onClick={onClose}
-                sx={{
-                  ...itemStyles,
-                  pl: 2,
-                }}
-              >
-                <ListItemIcon
+            {/* Daily Productivity */}
+            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) &&
+              canSeeItem({ permission: "EMPLOYEE_VIEW" }) && (
+                <ListItemButton
+                  component={NavLink}
+                  to="/daily-productivity"
+                  end
+                  onClick={onClose}
                   sx={{
-                    color: "inherit",
-                    minWidth: 40,
+                    ...itemStyles,
+                    pl: 2,
                   }}
                 >
-                  <TrendingUpOutlinedIcon />
-                </ListItemIcon>
+                  <ListItemIcon
+                    sx={{
+                      color: "inherit",
+                      minWidth: 40,
+                    }}
+                  >
+                    <TrendingUpOutlinedIcon />
+                  </ListItemIcon>
 
-                <ListItemText primary="Daily Productivity" />
-              </ListItemButton>
-            )}
+                  <ListItemText
+                    primary="Daily Productivity"
+                  />
+                </ListItemButton>
+              )}
+
+            {/* Work Types */}
+            <ListItemButton
+              component={NavLink}
+              to="/daily-productivity/work-types"
+              onClick={onClose}
+              sx={{
+                ...itemStyles,
+                pl: 2,
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  color: "inherit",
+                  minWidth: 40,
+                }}
+              >
+                <SettingsOutlinedIcon />
+              </ListItemIcon>
+
+              <ListItemText primary="Work Types" />
+            </ListItemButton>
           </>
         ) : isOutpass ? (
           /* Outpass navigation */

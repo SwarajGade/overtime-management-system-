@@ -708,7 +708,21 @@ public class SecurityConfig {
                                                                 "/api/v1/daily-productivity/workforce")
 
                                                 .authenticated()
+                                                // Daily Productivity - Work Types
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/work-types")
+                                                .authenticated()
 
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/daily-productivity/work-types")
+                                                .authenticated()
+
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/v1/daily-productivity/work-types/*")
+                                                .authenticated()
                                                 // ==================================================
                                                 // REPORTING
                                                 // ==================================================

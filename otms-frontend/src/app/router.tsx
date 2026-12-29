@@ -63,6 +63,12 @@ const DailyProductivityPage = lazy(
       "../features/daily-productivity/pages/DailyProductivityPage"
     )
 );
+const WorkTypeManagementPage = lazy(
+  () =>
+    import(
+      "../features/daily-productivity/pages/WorkTypeManagementPage"
+    )
+);
 function OvertimeCalculationRoute() {
 
   const access = useAccess();
@@ -167,6 +173,10 @@ export const router = createBrowserRouter([
                   {
                     path: "daily-productivity",
                     element: <DailyProductivityPage />,
+                  },
+                  {
+                    path: "daily-productivity/work-types",
+                    element: <WorkTypeManagementPage />,
                   },
                 ],
               },
