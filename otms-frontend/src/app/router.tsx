@@ -12,13 +12,13 @@ import {
 
 import AuthLayout from "../layouts/AuthLayout";
 
+import PermissionRoute from "../routes/PermissionRoute";
 import ProtectedRoute from "../routes/ProtectedRoute";
 import PublicRoute from "../routes/PublicRoute";
-import PermissionRoute from "../routes/PermissionRoute";
 
+import { useAccess } from "../features/auth/hooks/useAccess";
 import ForbiddenPage from "../features/auth/pages/ForbiddenPage";
 import ProfilePage from "../features/profile/pages/ProfilePage";
-import { useAccess } from "../features/auth/hooks/useAccess";
 import ExcelImporterPage from "../shared/excel-importer/pages/ExcelImporterPage";
 
 const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
@@ -67,6 +67,19 @@ const WorkTypeManagementPage = lazy(
   () =>
     import(
       "../features/daily-productivity/pages/WorkTypeManagementPage"
+    )
+);
+const ProductionImportPage = lazy(
+  () =>
+    import(
+      "../features/daily-productivity/importer/pages/ProductionImportPage"
+    )
+);
+
+const ProductivityRankingsPage = lazy(
+  () =>
+    import(
+      "../features/daily-productivity/ranking/pages/ProductivityRankingsPage"
     )
 );
 function OvertimeCalculationRoute() {
@@ -160,6 +173,7 @@ export const router = createBrowserRouter([
             path: "master/excel-importer",
             element: <ExcelImporterPage />,
           },
+          // Daily Productivity Application
           {
             element: (
               <PermissionRoute permission="DEPARTMENT_VIEW" />
@@ -170,13 +184,33 @@ export const router = createBrowserRouter([
                   <PermissionRoute permission="EMPLOYEE_VIEW" />
                 ),
                 children: [
+                  // Existing Daily Productivity
                   {
                     path: "daily-productivity",
                     element: <DailyProductivityPage />,
                   },
+
+                  // Existing Work Type Configuration
                   {
                     path: "daily-productivity/work-types",
                     element: <WorkTypeManagementPage />,
+                  },
+
+                  // Production Import and Rankings
+                  {
+                    element: (
+                      <PermissionRoute permission="WORKFORCE_SCOPE_ALL" />
+                    ),
+                    children: [
+                      {
+                        path: "daily-productivity/import",
+                        element: <ProductionImportPage />,
+                      },
+                      {
+                        path: "daily-productivity/rankings",
+                        element: <ProductivityRankingsPage />,
+                      },
+                    ],
                   },
                 ],
               },

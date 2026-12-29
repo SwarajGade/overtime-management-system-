@@ -11,7 +11,11 @@ import {
   Collapse,
   Chip,
 } from "@mui/material";
+import UploadFileOutlinedIcon from
+  "@mui/icons-material/UploadFileOutlined";
 
+import EmojiEventsOutlinedIcon from
+  "@mui/icons-material/EmojiEventsOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
@@ -322,33 +326,88 @@ export default function Sidebar({
                     <TrendingUpOutlinedIcon />
                   </ListItemIcon>
 
-                  <ListItemText
-                    primary="Daily Productivity"
-                  />
+                  <ListItemText primary="Daily Productivity" />
                 </ListItemButton>
               )}
 
-            {/* Work Types */}
-            <ListItemButton
-              component={NavLink}
-              to="/daily-productivity/work-types"
-              onClick={onClose}
-              sx={{
-                ...itemStyles,
-                pl: 2,
-              }}
-            >
-              <ListItemIcon
-                sx={{
-                  color: "inherit",
-                  minWidth: 40,
-                }}
-              >
-                <SettingsOutlinedIcon />
-              </ListItemIcon>
+            {/* Import Production and Live Rankings */}
+            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) &&
+              canSeeItem({ permission: "EMPLOYEE_VIEW" }) &&
+              canSeeItem({ permission: "WORKFORCE_SCOPE_ALL" }) && (
+                <>
+                  {/* Import Production */}
+                  <ListItemButton
+                    component={NavLink}
+                    to="/daily-productivity/import"
+                    end
+                    onClick={onClose}
+                    sx={{
+                      ...itemStyles,
+                      pl: 2,
+                    }}
+                  >
+                    <ListItemIcon
+                      sx={{
+                        color: "inherit",
+                        minWidth: 40,
+                      }}
+                    >
+                      <UploadFileOutlinedIcon />
+                    </ListItemIcon>
 
-              <ListItemText primary="Work Types" />
-            </ListItemButton>
+                    <ListItemText primary="Import Production" />
+                  </ListItemButton>
+
+                  {/* Live Rankings */}
+                  <ListItemButton
+                    component={NavLink}
+                    to="/daily-productivity/rankings"
+                    end
+                    onClick={onClose}
+                    sx={{
+                      ...itemStyles,
+                      pl: 2,
+                    }}
+                  >
+                    <ListItemIcon
+                      sx={{
+                        color: "inherit",
+                        minWidth: 40,
+                      }}
+                    >
+                      <EmojiEventsOutlinedIcon />
+                    </ListItemIcon>
+
+                    <ListItemText primary="Live Rankings" />
+                  </ListItemButton>
+                </>
+              )}
+
+            {/* Work Types */}
+            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) &&
+              canSeeItem({ permission: "EMPLOYEE_VIEW" }) && (
+                <ListItemButton
+                  component={NavLink}
+                  to="/daily-productivity/work-types"
+                  end
+                  onClick={onClose}
+                  sx={{
+                    ...itemStyles,
+                    pl: 2,
+                  }}
+                >
+                  <ListItemIcon
+                    sx={{
+                      color: "inherit",
+                      minWidth: 40,
+                    }}
+                  >
+                    <SettingsOutlinedIcon />
+                  </ListItemIcon>
+
+                  <ListItemText primary="Work Types" />
+                </ListItemButton>
+              )}
           </>
         ) : isOutpass ? (
           /* Outpass navigation */

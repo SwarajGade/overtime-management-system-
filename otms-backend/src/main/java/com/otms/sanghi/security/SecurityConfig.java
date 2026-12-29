@@ -732,7 +732,24 @@ public class SecurityConfig {
                                                                 "/api/v1/reports/**")
                                                 .hasAuthority(PermissionCodes.OT_REPORT_VIEW)
                                                 .requestMatchers("/api/v1/reports/**").denyAll()
+                                                // Daily Productivity - Import and Rankings
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/import/template",
+                                                                "/api/v1/daily-productivity/import/history",
+                                                                "/api/v1/daily-productivity/rankings",
+                                                                "/api/v1/daily-productivity/production")
+                                                .authenticated()
 
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/daily-productivity/import/preview",
+                                                                "/api/v1/daily-productivity/import/confirm")
+                                                .authenticated()
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/daily-productivity/import/manual-workbook")
+                                                .authenticated()
                                                 // ==================================================
                                                 // DENY UNCONFIGURED ENDPOINTS
                                                 // ==================================================
