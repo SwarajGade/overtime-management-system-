@@ -28,7 +28,12 @@ import OutpassEmployeeAutocomplete from "../../outpass/components/OutpassEmploye
 
 import type { OutpassEmployee } from "../../outpass/flowApi";
 
+import { Alert } from "@mui/material";
 import { apiClient } from "../../../services/apiClient";
+
+import PerformanceChartsGrid from "../components/PerformanceChartsGrid";
+
+import { DEMO_PERFORMANCE_DATA, } from "../components/performanceChartDemo";
 
 import type {
   ApiResponse,
@@ -90,7 +95,7 @@ export default function EmployeePerformancePage() {
   const [cellId, setCellId] = useState("");
 
   const [karigerId, setKarigerId] = useState("");
-  
+
   const [selectedYears, setSelectedYears] =
     useState<number[]>([
       new Date().getFullYear(),
@@ -129,7 +134,7 @@ export default function EmployeePerformancePage() {
   const defaultDesignationId = designations.find(
     (designation) =>
       designation.name.trim().toLowerCase() ===
-      "cell owner" &&
+      "all employees" &&
       designation.active,
   )?.id;
 
@@ -286,7 +291,11 @@ export default function EmployeePerformancePage() {
 
     staleTime: 5 * 60 * 1000,
   });
-
+  const performanceData = DEMO_PERFORMANCE_DATA.filter(
+    (record) =>
+      selectedYears.includes(record.year) &&
+      selectedMonths.includes(record.month),
+  );
   // ==========================================
   // Reset Filters
   // ==========================================
@@ -809,6 +818,60 @@ export default function EmployeePerformancePage() {
           </Stack>
         </Stack>
       </Paper>
+
+      {/* Employee Performance Graphs */}
+
+      {!selected ? (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 4,
+            borderRadius: 3,
+            textAlign: "center",
+          }}
+        >
+          <PersonOutlineIcon
+            sx={{
+              fontSize: 48,
+              color: "text.secondary",
+              mb: 1,
+            }}
+          />
+
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 600 }}
+          >
+            Select an Employee
+          </Typography>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            Select an employee to view their performance
+            graphs.
+          </Typography>
+        </Paper>
+      ) : (
+        <Stack spacing={2}>
+          <Alert severity="info">
+            Preview mode — charts currently display
+            demonstration data, not actual employee records.
+          </Alert>
+
+          {performanceData.length === 0 ? (
+            <Alert severity="warning">
+              No performance data available for the
+              selected reporting period.
+            </Alert>
+          ) : (
+            <PerformanceChartsGrid
+              data={performanceData}
+            />
+          )}
+        </Stack>
+      )}
     </Stack>
   );
-}
+}  
