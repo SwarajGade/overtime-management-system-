@@ -133,12 +133,18 @@ export default function ImportEmployeePerformancePage() {
     setFile(next);
   }
 
+  // const canConfirm =
+  //   !!file &&
+  //   !!preview &&
+  //   !busy &&
+  //   preview.rowCount > 0 &&
+  //   (preview.issues.length === 0 || preview.alreadyImported);
+
   const canConfirm =
     !!file &&
     !!preview &&
     !busy &&
-    preview.rowCount > 0 &&
-    (preview.issues.length === 0 || preview.alreadyImported);
+    (preview.alreadyImported || preview.rowCount > 0);
 
   return (
     <Stack spacing={2} sx={{ width: "100%", mx: "auto" }}>
@@ -360,11 +366,25 @@ export default function ImportEmployeePerformancePage() {
               </Alert>
             )}
 
-            {preview.issues.length > 0 && (
+            {/* {preview.issues.length > 0 && (
               <Alert severity="error" sx={{ py: 0 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
                   {preview.issues.length} validation issue(s) found. Resolve them in Excel and preview again.
                 </Typography>
+                {preview.issues.map((issue, index) => (
+                  <Typography key={`${index}-${issue}`} variant="body2">
+                    • {issue}
+                  </Typography>
+                ))}
+              </Alert>
+            )} */}
+            {preview.issues.length > 0 && (
+              <Alert severity="warning" sx={{ py: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {preview.issues.length} validation issue(s) found.
+                  Invalid rows will be skipped; valid rows can still be imported.
+                </Typography>
+
                 {preview.issues.map((issue, index) => (
                   <Typography key={`${index}-${issue}`} variant="body2">
                     • {issue}

@@ -33,13 +33,6 @@ const METRICS: MetricConfig[] = [
     chartType: "bar",
   },
   {
-    title: "Day Average",
-    dataKey: "dayAverage",
-    unit: "Grams / Day",
-    color: "#0891b2",
-    chartType: "area",
-  },
-  {
     title: "Efficiency",
     dataKey: "efficiency",
     unit: "%",
@@ -47,6 +40,14 @@ const METRICS: MetricConfig[] = [
     chartType: "area",
     target: 100,
   },
+  {
+    title: "Day Average",
+    dataKey: "dayAverage",
+    unit: "Grams / Day",
+    color: "#0891b2",
+    chartType: "area",
+  },
+
   {
     title: "Cost Per Gram",
     dataKey: "costPerGram",
