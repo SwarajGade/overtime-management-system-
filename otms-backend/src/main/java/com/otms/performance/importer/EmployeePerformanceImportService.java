@@ -1,16 +1,6 @@
 package com.otms.performance.importer;
 
-import com.otms.assignment.service.AssignmentAccessService;
-import com.otms.common.exception.BusinessException;
-import com.otms.common.exception.ConflictException;
-import com.otms.performance.importer.EmployeePerformanceImportRepository.Batch;
-import com.otms.performance.importer.EmployeePerformanceImportRepository.Employee;
-import com.otms.performance.importer.EmployeePerformanceWorkbookParser.ImportRow;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -22,6 +12,23 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.otms.assignment.service.AssignmentAccessService;
+import com.otms.common.exception.BusinessException;
+import com.otms.common.exception.ConflictException;
+import com.otms.performance.importer.EmployeePerformanceImportRepository.Batch;
+import com.otms.performance.importer.EmployeePerformanceImportRepository.Employee;
+import com.otms.performance.importer.EmployeePerformanceWorkbookParser.ImportRow;
+
+import lombok.RequiredArgsConstructor;
+
 @Service
 @RequiredArgsConstructor
 public class EmployeePerformanceImportService {
@@ -31,9 +38,14 @@ public class EmployeePerformanceImportService {
     private final AssignmentAccessService access;
 
     public record Preview(String fileHash, int rowCount, boolean alreadyImported,
-                          List<ImportRow> rows, List<String> issues) {}
-    public record Receipt(long batchId, int rowCount, boolean alreadyImported) {}
-    private record Upload(byte[] bytes, String name, String hash) {}
+            List<ImportRow> rows, List<String> issues) {
+    }
+
+    public record Receipt(long batchId, int rowCount, boolean alreadyImported) {
+    }
+
+    private record Upload(byte[] bytes, String name, String hash) {
+    }
 
     private Upload read(MultipartFile file) {
         if (file == null || file.isEmpty() || file.getSize() > MAX_BYTES)
@@ -44,7 +56,8 @@ public class EmployeePerformanceImportService {
             throw new BusinessException("Only .xlsx workbooks are supported.");
         try {
             byte[] bytes = file.getBytes();
-            if (bytes.length > MAX_BYTES) throw new BusinessException("Workbook exceeds 10 MB.");
+            if (bytes.length > MAX_BYTES)
+                throw new BusinessException("Workbook exceeds 10 MB.");
             String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
             return new Upload(bytes, name, hash);
         } catch (IOException | NoSuchAlgorithmException ex) {
@@ -58,11 +71,13 @@ public class EmployeePerformanceImportService {
         for (ImportRow row : rows) {
             List<Employee> matches = repository.employee(row.employeeCode());
             if (matches.size() != 1) {
-                issues.add("Row " + row.sourceRow() + ": Punch No " + row.employeeCode() + " does not match one employee.");
+                issues.add("Row " + row.sourceRow() + ": Punch No " + row.employeeCode()
+                        + " does not match one employee.");
                 continue;
             }
             String key = matches.getFirst().id() + ":" + row.fiscalYear() + ":" + row.period().toLowerCase(Locale.ROOT);
-            if (!seen.add(key)) issues.add("Row " + row.sourceRow() + ": duplicate employee and period in this workbook.");
+            if (!seen.add(key))
+                issues.add("Row " + row.sourceRow() + ": duplicate employee and period in this workbook.");
             if (repository.periodExists(matches.getFirst().id(), row.fiscalYear(), row.period()))
                 issues.add("Row " + row.sourceRow() + ": this employee, FY and period were imported already.");
         }
@@ -86,13 +101,15 @@ public class EmployeePerformanceImportService {
             throw new ConflictException("Workbook changed since preview; preview again.");
         repository.lockImports();
         List<Batch> existing = repository.byHash(upload.hash());
-        if (!existing.isEmpty()) return new Receipt(existing.getFirst().id(), existing.getFirst().rowCount(), true);
+        if (!existing.isEmpty())
+            return new Receipt(existing.getFirst().id(), existing.getFirst().rowCount(), true);
         var parsed = parser.parse(upload.bytes());
         List<String> problems = issues(parsed.rows(), parsed.issues());
         if (parsed.rows().isEmpty() || !problems.isEmpty())
             throw new BusinessException(problems.isEmpty() ? "No performance rows found."
                     : String.join(" ", problems.stream().limit(5).toList()));
-        long batchId = repository.createBatch(upload.name(), upload.hash(), access.getCurrentUserId(), parsed.rows().size());
+        long batchId = repository.createBatch(upload.name(), upload.hash(), access.getCurrentUserId(),
+                parsed.rows().size());
         for (ImportRow row : parsed.rows()) {
             Employee employee = repository.employee(row.employeeCode()).getFirst();
             repository.createRow(batchId, employee.id(), employee.fullName(), row);
@@ -103,5 +120,62 @@ public class EmployeePerformanceImportService {
     @Transactional(readOnly = true)
     public List<Batch> recent() {
         return repository.recent();
+    }
+
+    public byte[] template() {
+
+        try (var workbook = new XSSFWorkbook();
+                var output = new ByteArrayOutputStream()) {
+
+            Sheet sheet = workbook.createSheet("Employee Performance");
+
+            String[] headers = {
+                    "S/No",
+                    "Punch No",
+                    "Kariger",
+                    "Cell",
+                    "FY",
+                    "Month",
+                    "Working Days",
+                    "Production",
+                    "Day Average",
+                    "Efficiency",
+                    "Grade",
+                    "Cost Per Gram",
+                    "Cash",
+                    "Absentism",
+            };
+
+            Row header = sheet.createRow(0);
+
+            for (int i = 0; i < headers.length; i++) {
+
+                header.createCell(i).setCellValue(headers[i]);
+
+                sheet.setColumnWidth(
+                        i,
+                        Math.max(headers[i].length() + 5, 15) * 256);
+            }
+
+            // Preserve Punch No containing leading zeros
+            CellStyle textStyle = workbook.createCellStyle();
+
+            textStyle.setDataFormat(
+                    workbook.createDataFormat().getFormat("@"));
+
+            sheet.setDefaultColumnStyle(1, textStyle);
+
+            // Freeze header row
+            sheet.createFreezePane(0, 1);
+
+            workbook.write(output);
+
+            return output.toByteArray();
+
+        } catch (IOException ex) {
+
+            throw new BusinessException(
+                    "Unable to create the employee performance template.");
+        }
     }
 }

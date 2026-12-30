@@ -3,18 +3,18 @@ import { useState } from "react";
 import {
   Box,
   Button,
-  Divider,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
   Checkbox,
+  Divider,
   FormControl,
   InputLabel,
   ListItemText,
+  MenuItem,
   OutlinedInput,
+  Paper,
   Select,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 
 import { useQuery } from "@tanstack/react-query";
@@ -61,6 +61,8 @@ interface KarigerEmployee {
   designation: string | null;
   active: boolean;
 }
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -294,9 +296,9 @@ export default function EmployeePerformancePage() {
     setCellId("");
     setKarigerId("");
 
-    setYear(new Date().getFullYear());
+    setSelectedYears([new Date().getFullYear()]);
 
-    setMonth(new Date().getMonth() + 1);
+    setSelectedMonths([new Date().getMonth() + 1]);
   }
 
   // ==========================================
@@ -726,49 +728,62 @@ export default function EmployeePerformancePage() {
               ))}
             </TextField>
 
-            {/* Year */}
+            <FormControl fullWidth size="small">
+              <InputLabel id="performance-year-label" shrink>Year</InputLabel>
+              <Select<number[]>
+                labelId="performance-year-label"
+                multiple
+                displayEmpty
+                value={selectedYears}
+                input={<OutlinedInput label="Year" notched />}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSelectedYears(typeof value === "string" ? value.split(",").filter(Boolean).map(Number) : value);
+                }}
+                renderValue={(selected) => {
+                  if (!selected.length) return "Select years";
+                  if (selected.length > 2) return `${selected.length} years selected`;
+                  return [...selected].sort((a, b) => b - a).join(", ");
+                }}
+                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 400 } } } }}
+              >
+                {YEARS.map(item => ({ value: item, label: String(item) })).map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    <Checkbox checked={selectedYears.includes(item.value)} size="small" />
+                    <ListItemText primary={item.label} />
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label="Year"
-              value={year}
-              onChange={(event) =>
-                setYear(Number(event.target.value))
-              }
-            >
-              {YEARS.map((item) => (
-                <MenuItem
-                  key={item}
-                  value={item}
-                >
-                  {item}
-                </MenuItem>
-              ))}
-            </TextField>
+            <FormControl fullWidth size="small">
+              <InputLabel id="performance-month-label" shrink>Month</InputLabel>
+              <Select<number[]>
+                labelId="performance-month-label"
+                multiple
+                displayEmpty
+                value={selectedMonths}
+                input={<OutlinedInput label="Month" notched />}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSelectedMonths(typeof value === "string" ? value.split(",").filter(Boolean).map(Number) : value);
+                }}
+                renderValue={(selected) => {
+                  if (!selected.length) return "Select months";
+                  if (selected.length > 2) return `${selected.length} months selected`;
+                  return [...selected].sort((a, b) => a - b).map(item => MONTHS[item - 1]).join(", ");
+                }}
+                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 400 } } } }}
+              >
+                {MONTHS.map((name, index) => ({ value: index + 1, label: name })).map(item => (
+                  <MenuItem key={item.value} value={item.value}>
+                    <Checkbox checked={selectedMonths.includes(item.value)} size="small" />
+                    <ListItemText primary={item.label} />
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
 
-            {/* Month */}
-
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label="Month"
-              value={month}
-              onChange={(event) =>
-                setMonth(Number(event.target.value))
-              }
-            >
-              {MONTHS.map((name, index) => (
-                <MenuItem
-                  key={name}
-                  value={index + 1}
-                >
-                  {name}
-                </MenuItem>
-              ))}
-            </TextField>
           </Box>
 
           {/* =====================================

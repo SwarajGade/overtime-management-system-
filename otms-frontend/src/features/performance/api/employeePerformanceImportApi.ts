@@ -59,4 +59,8 @@ export const employeePerformanceImportApi = {
   async history(signal?: AbortSignal): Promise<PerformanceImportHistory[]> {
     return (await apiClient.get<ApiResponse<PerformanceImportHistory[]>>(`${base}/history`, { signal })).data.data;
   },
+  async template(): Promise<Blob> {
+    return (await apiClient.get<Blob>(`${base}/template`, { responseType: "blob" })).data;
+  },
+
 };
