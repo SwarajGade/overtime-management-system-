@@ -75,7 +75,7 @@ const METRICS: MetricConfig[] = [
     chartType: "line",
   },
   {
-    title: "Cash",
+    title: "Loss / Excess",
     dataKey: "cash",
     unit: "₹",
     color: "#0d9488",

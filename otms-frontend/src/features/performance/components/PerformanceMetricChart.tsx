@@ -178,22 +178,6 @@ export default function PerformanceMetricChart({
             <Tooltip {...tooltipProps} />
 
             {/* Target reference line */}
-            {/* {target !== undefined && (
-                <ReferenceLine
-                    y={target}
-                    stroke={theme.palette.warning.main}
-                    strokeDasharray="5 5"
-                    ifOverflow="extendDomain"
-                    label={{
-                        value: `Target ${target}${unit}`,
-                        position: "insideTopRight",
-                        fontSize: 10,
-                        fill: theme.palette.warning.main,
-                    }}
-                />
-            )} */}
-
-            {/* Target reference line */}
             {target !== undefined && (
                 <ReferenceLine
                     y={target}
