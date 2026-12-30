@@ -1,4 +1,3 @@
-
 import {
   Box,
   Dialog,
@@ -45,7 +44,19 @@ const METRICS: MetricConfig[] = [
     title: "Efficiency",
     dataKey: "efficiency",
     unit: "%",
-    color: "#16a34a",
+    color: "#16A34A",
+    getColor: (value) => {
+      if (value === null || value === undefined) {
+        return "#9CA3AF";
+      }
+      if (value >= 90) {
+        return "#16A34A"; // Green
+      }
+      if (value >= 75) {
+        return "#EAB308"; // Yellow
+      }
+      return "#DC2626"; // Red
+    },
     chartType: "area",
     target: 100,
   },
@@ -96,7 +107,7 @@ export default function PerformanceChartsGrid({
   );
 
   const selectedMetric = METRICS.find(
-    (metric) => metric.dataKey === expandedChart
+    (metric) => metric.dataKey === expandedChart,
   );
 
   return (
