@@ -1,5 +1,10 @@
 
-import { Box, Paper, Typography, useTheme } from "@mui/material";
+import {
+    Box,
+    Paper,
+    Typography,
+    useTheme,
+} from "@mui/material";
 
 import {
     Area,
@@ -46,6 +51,7 @@ interface Props {
     getColor?: (value: number | null) => string;
     chartType: "area" | "bar" | "line";
     target?: number;
+    height?: number | string;
 }
 
 export default function PerformanceMetricChart({
@@ -57,11 +63,16 @@ export default function PerformanceMetricChart({
     getColor,
     chartType,
     target,
+    height = 240,
 }: Props) {
     const theme = useTheme();
 
     const axisColor = theme.palette.text.secondary;
     const gridColor = theme.palette.divider;
+
+    // A string height is used by the full-screen chart.
+    const isFullHeight = typeof height === "string";
+
     const axisProps = {
         tick: {
             fill: axisColor,
@@ -102,7 +113,12 @@ export default function PerformanceMetricChart({
             <XAxis
                 dataKey="period"
                 {...axisProps}
-                minTickGap={15}
+                minTickGap={20}
+                interval="preserveStartEnd"
+                angle={isFullHeight ? -20 : 0}
+                textAnchor={isFullHeight ? "end" : "middle"}
+                height={isFullHeight ? 65 : 30}
+                tickMargin={isFullHeight ? 10 : 5}
             />
 
             <YAxis
@@ -130,8 +146,9 @@ export default function PerformanceMetricChart({
     );
 
     const hasData = data.some(
-        (record) => record[dataKey] !== null
-            && record[dataKey] !== undefined,
+        (record) =>
+            record[dataKey] !== null &&
+            record[dataKey] !== undefined,
     );
 
     return (
@@ -141,8 +158,16 @@ export default function PerformanceMetricChart({
                 p: 2,
                 borderRadius: 2,
                 minWidth: 0,
-                height: "100%",
+
+                // Normal dashboard: automatic card height.
+                // Full-screen: fill available height.
+                height: isFullHeight ? "100%" : "auto",
+
+                display: "flex",
+                flexDirection: "column",
+
                 transition: "border-color 0.2s ease",
+
                 "&:hover": {
                     borderColor: "primary.light",
                 },
@@ -153,6 +178,7 @@ export default function PerformanceMetricChart({
                 sx={{
                     fontWeight: 700,
                     lineHeight: 1.4,
+                    flexShrink: 0,
                 }}
             >
                 {title}
@@ -161,6 +187,7 @@ export default function PerformanceMetricChart({
             <Typography
                 variant="caption"
                 color="text.secondary"
+                sx={{ flexShrink: 0 }}
             >
                 Period-wise {title.toLowerCase()} trend ({unit})
             </Typography>
@@ -168,7 +195,9 @@ export default function PerformanceMetricChart({
             <Box
                 sx={{
                     width: "100%",
-                    height: 240,
+                    height: isFullHeight ? undefined : height,
+                    flex: isFullHeight ? 1 : "none",
+                    minHeight: isFullHeight ? 0 : height,
                     minWidth: 0,
                     mt: 1.5,
                 }}
@@ -190,18 +219,17 @@ export default function PerformanceMetricChart({
                         </Typography>
                     </Box>
                 ) : (
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer
+                        width="100%"
+                        height="100%"
+                    >
                         {chartType === "bar" ? (
-                            <BarChart data={data} margin={chartMargin}>
+                            <BarChart
+                                data={data}
+                                margin={chartMargin}
+                            >
                                 {commonElements()}
 
-                                {/* <Bar
-                                    dataKey={dataKey}
-                                    name={title}
-                                    fill={color}
-                                    radius={[4, 4, 0, 0]}
-                                    maxBarSize={45}
-                                /> */}
                                 <Bar
                                     dataKey={dataKey}
                                     name={title}
@@ -226,7 +254,10 @@ export default function PerformanceMetricChart({
                                 </Bar>
                             </BarChart>
                         ) : chartType === "line" ? (
-                            <LineChart data={data} margin={chartMargin}>
+                            <LineChart
+                                data={data}
+                                margin={chartMargin}
+                            >
                                 {commonElements()}
 
                                 <Line
@@ -241,7 +272,10 @@ export default function PerformanceMetricChart({
                                 />
                             </LineChart>
                         ) : (
-                            <AreaChart data={data} margin={chartMargin}>
+                            <AreaChart
+                                data={data}
+                                margin={chartMargin}
+                            >
                                 {commonElements()}
 
                                 <Area
