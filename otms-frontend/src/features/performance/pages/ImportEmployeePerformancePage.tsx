@@ -8,7 +8,11 @@ import {
 
 import {
   Alert,
+  Box,
   Button,
+  Chip,
+  CircularProgress,
+  Divider,
   Paper,
   Stack,
   Table,
@@ -20,6 +24,14 @@ import {
   Typography,
 } from "@mui/material";
 
+import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
+import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+
 import { Link } from "react-router-dom";
 
 import { getErrorMessage } from "../../../utils/errorUtils";
@@ -29,137 +41,82 @@ import {
   type PerformanceImportPreview,
 } from "../api/employeePerformanceImportApi";
 
+const cellSx = {
+  whiteSpace: "nowrap",
+  px: 1.25,
+  py: 0.85,
+  fontSize: "0.78rem",
+};
+
+const headerCellSx = {
+  ...cellSx,
+  fontWeight: 700,
+  bgcolor: "background.default",
+};
+
 export default function ImportEmployeePerformancePage() {
   const queryClient = useQueryClient();
 
   const [file, setFile] = useState<File | null>(null);
-
   const [preview, setPreview] =
     useState<PerformanceImportPreview | null>(null);
-
   const [error, setError] = useState("");
-
   const [success, setSuccess] = useState("");
 
-  // ==========================================
-  // Import History
-  // ==========================================
-
   const history = useQuery({
-    queryKey: [
-      "performance",
-      "employee-import-history",
-    ],
-
+    queryKey: ["performance", "employee-import-history"],
     queryFn: ({ signal }) =>
       employeePerformanceImportApi.history(signal),
   });
 
-  // ==========================================
-  // Download Excel Template
-  // ==========================================
-
   const template = useMutation({
     mutationFn: employeePerformanceImportApi.template,
-
     onSuccess: (blob) => {
       const url = URL.createObjectURL(blob);
-
       const anchor = document.createElement("a");
-
       anchor.href = url;
-
       anchor.download = "employee-performance-template.xlsx";
-
       document.body.appendChild(anchor);
-
       anchor.click();
-
       anchor.remove();
-
-      window.setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 1000);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
-
-    onError: (reason) => {
-      setError(getErrorMessage(reason));
-    },
+    onError: (reason) => setError(getErrorMessage(reason)),
   });
-
-  // ==========================================
-  // Preview Import
-  // ==========================================
 
   const previewMutation = useMutation({
     mutationFn: employeePerformanceImportApi.preview,
-
     onSuccess: setPreview,
-
-    onError: (reason) =>
-      setError(getErrorMessage(reason)),
+    onError: (reason) => setError(getErrorMessage(reason)),
   });
 
-  // ==========================================
-  // Confirm Import
-  // ==========================================
-
   const confirmMutation = useMutation({
-    mutationFn: ({
-      workbook,
-      hash,
-    }: {
-      workbook: File;
-      hash: string;
-    }) =>
-      employeePerformanceImportApi.confirm(
-        workbook,
-        hash,
-      ),
-
+    mutationFn: ({ workbook, hash }: { workbook: File; hash: string }) =>
+      employeePerformanceImportApi.confirm(workbook, hash),
     onSuccess: async (result) => {
       setSuccess(
         result.alreadyImported
           ? "This workbook was imported already; no rows were added again."
           : `Imported ${result.rowCount} employee performance rows.`,
       );
-
       setFile(null);
-
       setPreview(null);
-
       await queryClient.invalidateQueries({
-        queryKey: [
-          "performance",
-          "employee-import-history",
-        ],
+        queryKey: ["performance", "employee-import-history"],
       });
     },
-
-    onError: (reason) =>
-      setError(getErrorMessage(reason)),
+    onError: (reason) => setError(getErrorMessage(reason)),
   });
-
-  // ==========================================
-  // Loading State
-  // ==========================================
 
   const busy =
     template.isPending ||
     previewMutation.isPending ||
     confirmMutation.isPending;
 
-  // ==========================================
-  // File Selection
-  // ==========================================
-
   function chooseFile(next: File | null) {
     setFile(null);
-
     setPreview(null);
-
     setError("");
-
     setSuccess("");
 
     if (!next) return;
@@ -169,440 +126,388 @@ export default function ImportEmployeePerformancePage() {
       next.size === 0 ||
       next.size > 10 * 1024 * 1024
     ) {
-      setError(
-        "Select a nonempty .xlsx workbook up to 10 MB.",
-      );
-
+      setError("Select a nonempty .xlsx workbook up to 10 MB.");
       return;
     }
 
     setFile(next);
   }
 
-  // ==========================================
-  // Render Page
-  // ==========================================
+  const canConfirm =
+    !!file &&
+    !!preview &&
+    !busy &&
+    preview.rowCount > 0 &&
+    (preview.issues.length === 0 || preview.alreadyImported);
 
   return (
-    <Stack
-      spacing={3}
-      sx={{
-        width: "100%",
-        maxWidth: 1200,
-        mx: "auto",
-      }}
-    >
-      {/* Back Button */}
-
-      <Button
-        component={Link}
-        to="/performance"
+    <Stack spacing={2} sx={{ width: "100%", mx: "auto" }}>
+      {/* Compact page header */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1}
         sx={{
-          alignSelf: "flex-start",
+          alignItems: { xs: "flex-start", sm: "center" },
+          justifyContent: "space-between",
         }}
       >
-        Back to Performance Reports
-      </Button>
-
-      {/* Page Heading */}
-
-      <Typography
-        variant="h4"
-        sx={{
-          fontWeight: 700,
-        }}
-      >
-        Import Employee Performance
-      </Typography>
-
-      <Typography color="text.secondary">
-        Download the Excel template, enter Punch No,
-        FY, Month, Production and employee performance
-        figures, then preview the workbook before
-        importing. Both the row-based workbook and
-        the Punch No summary workbook are accepted.
-      </Typography>
-
-      {/* Error Message */}
+        <Box>
+          <Button
+            component={Link}
+            to="/performance"
+            size="small"
+            startIcon={<ArrowBackOutlinedIcon />}
+            sx={{ mb: 0.5, px: 0 }}
+          >
+            Performance Reports
+          </Button>
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            Import Employee Performance
+          </Typography>
+        </Box>
+        <Chip
+          size="small"
+          variant="outlined"
+          label="Excel workbook · .xlsx · Max 10 MB"
+        />
+      </Stack>
 
       {error && (
-        <Alert
-          severity="error"
-          onClose={() => setError("")}
-        >
+        <Alert severity="error" onClose={() => setError("")}>
           {error}
         </Alert>
       )}
-
-      {/* Success Message */}
-
       {success && (
         <Alert
           severity="success"
           onClose={() => setSuccess("")}
+          icon={<CheckCircleOutlineOutlinedIcon />}
         >
           {success}
         </Alert>
       )}
 
-      {/* =====================================
-          Upload Section
-          ===================================== */}
-
-      <Paper
-        variant="outlined"
-        sx={{
-          p: 3,
-          borderRadius: 2,
-        }}
-      >
-        <Stack spacing={2}>
+      {/* Upload toolbar */}
+      <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}>
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          spacing={1.5}
+          sx={{
+            alignItems: { xs: "stretch", md: "center" },
+            justifyContent: "space-between",
+          }}
+        >
           <Stack
-            direction={{
-              xs: "column",
-              sm: "row",
-            }}
-            spacing={2}
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: "wrap" }}
           >
-            {/* Download Excel Template */}
-
             <Button
+              size="small"
               variant="outlined"
+              startIcon={<DownloadOutlinedIcon />}
               disabled={busy}
               onClick={() => {
                 setError("");
-
                 template.mutate();
               }}
             >
-              {template.isPending
-                ? "Downloading..."
-                : "Download Excel Template"}
+              {template.isPending ? "Downloading…" : "Download Template"}
             </Button>
 
-            {/* Select Excel File */}
-
             <Button
+              size="small"
               component="label"
               variant="outlined"
+              startIcon={<CloudUploadOutlinedIcon />}
               disabled={busy}
             >
-              Select Excel File
-
+              Choose Excel File
               <input
                 type="file"
                 accept=".xlsx"
                 hidden
                 disabled={busy}
                 onChange={(event) => {
-                  chooseFile(
-                    event.target.files?.[0] ?? null,
-                  );
-
+                  chooseFile(event.target.files?.[0] ?? null);
                   event.target.value = "";
                 }}
               />
             </Button>
 
-            {/* Preview Button */}
-
             <Button
+              size="small"
               variant="contained"
+              startIcon={<VisibilityOutlinedIcon />}
               disabled={!file || busy}
               onClick={() => {
                 if (!file) return;
-
                 setError("");
-
                 setSuccess("");
-
                 setPreview(null);
-
                 previewMutation.mutate(file);
               }}
             >
-              {previewMutation.isPending
-                ? "Reading..."
-                : "Preview"}
+              {previewMutation.isPending ? "Reading…" : "Preview Workbook"}
             </Button>
-
-            {/* Clear File */}
 
             {file && (
               <Button
+                size="small"
+                color="inherit"
+                startIcon={<CloseOutlinedIcon />}
                 disabled={busy}
                 onClick={() => chooseFile(null)}
               >
-                Clear File
+                Clear
               </Button>
             )}
           </Stack>
 
-          {/* Selected File */}
-
-          {file && (
-            <Typography variant="body2">
-              Selected: {file.name}
+          {file ? (
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: "center", minWidth: 0 }}
+            >
+              <InsertDriveFileOutlinedIcon color="action" fontSize="small" />
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 600 }}
+                  noWrap
+                  title={file.name}
+                >
+                  {file.name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {(file.size / (1024 * 1024)).toFixed(2)} MB
+                </Typography>
+              </Box>
+            </Stack>
+          ) : (
+            <Typography variant="caption" color="text.secondary">
+              Select a workbook to validate its rows before importing.
             </Typography>
           )}
         </Stack>
+        {(template.isPending || previewMutation.isPending || confirmMutation.isPending) && (
+          <Box sx={{ pt: 1.5 }}>
+            <Divider sx={{ mb: 1.25 }} />
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <CircularProgress size={15} />
+              <Typography variant="caption" color="text.secondary">
+                {template.isPending
+                  ? "Preparing template…"
+                  : previewMutation.isPending
+                    ? "Reading and validating workbook…"
+                    : "Importing performance records…"}
+              </Typography>
+            </Stack>
+          </Box>
+        )}
       </Paper>
 
-      {/* =====================================
-          Preview Section
-          ===================================== */}
-
+      {/* Preview results */}
       {preview && (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 3,
-            borderRadius: 2,
-          }}
-        >
-          <Stack spacing={2}>
-            <Typography variant="h6">
-              Preview · {preview.rowCount} rows
-            </Typography>
-
-            {/* Duplicate Import Information */}
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}>
+          <Stack spacing={1.5}>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              sx={{
+                alignItems: { xs: "flex-start", sm: "center" },
+                justifyContent: "space-between",
+              }}
+            >
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                  Workbook Preview
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {preview.rowCount} records found
+                  {preview.rows.length < preview.rowCount
+                    ? ` · displaying first ${preview.rows.length}`
+                    : " · all preview rows displayed"}
+                </Typography>
+              </Box>
+              <Button
+                size="small"
+                variant="contained"
+                disabled={!canConfirm}
+                startIcon={<CheckCircleOutlineOutlinedIcon />}
+                onClick={() => {
+                  if (!file) return;
+                  setError("");
+                  confirmMutation.mutate({
+                    workbook: file,
+                    hash: preview.fileHash,
+                  });
+                }}
+              >
+                {confirmMutation.isPending
+                  ? "Importing…"
+                  : preview.alreadyImported
+                    ? "Show Existing Import"
+                    : "Confirm Import"}
+              </Button>
+            </Stack>
 
             {preview.alreadyImported && (
-              <Alert severity="info">
-                This exact workbook was imported
-                already.
+              <Alert severity="info" sx={{ py: 0 }}>
+                This exact workbook was imported already. Confirming will not add duplicate rows.
               </Alert>
             )}
-
-            {/* Validation Issues */}
 
             {preview.issues.length > 0 && (
-              <Alert severity="error">
-                {preview.issues.map(
-                  (issue, index) => (
-                    <div key={index}>{issue}</div>
-                  ),
-                )}
+              <Alert severity="error" sx={{ py: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {preview.issues.length} validation issue(s) found. Resolve them in Excel and preview again.
+                </Typography>
+                {preview.issues.map((issue, index) => (
+                  <Typography key={`${index}-${issue}`} variant="body2">
+                    • {issue}
+                  </Typography>
+                ))}
               </Alert>
             )}
-
-            {/* Preview Table */}
 
             <TableContainer
               sx={{
-                maxHeight: 440,
-                overflowX: "auto",
+                maxHeight: 460,
+                overflow: "auto",
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 1,
               }}
             >
-              <Table
-                size="small"
-                stickyHeader
-                sx={{
-                  minWidth: 1600,
-                }}
-              >
+              <Table size="small" stickyHeader sx={{ minWidth: 1500 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell>Excel Row</TableCell>
-
-                    <TableCell>S/No</TableCell>
-
-                    <TableCell>Punch No</TableCell>
-
-                    <TableCell>Kariger</TableCell>
-
-                    <TableCell>Cell</TableCell>
-
-                    <TableCell>FY</TableCell>
-
-                    <TableCell>Month</TableCell>
-
-                    <TableCell align="right">
-                      Working Days
-                    </TableCell>
-
-                    <TableCell align="right">
-                      Production
-                    </TableCell>
-
-                    <TableCell align="right">
-                      Day Average
-                    </TableCell>
-
-                    <TableCell align="right">
-                      Efficiency
-                    </TableCell>
-
-                    <TableCell>Grade</TableCell>
-
-                    <TableCell align="right">
-                      Cost Per Gram
-                    </TableCell>
-
-                    <TableCell align="right">
-                      Cash
-                    </TableCell>
-
-                    <TableCell align="right">
-                      Absentism
-                    </TableCell>
+                    <TableCell sx={headerCellSx}>Excel Row</TableCell>
+                    <TableCell sx={headerCellSx}>S/No</TableCell>
+                    <TableCell sx={headerCellSx}>Punch No</TableCell>
+                    <TableCell sx={headerCellSx}>Kariger</TableCell>
+                    <TableCell sx={headerCellSx}>Cell</TableCell>
+                    <TableCell sx={headerCellSx}>FY</TableCell>
+                    <TableCell sx={headerCellSx}>Month</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Working Days</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Production</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Day Average</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Efficiency</TableCell>
+                    <TableCell sx={headerCellSx}>Grade</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Cost Per Gram</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Cash</TableCell>
+                    <TableCell align="right" sx={headerCellSx}>Absentism</TableCell>
                   </TableRow>
                 </TableHead>
-
                 <TableBody>
                   {preview.rows.map((row, index) => (
                     <TableRow
                       key={`${row.sourceRow}-${index}`}
+                      hover
+                      sx={{ "&:nth-of-type(even)": { bgcolor: "action.hover" } }}
                     >
-                      <TableCell>
-                        {row.sourceRow}
+                      <TableCell sx={cellSx}>{row.sourceRow}</TableCell>
+                      <TableCell sx={cellSx}>{row.serialNumber || "—"}</TableCell>
+                      <TableCell sx={cellSx}>{row.employeeCode}</TableCell>
+                      <TableCell sx={cellSx}>{row.employeeName}</TableCell>
+                      <TableCell sx={cellSx}>{row.cell || "—"}</TableCell>
+                      <TableCell sx={cellSx}>{row.fiscalYear}</TableCell>
+                      <TableCell sx={cellSx}>{row.period}</TableCell>
+                      <TableCell align="right" sx={cellSx}>{row.workingDays ?? "—"}</TableCell>
+                      <TableCell align="right" sx={cellSx}>{row.production}</TableCell>
+                      <TableCell align="right" sx={cellSx}>{row.dayAverage ?? "—"}</TableCell>
+                      <TableCell align="right" sx={cellSx}>{row.efficiency ?? "—"}</TableCell>
+                      <TableCell sx={cellSx}>
+                        {[row.grade, row.gradeLabel].filter(Boolean).join(" / ") || "—"}
                       </TableCell>
-
-                      <TableCell>
-                        {row.serialNumber || "—"}
-                      </TableCell>
-
-                      <TableCell>
-                        {row.employeeCode}
-                      </TableCell>
-
-                      <TableCell>
-                        {row.employeeName}
-                      </TableCell>
-
-                      <TableCell>
-                        {row.cell || "—"}
-                      </TableCell>
-
-                      <TableCell>
-                        {row.fiscalYear}
-                      </TableCell>
-
-                      <TableCell>
-                        {row.period}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.workingDays ?? "—"}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.production}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.dayAverage ?? "—"}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.efficiency ?? "—"}
-                      </TableCell>
-
-                      <TableCell>
-                        {[row.grade, row.gradeLabel]
-                          .filter(Boolean)
-                          .join(" / ") || "—"}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.costPerGram ?? "—"}
-                      </TableCell>
-
-                      <TableCell align="right">
-                        {row.cash ?? "—"}
-                      </TableCell>
-
-                      <TableCell align="right">
+                      <TableCell align="right" sx={cellSx}>{row.costPerGram ?? "—"}</TableCell>
+                      <TableCell align="right" sx={cellSx}>{row.cash ?? "—"}</TableCell>
+                      <TableCell align="right" sx={cellSx}>
                         {row.absenteeism ?? "—"}
-
-                        {row.absenteeismGrade
-                          ? ` (${row.absenteeismGrade})`
-                          : ""}
+                        {row.absenteeismGrade ? ` (${row.absenteeismGrade})` : ""}
                       </TableCell>
                     </TableRow>
                   ))}
+                  {preview.rows.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={15} align="center" sx={{ py: 4 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          No preview rows are available.
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>
-
-            {/* Preview Row Count */}
-
-            {preview.rowCount >
-              preview.rows.length && (
-                <Typography variant="caption">
-                  Showing the first{" "}
-                  {preview.rows.length} rows.
-                </Typography>
-              )}
-
-            {/* Confirm Import */}
-
-            <Button
-              variant="contained"
-              disabled={
-                !file ||
-                busy ||
-                preview.rowCount === 0 ||
-                (preview.issues.length > 0 &&
-                  !preview.alreadyImported)
-              }
-              onClick={() => {
-                if (!file) return;
-
-                setError("");
-
-                confirmMutation.mutate({
-                  workbook: file,
-                  hash: preview.fileHash,
-                });
-              }}
-            >
-              {confirmMutation.isPending
-                ? "Importing..."
-                : preview.alreadyImported
-                  ? "Show Existing Import"
-                  : "Confirm Import"}
-            </Button>
           </Stack>
         </Paper>
       )}
 
-      {/* =====================================
-          Recent Imports
-          ===================================== */}
-
-      <Paper
-        variant="outlined"
-        sx={{
-          p: 3,
-          borderRadius: 2,
-        }}
-      >
-        <Typography variant="h6" gutterBottom>
-          Recent Imports
-        </Typography>
-
+      {/* Import history */}
+      <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between",
+            mb: 1.25,
+          }}
+        >
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            Recent Imports
+          </Typography>
+          {history.data && (
+            <Chip size="small" label={`${history.data.length} batches`} variant="outlined" />
+          )}
+        </Stack>
         {history.isError && (
-          <Alert severity="error">
-            {getErrorMessage(history.error)}
-          </Alert>
+          <Alert severity="error">{getErrorMessage(history.error)}</Alert>
         )}
-
-        {history.data?.length === 0 && (
-          <Typography color="text.secondary">
+        {history.isLoading && (
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", py: 1 }}
+          >
+            <CircularProgress size={16} />
+            <Typography variant="body2" color="text.secondary">
+              Loading import history…
+            </Typography>
+          </Stack>
+        )}
+        {history.data?.length === 0 && !history.isLoading && (
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
             No workbooks imported yet.
           </Typography>
         )}
-
-        {history.data?.map((batch) => (
-          <Typography
-            key={batch.id}
-            variant="body2"
-          >
-            {batch.fileName} · {batch.rowCount} rows ·
-            Batch {batch.id}
-          </Typography>
-        ))}
+        {!!history.data?.length && (
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell sx={headerCellSx}>Workbook</TableCell>
+                  <TableCell align="right" sx={headerCellSx}>Rows</TableCell>
+                  <TableCell align="right" sx={headerCellSx}>Batch ID</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {history.data.map((batch) => (
+                  <TableRow key={batch.id} hover>
+                    <TableCell sx={{ ...cellSx, whiteSpace: "normal" }}>
+                      {batch.fileName}
+                    </TableCell>
+                    <TableCell align="right" sx={cellSx}>{batch.rowCount}</TableCell>
+                    <TableCell align="right" sx={cellSx}>{batch.id}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
       </Paper>
     </Stack>
   );

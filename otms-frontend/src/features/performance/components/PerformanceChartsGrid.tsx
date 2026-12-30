@@ -1,14 +1,14 @@
 import {
-    Box,
-    Stack,
-    Typography,
+  Box,
+  Stack,
+  Typography,
 } from "@mui/material";
 
 import PerformanceMetricChart from "./PerformanceMetricChart";
 
 import type {
-    PerformanceChartRecord,
-    PerformanceMetric,
+  PerformanceChartRecord,
+  PerformanceMetric,
 } from "./PerformanceMetricChart";
 
 interface Props {
@@ -80,41 +80,47 @@ export default function PerformanceChartsGrid({
   );
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2}>
+      {/* Compact section heading */}
       <Box>
         <Typography
-          variant="h5"
+          variant="h6"
           sx={{ fontWeight: 700 }}
         >
           Performance Overview
         </Typography>
 
         <Typography
-          variant="body2"
+          variant="caption"
           color="text.secondary"
-          sx={{ mt: 0.5 }}
         >
-          Analyse employee production, efficiency,
-          cost and attendance trends.
+          Employee performance trends across selected periods
         </Typography>
       </Box>
 
+      {/* Responsive chart grid */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
             md: "repeat(2, minmax(0, 1fr))",
+            xl: "repeat(3, minmax(0, 1fr))",
           },
-          gap: 3,
+          gap: 2,
+          alignItems: "stretch",
         }}
       >
         {METRICS.map((metric) => (
-          <PerformanceMetricChart
+          <Box
             key={metric.dataKey}
-            {...metric}
-            data={sortedData}
-          />
+            sx={{ minWidth: 0 }}
+          >
+            <PerformanceMetricChart
+              {...metric}
+              data={sortedData}
+            />
+          </Box>
         ))}
       </Box>
     </Stack>

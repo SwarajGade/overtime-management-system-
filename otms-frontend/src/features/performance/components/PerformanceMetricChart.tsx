@@ -1,3 +1,4 @@
+
 import { Box, Paper, Typography, useTheme } from "@mui/material";
 
 import {
@@ -62,7 +63,7 @@ export default function PerformanceMetricChart({
     const axisProps = {
         tick: {
             fill: axisColor,
-            fontSize: 12,
+            fontSize: 11,
         },
         tickLine: false,
         axisLine: {
@@ -74,16 +75,18 @@ export default function PerformanceMetricChart({
         contentStyle: {
             backgroundColor: theme.palette.background.paper,
             border: `1px solid ${gridColor}`,
-            borderRadius: 10,
+            borderRadius: 8,
             color: theme.palette.text.primary,
+            fontSize: 12,
+            padding: "8px 12px",
         },
     };
 
     const chartMargin = {
-        top: 20,
-        right: 20,
-        left: 10,
-        bottom: 15,
+        top: 12,
+        right: 12,
+        left: 0,
+        bottom: 8,
     };
 
     const commonElements = () => (
@@ -98,25 +101,11 @@ export default function PerformanceMetricChart({
                 dataKey="period"
                 {...axisProps}
                 minTickGap={15}
-                label={{
-                    value: "Performance Period",
-                    position: "insideBottom",
-                    offset: -10,
-                    fill: axisColor,
-                    fontSize: 12,
-                }}
             />
 
             <YAxis
                 {...axisProps}
-                width={65}
-                label={{
-                    value: unit,
-                    angle: -90,
-                    position: "insideLeft",
-                    fill: axisColor,
-                    fontSize: 12,
-                }}
+                width={55}
             />
 
             <Tooltip {...tooltipProps} />
@@ -130,7 +119,8 @@ export default function PerformanceMetricChart({
                     label={{
                         value: `Target ${target}${unit}`,
                         position: "insideTopRight",
-                        fontSize: 11,
+                        fontSize: 10,
+                        fill: theme.palette.warning.main,
                     }}
                 />
             )}
@@ -138,42 +128,47 @@ export default function PerformanceMetricChart({
     );
 
     const hasData = data.some(
-        (record) => record[dataKey] !== null,
+        (record) => record[dataKey] !== null
+            && record[dataKey] !== undefined,
     );
 
     return (
         <Paper
             variant="outlined"
             sx={{
-                p: 3,
-                borderRadius: 3,
+                p: 2,
+                borderRadius: 2,
                 minWidth: 0,
                 height: "100%",
+                transition: "border-color 0.2s ease",
+                "&:hover": {
+                    borderColor: "primary.light",
+                },
             }}
         >
             <Typography
-                variant="h6"
+                variant="subtitle1"
                 sx={{
                     fontWeight: 700,
-                    mb: 0.5,
+                    lineHeight: 1.4,
                 }}
             >
                 {title}
             </Typography>
 
             <Typography
-                variant="body2"
+                variant="caption"
                 color="text.secondary"
-                sx={{ mb: 2 }}
             >
-                Period-wise {title.toLowerCase()} trend
+                Period-wise {title.toLowerCase()} trend ({unit})
             </Typography>
 
             <Box
                 sx={{
                     width: "100%",
-                    height: 300,
+                    height: 240,
                     minWidth: 0,
+                    mt: 1.5,
                 }}
             >
                 {!hasData ? (
@@ -185,7 +180,10 @@ export default function PerformanceMetricChart({
                             justifyContent: "center",
                         }}
                     >
-                        <Typography color="text.secondary">
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                        >
                             No performance data available
                         </Typography>
                     </Box>
@@ -199,8 +197,8 @@ export default function PerformanceMetricChart({
                                     dataKey={dataKey}
                                     name={title}
                                     fill={color}
-                                    radius={[5, 5, 0, 0]}
-                                    maxBarSize={55}
+                                    radius={[4, 4, 0, 0]}
+                                    maxBarSize={45}
                                 />
                             </BarChart>
                         ) : chartType === "line" ? (
@@ -212,10 +210,10 @@ export default function PerformanceMetricChart({
                                     dataKey={dataKey}
                                     name={title}
                                     stroke={color}
-                                    strokeWidth={3}
+                                    strokeWidth={2.5}
                                     connectNulls={false}
-                                    dot={{ r: 4 }}
-                                    activeDot={{ r: 6 }}
+                                    dot={{ r: 3 }}
+                                    activeDot={{ r: 5 }}
                                 />
                             </LineChart>
                         ) : (
@@ -227,12 +225,12 @@ export default function PerformanceMetricChart({
                                     dataKey={dataKey}
                                     name={title}
                                     stroke={color}
-                                    strokeWidth={3}
+                                    strokeWidth={2.5}
                                     fill={color}
-                                    fillOpacity={0.15}
+                                    fillOpacity={0.12}
                                     connectNulls={false}
-                                    dot={{ r: 4 }}
-                                    activeDot={{ r: 6 }}
+                                    dot={{ r: 3 }}
+                                    activeDot={{ r: 5 }}
                                 />
                             </AreaChart>
                         )}

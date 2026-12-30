@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Divider,
   FormControl,
   InputLabel,
   ListItemText,
@@ -20,7 +19,8 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
+import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
+import { Chip, Tooltip } from "@mui/material";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 
@@ -129,7 +129,7 @@ export default function EmployeePerformancePage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Default designation: Cell Owner
+  // Default designation: All Employees
 
   const defaultDesignationId = designations.find(
     (designation) =>
@@ -310,242 +310,32 @@ export default function EmployeePerformancePage() {
     setSelectedMonths([new Date().getMonth() + 1]);
   }
 
-  // ==========================================
-  // Render Page
-  // ==========================================
-
   return (
-    <Stack
-      spacing={3}
-      sx={{
-        width: "100%",
-        maxWidth: 1200,
-        mx: "auto",
-      }}
-    >
-      {/* Back Button */}
-
-      <Box>
-        <Button
-          component={Link}
-          to="/performance"
-          sx={{
-            textTransform: "none",
-          }}
-        >
-          Back to Performance Reports
+    <Stack spacing={2} sx={{ width: "100%" }}>
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
+        <Button component={Link} to="/performance" size="small"
+          startIcon={<ArrowBackOutlinedIcon />} sx={{ textTransform: "none", px: 0 }}>
+          Performance Reports
         </Button>
-      </Box>
-
-      {/* Page Heading */}
-
-      <Box>
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 700,
-          }}
-        >
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Employee Performance
         </Typography>
-
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            mt: 1,
-          }}
-        >
-          Search and filter employees to view their
-          performance and recorded production.
-        </Typography>
-      </Box>
-
-      <Paper
-        variant="outlined"
-        sx={{
-          borderRadius: 3,
-          overflow: "hidden",
-          width: "100%",
-        }}
-      >
-        <Stack
-          spacing={3}
-          sx={{
-            p: {
-              xs: 2,
-              sm: 3,
-              lg: 4,
-            },
-          }}
-        >
-          {/* =====================================
-              Employee Information
-              ===================================== */}
-
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{
-              alignItems: "center",
-            }}
-          >
-            <Box
-              sx={{
-                p: 1.5,
-                display: "flex",
-                borderRadius: 2,
-                bgcolor: "action.hover",
-                color: "primary.main",
-              }}
-            >
-              <PersonOutlineIcon />
+      </Stack>
+      <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+        <Stack spacing={2}>
+          <Stack direction="row" sx={{ alignItems: "center", gap: 2, flexWrap: "wrap" }}>
+            <Box sx={{ flex: "1 1 320px", minWidth: 0 }}>
+              <OutpassEmployeeAutocomplete value={selected} onChange={setSelected} disabled={false} />
             </Box>
-
-            <Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 600,
-                }}
-              >
-                Employee Information
-              </Typography>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Select an employee to view their
-                performance.
-              </Typography>
-            </Box>
+            {selected && (
+              <Stack direction="row" sx={{ flex: "1 1 240px", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+                <Chip size="small" label={selected.employeeCode} />
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>{selected.fullName}</Typography>
+                <Typography variant="body2" color="text.secondary">{selected.departmentName}</Typography>
+              </Stack>
+            )}
           </Stack>
-
-          {/* Employee Search */}
-
-          <OutpassEmployeeAutocomplete
-            value={selected}
-            onChange={setSelected}
-            disabled={false}
-          />
-
-          {/* Selected Employee Details */}
-
-          {selected && (
-            <Box
-              sx={{
-                display: "grid",
-
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "repeat(3, minmax(0, 1fr))",
-                },
-
-                gap: 2,
-                p: 2,
-                bgcolor: "action.hover",
-                borderRadius: 2,
-              }}
-            >
-              {[
-                {
-                  label: "Employee Code",
-                  value: selected.employeeCode,
-                },
-                {
-                  label: "Employee Name",
-                  value: selected.fullName,
-                },
-                {
-                  label: "Department",
-                  value: selected.departmentName,
-                },
-              ].map((item) => (
-                <Box key={item.label}>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                  >
-                    {item.label}
-                  </Typography>
-
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontWeight: 600,
-                    }}
-                  >
-                    {item.value}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
-          )}
-
-          <Divider />
-
-          {/* =====================================
-              Performance Filters Heading
-              ===================================== */}
-
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{
-              alignItems: "center",
-            }}
-          >
-            <Box
-              sx={{
-                p: 1.5,
-                display: "flex",
-                borderRadius: 2,
-                bgcolor: "action.hover",
-                color: "primary.main",
-              }}
-            >
-              <FilterAltOutlinedIcon />
-            </Box>
-
-            <Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 600,
-                }}
-              >
-                Performance Filters
-              </Typography>
-
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Select employee category and reporting
-                period.
-              </Typography>
-            </Box>
-          </Stack>
-
-          {/* =====================================
-              Filter Dropdowns
-              ===================================== */}
-
-          <Box
-            sx={{
-              display: "grid",
-
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "repeat(2, minmax(0, 1fr))",
-                md: "repeat(3, minmax(0, 1fr))",
-                lg: "repeat(5, minmax(0, 1fr))",
-              },
-
-              gap: 2,
-            }}
-          >
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", lg: "repeat(5, minmax(0, 1fr)) auto" }, gap: 1.5, alignItems: "start" }}>
             {/* Employee Type */}
 
             <TextField
@@ -793,85 +583,37 @@ export default function EmployeePerformancePage() {
               </Select>
             </FormControl>
 
-          </Box>
-
-          {/* =====================================
-              Filter Actions
-              ===================================== */}
-
-          <Stack
-            direction="row"
-            sx={{
-              justifyContent: "flex-end",
-            }}
-          >
-            <Button
-              variant="outlined"
-              startIcon={<RestartAltOutlinedIcon />}
-              onClick={resetFilters}
-              sx={{
-                textTransform: "none",
-              }}
-            >
-              Reset Filters
+            <Button variant="outlined" size="small" startIcon={<RestartAltOutlinedIcon />}
+              onClick={resetFilters} sx={{ minHeight: 40, textTransform: "none", whiteSpace: "nowrap" }}>
+              Reset
             </Button>
-          </Stack>
+          </Box>
         </Stack>
       </Paper>
-
-      {/* Employee Performance Graphs */}
-
       {!selected ? (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 4,
-            borderRadius: 3,
-            textAlign: "center",
-          }}
-        >
-          <PersonOutlineIcon
-            sx={{
-              fontSize: 48,
-              color: "text.secondary",
-              mb: 1,
-            }}
-          />
-
-          <Typography
-            variant="h6"
-            sx={{ fontWeight: 600 }}
-          >
-            Select an Employee
-          </Typography>
-
-          <Typography
-            variant="body2"
-            color="text.secondary"
-          >
-            Select an employee to view their performance
-            graphs.
-          </Typography>
+        <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+            <PersonOutlineIcon color="action" />
+            <Typography variant="body2" color="text.secondary">
+              Select an employee to view performance graphs.
+            </Typography>
+          </Stack>
         </Paper>
       ) : (
-        <Stack spacing={2}>
-          <Alert severity="info">
-            Preview mode — charts currently display
-            demonstration data, not actual employee records.
-          </Alert>
-
+        <Stack spacing={1.5}>
+          <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Performance Overview</Typography>
+            <Tooltip title="Charts use demonstration data filtered by year and month, not the selected employee's actual records.">
+              <Chip size="small" color="warning" variant="outlined" label="Demo data — not employee records" />
+            </Tooltip>
+          </Stack>
           {performanceData.length === 0 ? (
-            <Alert severity="warning">
-              No performance data available for the
-              selected reporting period.
-            </Alert>
+            <Alert severity="info">No demo data for the selected reporting period.</Alert>
           ) : (
-            <PerformanceChartsGrid
-              data={performanceData}
-            />
+            <PerformanceChartsGrid data={performanceData} />
           )}
         </Stack>
       )}
     </Stack>
   );
-}  
+}

@@ -1,59 +1,74 @@
 import {
   Box,
   Button,
-  Typography
+  Stack,
+  Typography,
 } from "@mui/material";
 
 import { Link } from "react-router-dom";
 
-import ArrowBackOutlinedIcon from
-  "@mui/icons-material/ArrowBackOutlined";
+import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 
 import PerformanceCard from "../components/PerformanceCard";
 
-import { performanceOptions } from "../config/performanceConfig";
 import { useAccess } from "../../auth/hooks/useAccess";
+import { performanceOptions } from "../config/performanceConfig";
 
 export default function PerformancePage() {
   const access = useAccess();
-  const visibleOptions = performanceOptions.filter(option =>
-    !option.permission || access.data?.permissions.includes(option.permission));
+
+  const visibleOptions = performanceOptions.filter(
+    (option) =>
+      !option.permission ||
+      access.data?.permissions.includes(option.permission)
+  );
 
   return (
-    <Box>
+    <Box sx={{ width: "100%" }}>
 
-      <Button
-        component={Link}
-        to="/"
-        startIcon={<ArrowBackOutlinedIcon />}
-        sx={{ mb: 3 }}
+      {/* Page Navigation */}
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 1,
+          mb: 2,
+        }}
       >
-        Back to Applications
-      </Button>
+        <Button
+          component={Link}
+          to="/"
+          size="small"
+          startIcon={<ArrowBackOutlinedIcon />}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            px: 0,
+          }}
+        >
+          Back to Applications
+        </Button>
 
-      <Typography
-        variant="h4"
-        gutterBottom
-        sx={{ fontWeight: 700 }}
-      >
-        Performance Reports
-      </Typography>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          {visibleOptions.length} available reports
+        </Typography>
+      </Stack>
 
-      <Typography
-        color="text.secondary"
-        sx={{ mb: 3 }}
-      >
-        Choose a report to open.
-      </Typography>
-
+      {/* Performance Applications */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2, 1fr)"
+            xs: "minmax(0, 1fr)",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(3, minmax(0, 1fr))",
           },
-          gap: 2
+          gap: 2,
         }}
       >
         {visibleOptions.map((option) => (
