@@ -217,9 +217,6 @@ export default function EmployeePerformancePage() {
 
   // ==========================================
   // Fetch All Karigers
-  //
-  // When a Cell is selected, fetch only
-  // Karigers belonging to that department.
   // ==========================================
 
   const {
@@ -294,12 +291,6 @@ export default function EmployeePerformancePage() {
 
   // ==========================================
   // Fetch Actual Imported Performance Records
-  //
-  // API:
-  // GET /employee-performance/employee/{id}
-  //
-  // Data comes from:
-  // employee_performance_import_rows
   // ==========================================
 
   const {
@@ -334,7 +325,6 @@ export default function EmployeePerformancePage() {
 
   // ==========================================
   // Available Years
-  // Derived from Imported Database Records
   // ==========================================
 
   const availableYears = [
@@ -347,9 +337,7 @@ export default function EmployeePerformancePage() {
 
   // ==========================================
   // Available Reporting Periods
-  // Example:
-  // April - May
-  // June - July
+  // Based on Selected Years
   // ==========================================
 
   const availablePeriods = [
@@ -358,11 +346,26 @@ export default function EmployeePerformancePage() {
         .filter((record) =>
           selectedYears.length === 0
             ? true
-            : selectedYears.includes(record.year)
+            : selectedYears.includes(record.year),
         )
-        .map((record) => record.period)
+        .map((record) => record.period),
     ),
   ];
+
+  // ==========================================
+  // Reporting Period Select All
+  // ==========================================
+
+  const allPeriodsSelected =
+    availablePeriods.length > 0 &&
+    availablePeriods.every((period) =>
+      selectedPeriods.includes(period),
+    );
+
+  const somePeriodsSelected =
+    selectedPeriods.length > 0 &&
+    !allPeriodsSelected;
+
   // ==========================================
   // Filter Actual Performance Records
   // ==========================================
@@ -396,14 +399,12 @@ export default function EmployeePerformancePage() {
   // ==========================================
 
   function resetFilters() {
+    setSelected(null);
+
     setDesignationId(null);
-
     setCellId("");
-
     setKarigerId("");
-
     setSelectedYears([]);
-
     setSelectedPeriods([]);
   }
 
@@ -481,11 +482,13 @@ export default function EmployeePerformancePage() {
                   setSelected(employee);
 
                   setKarigerId(
-                    employee && karigers.some(
-                      (kariger) => kariger.id === employee.id
-                    )
+                    employee &&
+                      karigers.some(
+                        (kariger) =>
+                          kariger.id === employee.id,
+                      )
                       ? String(employee.id)
-                      : ""
+                      : "",
                   );
                 }}
                 disabled={false}
@@ -559,10 +562,7 @@ export default function EmployeePerformancePage() {
                   : undefined
               }
               onChange={(event) => {
-                setDesignationId(
-                  event.target.value,
-                );
-
+                setDesignationId(event.target.value);
                 setKarigerId("");
               }}
               slotProps={{
@@ -618,7 +618,6 @@ export default function EmployeePerformancePage() {
               }
               onChange={(event) => {
                 setCellId(event.target.value);
-
                 setKarigerId("");
               }}
               slotProps={{
@@ -691,19 +690,22 @@ export default function EmployeePerformancePage() {
                 }
 
                 const employee = karigers.find(
-                  (kariger) => String(kariger.id) === value
+                  (kariger) =>
+                    String(kariger.id) === value,
                 );
 
                 if (employee) {
                   const department = cells.find(
-                    (cell) => cell.id === employee.departmentId
+                    (cell) =>
+                      cell.id === employee.departmentId,
                   );
 
                   setSelected({
                     id: employee.id,
                     employeeCode: employee.employeeCode,
                     fullName: employee.fullName,
-                    departmentName: department?.name ?? "",
+                    departmentName:
+                      department?.name ?? "",
                   });
                 }
               }}
@@ -774,14 +776,18 @@ export default function EmployeePerformancePage() {
                 onChange={(event) => {
                   const value = event.target.value;
 
-                  setSelectedYears(
+                  const years =
                     typeof value === "string"
                       ? value
                         .split(",")
                         .filter(Boolean)
                         .map(Number)
-                      : value,
-                  );
+                      : value;
+
+                  setSelectedYears(years);
+
+                  // Reset period selection when years change.
+                  setSelectedPeriods([]);
                 }}
                 renderValue={(selected) => {
                   if (!selected.length) {
@@ -812,9 +818,7 @@ export default function EmployeePerformancePage() {
                     value={year}
                   >
                     <Checkbox
-                      checked={selectedYears.includes(
-                        year,
-                      )}
+                      checked={selectedYears.includes(year)}
                       size="small"
                     />
 
@@ -826,7 +830,7 @@ export default function EmployeePerformancePage() {
               </Select>
             </FormControl>
 
-            {/* Reporting Period - Multi Select */}
+            {/* Reporting Period - Multi Select with Select All */}
 
             <FormControl fullWidth size="small">
               <InputLabel
@@ -848,24 +852,46 @@ export default function EmployeePerformancePage() {
                   />
                 }
                 onChange={(event) => {
-                  const value = event.target.value;
+                  const values = event.target.value;
 
-                  setSelectedPeriods(
-                    typeof value === "string"
-                      ? value.split(",")
-                      : value,
-                  );
+                  const selectedValues =
+                    typeof values === "string"
+                      ? values.split(",")
+                      : values;
+
+                  if (
+                    selectedValues.includes(
+                      "__SELECT_ALL__",
+                    )
+                  ) {
+                    setSelectedPeriods(
+                      allPeriodsSelected
+                        ? []
+                        : [...availablePeriods],
+                    );
+
+                    return;
+                  }
+
+                  setSelectedPeriods(selectedValues);
                 }}
                 renderValue={(selected) => {
-                  if (!selected.length) {
+                  if (
+                    selected.length === 0 ||
+                    (
+                      selected.length ===
+                      availablePeriods.length &&
+                      availablePeriods.length > 0
+                    )
+                  ) {
                     return "All Periods";
                   }
 
-                  if (selected.length > 2) {
-                    return `${selected.length} periods selected`;
+                  if (selected.length === 1) {
+                    return selected[0];
                   }
 
-                  return selected.join(", ");
+                  return `${selected.length} periods selected`;
                 }}
                 MenuProps={{
                   slotProps: {
@@ -877,21 +903,38 @@ export default function EmployeePerformancePage() {
                   },
                 }}
               >
+                {/* Select All Checkbox */}
+
+                <MenuItem value="__SELECT_ALL__">
+                  <Checkbox
+                    checked={allPeriodsSelected}
+                    indeterminate={somePeriodsSelected}
+                    size="small"
+                  />
+
+                  <ListItemText
+                    primary="Select All"
+                    slotProps={{
+                      primary: {
+                        sx: { fontWeight: 700 },
+                      },
+                    }}
+                  />
+                </MenuItem>
+
+                {/* Individual Reporting Periods */}
+
                 {availablePeriods.map((period) => (
                   <MenuItem
                     key={period}
                     value={period}
                   >
                     <Checkbox
-                      checked={selectedPeriods.includes(
-                        period,
-                      )}
+                      checked={selectedPeriods.includes(period)}
                       size="small"
                     />
 
-                    <ListItemText
-                      primary={period}
-                    />
+                    <ListItemText primary={period} />
                   </MenuItem>
                 ))}
               </Select>
