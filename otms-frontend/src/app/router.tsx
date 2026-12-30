@@ -39,6 +39,7 @@ const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/
 const PerformancePage = lazy(() => import("../features/performance/pages/PerformancePage"));
 const PerformanceDetailPage = lazy(() => import("../features/performance/pages/PerformanceDetailPage"));
 const EmployeePerformancePage = lazy(() => import("../features/performance/pages/EmployeePerformancePage"));
+const EmployeeEvaluationPage = lazy(() => import("../features/performance/pages/EmployeeEvaluationPage"));
 const ImportEmployeePerformancePage = lazy(() => import("../features/performance/pages/ImportEmployeePerformancePage"));
 const OutpassDashboardPage = lazy(() => import("../features/outpass/pages/OutpassDashboardPage"));
 const OutpassTypesPage = lazy(() => import("../features/outpass/pages/OutPassTypesPage"));
@@ -168,6 +169,8 @@ export const router = createBrowserRouter([
             ]
           },
           { path: "performance/employee/import", element: <ImportEmployeePerformancePage /> },
+          { path: "performance/evaluations", element: <EmployeeEvaluationPage /> },
+          { path: "performance/evaluations/:id", element: <EmployeeEvaluationPage /> },
           {
             path: "master/excel-importer",
             element: <ExcelImporterPage />,

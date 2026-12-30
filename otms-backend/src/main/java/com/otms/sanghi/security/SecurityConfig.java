@@ -761,6 +761,15 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET,
                                                                 "/api/v1/performance/employee-import/history")
                                                 .authenticated()
+                                                .requestMatchers(HttpMethod.GET,
+                                                                "/api/v1/performance/evaluations",
+                                                                "/api/v1/performance/evaluations/template",
+                                                                "/api/v1/performance/evaluations/*")
+                                                .authenticated()
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/v1/performance/evaluations/preview",
+                                                                "/api/v1/performance/evaluations/confirm")
+                                                .authenticated()
                                                 .anyRequest().denyAll())
 
                                 .authenticationProvider(provider)
