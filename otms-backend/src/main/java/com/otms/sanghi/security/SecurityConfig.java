@@ -754,6 +754,13 @@ public class SecurityConfig {
                                                 // DENY UNCONFIGURED ENDPOINTS
                                                 // ==================================================
 
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/v1/performance/employee-import/preview",
+                                                                "/api/v1/performance/employee-import/confirm")
+                                                .authenticated()
+                                                .requestMatchers(HttpMethod.GET,
+                                                                "/api/v1/performance/employee-import/history")
+                                                .authenticated()
                                                 .anyRequest().denyAll())
 
                                 .authenticationProvider(provider)

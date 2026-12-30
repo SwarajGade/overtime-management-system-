@@ -16,7 +16,8 @@ import { useAccess } from "../../auth/hooks/useAccess";
 
 export default function PerformancePage() {
   const access = useAccess();
-  const visibleOptions = performanceOptions.filter(option => access.data?.permissions.includes(option.permission));
+  const visibleOptions = performanceOptions.filter(option =>
+    !option.permission || access.data?.permissions.includes(option.permission));
 
   return (
     <Box>

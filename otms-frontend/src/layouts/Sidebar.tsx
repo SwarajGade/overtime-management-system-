@@ -29,6 +29,7 @@ import { outpassNavigationItems } from "../features/outpass/config/outpassNaviga
 import CompanyBrand from "../features/applications/components/CompanyBrand";
 import { useAccess } from "../features/auth/hooks/useAccess";
 import { verificationOptions } from "../features/verifications/config/verificationConfig";
+import { performanceOptions } from "../features/performance/config/performanceConfig";
 import {
   isApplicationRoute,
   matchesRoute,
@@ -87,11 +88,18 @@ export default function Sidebar({
     normalizedPath,
     "/daily-productivity",
   );
+  const isPerformance = matchesRoute(
+    normalizedPath,
+    "/performance",
+  );
   const grantedPermissions = access.data?.permissions ?? [];
 
   const verificationItems = verificationOptions.filter(({ permission }) =>
     grantedPermissions.includes(permission) ||
     grantedPermissions.includes(permission.replace(/_VIEW$/, "_UPDATE"))
+  );
+  const performanceItems = performanceOptions.filter(({ permission }) =>
+    !permission || grantedPermissions.includes(permission)
   );
   const canSeeItem = (item: { permissionAnyOf?: string[]; permission?: string }) =>
     Boolean(user) && (item.permissionAnyOf
@@ -408,6 +416,28 @@ export default function Sidebar({
                   <ListItemText primary="Work Types" />
                 </ListItemButton>
               )}
+          </>
+        ) : isPerformance ? (
+          <>
+            {items
+              .filter((item) => item.path === "/")
+              .map((item) => renderItem(item))}
+            <ListItemButton component={NavLink} to="/performance" end onClick={onClose}
+              sx={itemStyles}>
+              <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
+                <TrendingUpOutlinedIcon />
+              </ListItemIcon>
+              <ListItemText primary="Performance Reports" />
+            </ListItemButton>
+            {performanceItems.map(({ id, path, name, icon: Icon }) => (
+              <ListItemButton key={id} component={NavLink} to={path} onClick={onClose}
+                sx={itemStyles}>
+                <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
+                  <Icon />
+                </ListItemIcon>
+                <ListItemText primary={name} />
+              </ListItemButton>
+            ))}
           </>
         ) : isOutpass ? (
           /* Outpass navigation */

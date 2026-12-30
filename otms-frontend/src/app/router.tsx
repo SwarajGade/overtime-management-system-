@@ -38,6 +38,8 @@ const ReportsPage = lazy(() => import("../features/reports/ReportsPage"));
 const OsTicketPage = lazy(() => import("../features/applications/osticket/pages/OsTicketPage"));
 const PerformancePage = lazy(() => import("../features/performance/pages/PerformancePage"));
 const PerformanceDetailPage = lazy(() => import("../features/performance/pages/PerformanceDetailPage"));
+const EmployeePerformancePage = lazy(() => import("../features/performance/pages/EmployeePerformancePage"));
+const ImportEmployeePerformancePage = lazy(() => import("../features/performance/pages/ImportEmployeePerformancePage"));
 const OutpassDashboardPage = lazy(() => import("../features/outpass/pages/OutpassDashboardPage"));
 const OutpassTypesPage = lazy(() => import("../features/outpass/pages/OutPassTypesPage"));
 const OutpassFlowPage = lazy(() => import("../features/outpass/pages/OutpassFlowPage"));
@@ -154,11 +156,7 @@ export const router = createBrowserRouter([
               { path: "osticket", element: <OsTicketPage /> },
             ]
           },
-          {
-            element: <PermissionRoute anyOf={["PERFORMANCE_COSTING", "PERFORMANCE_EMPLOYEE"]} />, children: [
-              { path: "performance", element: <PerformancePage /> },
-            ]
-          },
+          { path: "performance", element: <PerformancePage /> },
           {
             element: <PermissionRoute permission="PERFORMANCE_COSTING" />, children: [
               { path: "performance/costing", element: <PerformanceDetailPage title="Costing" /> },
@@ -166,9 +164,10 @@ export const router = createBrowserRouter([
           },
           {
             element: <PermissionRoute permission="PERFORMANCE_EMPLOYEE" />, children: [
-              { path: "performance/employee", element: <PerformanceDetailPage title="Employee Performance" /> },
+              { path: "performance/employee", element: <EmployeePerformancePage /> },
             ]
           },
+          { path: "performance/employee/import", element: <ImportEmployeePerformancePage /> },
           {
             path: "master/excel-importer",
             element: <ExcelImporterPage />,

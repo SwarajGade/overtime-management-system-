@@ -40,7 +40,8 @@ public class AccessService {
                         app.availability() != ApplicationAvailability.DISABLED
                 )
                 .filter(app ->
-                        (app.availability() == ApplicationAvailability.UPCOMING
+                        "PERFORMANCE_REPORTS".equals(app.code())
+                        || (app.availability() == ApplicationAvailability.UPCOMING
                                 && app.showUpcomingToAll())
                         || app.requiredPermissions()
                                 .stream()

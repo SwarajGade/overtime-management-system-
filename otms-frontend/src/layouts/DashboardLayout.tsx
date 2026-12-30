@@ -42,9 +42,7 @@ export default function DashboardLayout() {
     "/daily-productivity",
   );
 
-  const isLauncher =
-    LAUNCHER_ROUTES.has(normalizedPath) ||
-    isPerformance;
+  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath);
 
   // Outpass module
   const isOutpass = matchesRoute(
