@@ -20,6 +20,7 @@ interface MetricConfig {
   dataKey: PerformanceMetric;
   unit: string;
   color: string;
+  getColor?: (value: number | null) => string;
   chartType: "area" | "bar" | "line";
   target?: number;
 }
@@ -60,7 +61,10 @@ const METRICS: MetricConfig[] = [
     dataKey: "cash",
     unit: "₹",
     color: "#0d9488",
-    chartType: "bar",
+    getColor: (value) =>
+      value != null && value >= 0
+        ? "#058d17"
+        : "#d11a1a", chartType: "bar",
   },
   {
     title: "Absenteeism",
@@ -79,12 +83,6 @@ export default function PerformanceChartsGrid({
       a.year - b.year ||
       a.id - b.id,
   );
-  // const sortedData = [...data].sort(
-  //   (a, b) =>
-  //     a.year - b.year ||
-  //     a.month - b.month,
-  // );
-
   return (
     <Stack spacing={2}>
       {/* Compact section heading */}

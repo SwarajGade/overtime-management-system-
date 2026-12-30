@@ -354,12 +354,15 @@ export default function EmployeePerformancePage() {
 
   const availablePeriods = [
     ...new Set(
-      importedPerformance.map(
-        (record) => record.period,
-      ),
+      importedPerformance
+        .filter((record) =>
+          selectedYears.length === 0
+            ? true
+            : selectedYears.includes(record.year)
+        )
+        .map((record) => record.period)
     ),
   ];
-
   // ==========================================
   // Filter Actual Performance Records
   // ==========================================

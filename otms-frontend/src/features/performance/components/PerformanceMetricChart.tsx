@@ -7,6 +7,7 @@ import {
     Bar,
     BarChart,
     CartesianGrid,
+    Cell,
     Line,
     LineChart,
     ReferenceLine,
@@ -16,17 +17,6 @@ import {
     YAxis,
 } from "recharts";
 
-// export interface PerformanceChartRecord {
-//     year: number;
-//     month: number;
-//     period: string;
-//     production: number | null;
-//     dayAverage: number | null;
-//     efficiency: number | null;
-//     costPerGram: number | null;
-//     cash: number | null;
-//     absenteeism: number | null;
-// }
 export interface PerformanceChartRecord {
     id: number;
     year: number;
@@ -53,6 +43,7 @@ interface Props {
     dataKey: PerformanceMetric;
     unit: string;
     color: string;
+    getColor?: (value: number | null) => string;
     chartType: "area" | "bar" | "line";
     target?: number;
 }
@@ -63,6 +54,7 @@ export default function PerformanceMetricChart({
     dataKey,
     unit,
     color,
+    getColor,
     chartType,
     target,
 }: Props) {
@@ -70,7 +62,6 @@ export default function PerformanceMetricChart({
 
     const axisColor = theme.palette.text.secondary;
     const gridColor = theme.palette.divider;
-
     const axisProps = {
         tick: {
             fill: axisColor,
@@ -204,13 +195,35 @@ export default function PerformanceMetricChart({
                             <BarChart data={data} margin={chartMargin}>
                                 {commonElements()}
 
+                                {/* <Bar
+                                    dataKey={dataKey}
+                                    name={title}
+                                    fill={color}
+                                    radius={[4, 4, 0, 0]}
+                                    maxBarSize={45}
+                                /> */}
                                 <Bar
                                     dataKey={dataKey}
                                     name={title}
                                     fill={color}
                                     radius={[4, 4, 0, 0]}
                                     maxBarSize={45}
-                                />
+                                >
+                                    {data.map((record) => {
+                                        const value = record[dataKey];
+
+                                        const metricColor = getColor
+                                            ? getColor(value)
+                                            : color;
+
+                                        return (
+                                            <Cell
+                                                key={record.id}
+                                                fill={metricColor}
+                                            />
+                                        );
+                                    })}
+                                </Bar>
                             </BarChart>
                         ) : chartType === "line" ? (
                             <LineChart data={data} margin={chartMargin}>
