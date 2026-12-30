@@ -1,52 +1,51 @@
-import { useEffect, useState } from "react";
+import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import {
   Box,
+  Chip,
+  Collapse,
+  Divider,
   Drawer,
-  Toolbar,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Divider,
-  Collapse,
-  Chip,
+  Toolbar,
 } from "@mui/material";
-import UploadFileOutlinedIcon from
-  "@mui/icons-material/UploadFileOutlined";
+import { useEffect, useState } from "react";
 
-import EmojiEventsOutlinedIcon from
-  "@mui/icons-material/EmojiEventsOutlined";
-import LogoutIcon from "@mui/icons-material/Logout";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import LogoutIcon from "@mui/icons-material/Logout";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import { NavLink, useLocation } from "react-router-dom";
-import { useAuth } from "../features/auth/hooks/useAuth";
-import { navigationItems } from "../config/navigation";
-import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
-import CompanyBrand from "../features/applications/components/CompanyBrand";
-import { useAccess } from "../features/auth/hooks/useAccess";
-import { verificationOptions } from "../features/verifications/config/verificationConfig";
-import { performanceOptions } from "../features/performance/config/performanceConfig";
 import {
   isApplicationRoute,
   matchesRoute,
   normalizePath,
 } from "../config/applicationRoutes";
-import SettingsOutlinedIcon from
-  "@mui/icons-material/SettingsOutlined";
+import { navigationItems } from "../config/navigation";
+import CompanyBrand from "../features/applications/components/CompanyBrand";
+import { useAccess } from "../features/auth/hooks/useAccess";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
+import { performanceOptions } from "../features/performance/config/performanceConfig";
+import { verificationOptions } from "../features/verifications/config/verificationConfig";
 export const DRAWER_WIDTH = 250;
 
 interface SidebarProps {
   mobileOpen: boolean;
   onClose: () => void;
+  desktopOpen?: boolean;
 }
 
 export default function Sidebar({
   mobileOpen,
   onClose,
+  desktopOpen = true,
 }: SidebarProps) {
   const { user, logout } = useAuth();
   const access = useAccess();
@@ -430,7 +429,7 @@ export default function Sidebar({
               <ListItemText primary="Performance Reports" />
             </ListItemButton>
             {performanceItems.map(({ id, path, name, icon: Icon }) => (
-              <ListItemButton key={id} component={NavLink} to={path} onClick={onClose}
+              <ListItemButton key={id} component={NavLink} to={path} end onClick={onClose}
                 sx={itemStyles}>
                 <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
                   <Icon />
@@ -531,8 +530,14 @@ export default function Sidebar({
     <Box
       component="nav"
       sx={{
-        width: { md: DRAWER_WIDTH },
-        flexShrink: { md: 0 },
+        width: {
+          md: desktopOpen ? DRAWER_WIDTH : 0,
+        },
+        flexShrink: {
+          md: 0,
+        },
+        transition: "width 0.25s ease",
+        overflow: "hidden",
       }}
     >
       <Drawer
@@ -555,7 +560,7 @@ export default function Sidebar({
         sx={{
           display: {
             xs: "none",
-            md: "block",
+            md: desktopOpen ? "block" : "none",
           },
           "& .MuiDrawer-paper": paperStyles,
         }}

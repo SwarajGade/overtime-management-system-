@@ -1,6 +1,6 @@
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
-import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
+import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 
 export const performanceOptions = [
   // {
@@ -11,6 +11,14 @@ export const performanceOptions = [
   //   icon: PriceCheckOutlinedIcon,
   //   path: "/performance/costing"
   // },
+
+  {
+    id: "employee-performance-import",
+    name: "Import Employee Performance",
+    description: "Upload and review employee performance Excel workbooks.",
+    icon: UploadFileOutlinedIcon,
+    path: "/performance/employee/import"
+  },
   {
     id: "employee-performance",
     permission: "PERFORMANCE_EMPLOYEE",
@@ -20,13 +28,6 @@ export const performanceOptions = [
     path: "/performance/employee"
   },
   {
-    id: "employee-performance-import",
-    name: "Import Employee Performance",
-    description: "Upload and review employee performance Excel workbooks.",
-    icon: UploadFileOutlinedIcon,
-    path: "/performance/employee/import"
-  },
-  {
     id: "employee-evaluation",
     name: "Performance Evaluation Import",
     description: "Import scored criteria and view the employee performance report.",
@@ -34,5 +35,4 @@ export const performanceOptions = [
     path: "/performance/evaluations"
   }
 
-  
 ];

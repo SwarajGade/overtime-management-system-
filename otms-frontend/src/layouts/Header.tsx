@@ -90,10 +90,7 @@ export default function Header({
             onClick={onMenuClick}
             sx={{
               color: "inherit",
-              display: {
-                xs: "inline-flex",
-                md: "none",
-              },
+              display: "inline-flex",
             }}
           >
             <MenuIcon />

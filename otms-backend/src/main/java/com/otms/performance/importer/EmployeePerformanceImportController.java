@@ -1,6 +1,7 @@
 package com.otms.performance.importer;
 
 import com.otms.common.dto.ApiResponse;
+import com.otms.performance.evaluation.EmployeeEvaluationRepository.Report;
 import com.otms.performance.importer.EmployeePerformanceImportRepository.Batch;
 import com.otms.performance.importer.EmployeePerformanceImportService.Preview;
 import com.otms.performance.importer.EmployeePerformanceImportService.Receipt;
@@ -9,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -54,5 +56,13 @@ public class EmployeePerformanceImportController {
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .contentLength(workbook.length)
                 .body(workbook);
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public ApiResponse<List<EmployeePerformanceChartDto>> getEmployeePerformance(
+            @PathVariable long employeeId) {
+        return ApiResponse.success(
+                "Employee performance retrieved successfully",
+                service.findEmployeePerformance(employeeId));
     }
 }

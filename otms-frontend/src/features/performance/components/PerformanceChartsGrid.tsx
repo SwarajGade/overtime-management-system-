@@ -76,8 +76,13 @@ export default function PerformanceChartsGrid({
   const sortedData = [...data].sort(
     (a, b) =>
       a.year - b.year ||
-      a.month - b.month,
+      a.id - b.id,
   );
+  // const sortedData = [...data].sort(
+  //   (a, b) =>
+  //     a.year - b.year ||
+  //     a.month - b.month,
+  // );
 
   return (
     <Stack spacing={2}>

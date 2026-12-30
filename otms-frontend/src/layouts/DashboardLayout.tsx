@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
 import { Suspense, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
@@ -20,7 +20,18 @@ export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const normalizedPath = normalizePath(pathname);
+  const theme = useTheme();
 
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const handleSidebarToggle = () => {
+    if (isDesktop) {
+      setSidebarOpen((previous) => !previous);
+    } else {
+      setMobileOpen(true);
+    }
+  };
   // Application launcher
   const isApplicationsPage = normalizedPath === "/";
 
@@ -86,6 +97,7 @@ export default function DashboardLayout() {
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
+          desktopOpen={sidebarOpen}
         />
       )}
 
@@ -103,9 +115,7 @@ export default function DashboardLayout() {
           title={pageTitle}
           showCompanyBrand={isApplicationsPage}
           onMenuClick={
-            isLauncher
-              ? undefined
-              : () => setMobileOpen(true)
+            isLauncher ? undefined : handleSidebarToggle
           }
         />
 

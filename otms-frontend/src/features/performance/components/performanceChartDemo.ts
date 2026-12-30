@@ -1,5 +1,5 @@
 import type {
-    PerformanceChartRecord,
+  PerformanceChartRecord,
 } from "./PerformanceMetricChart";
 
 const YEAR = new Date().getFullYear();

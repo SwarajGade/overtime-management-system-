@@ -16,9 +16,20 @@ import {
     YAxis,
 } from "recharts";
 
+// export interface PerformanceChartRecord {
+//     year: number;
+//     month: number;
+//     period: string;
+//     production: number | null;
+//     dayAverage: number | null;
+//     efficiency: number | null;
+//     costPerGram: number | null;
+//     cash: number | null;
+//     absenteeism: number | null;
+// }
 export interface PerformanceChartRecord {
+    id: number;
     year: number;
-    month: number;
     period: string;
     production: number | null;
     dayAverage: number | null;

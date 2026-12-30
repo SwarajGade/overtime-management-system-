@@ -23,6 +23,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.otms.assignment.service.AssignmentAccessService;
 import com.otms.common.exception.BusinessException;
 import com.otms.common.exception.ConflictException;
+import com.otms.performance.evaluation.EmployeeEvaluationRepository.Report;
+import com.otms.performance.evaluation.EmployeeEvaluationRepository.Summary;
 import com.otms.performance.importer.EmployeePerformanceImportRepository.Batch;
 import com.otms.performance.importer.EmployeePerformanceImportRepository.Employee;
 import com.otms.performance.importer.EmployeePerformanceWorkbookParser.ImportRow;
@@ -178,4 +180,11 @@ public class EmployeePerformanceImportService {
                     "Unable to create the employee performance template.");
         }
     }
+
+@Transactional(readOnly = true)
+public List<EmployeePerformanceChartDto> findEmployeePerformance(
+        long employeeId
+) {
+    return repository.findEmployeePerformance(employeeId);
+}
 }

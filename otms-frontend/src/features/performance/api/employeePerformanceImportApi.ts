@@ -42,6 +42,36 @@ export interface PerformanceImportHistory {
   rowCount: number;
 }
 
+export interface EmployeePerformanceRecord {
+  id: number;
+  year: number;
+  period: string;
+  workingDays: number | null;
+  production: number | null;
+  dayAverage: number | null;
+  efficiency: number | null;
+  grade: string | null;
+  gradeLabel: string | null;
+  costPerGram: number | null;
+  cash: number | null;
+  absenteeism: number | null;
+  absenteeismGrade: string | null;
+}
+
+export const employeePerformanceApi = {
+  getByEmployee: async (
+    employeeId: number,
+    signal?: AbortSignal,
+  ): Promise<EmployeePerformanceRecord[]> => {
+    const response = await apiClient.get<
+      ApiResponse<EmployeePerformanceRecord[]>
+    >(`/employee-performance/employee/${employeeId}`, {
+      signal,
+    });
+
+    return response.data.data ?? [];
+  },
+};
 const base = "/performance/employee-import";
 
 export const employeePerformanceImportApi = {

@@ -750,6 +750,10 @@ public class SecurityConfig {
                                                                 HttpMethod.POST,
                                                                 "/api/v1/daily-productivity/import/manual-workbook")
                                                 .authenticated()
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/performance/employee-import/employee/*")
+                                                .authenticated()
                                                 // ==================================================
                                                 // DENY UNCONFIGURED ENDPOINTS
                                                 // ==================================================

@@ -1,13 +1,15 @@
 package com.otms.performance.importer;
 
-import com.otms.performance.importer.EmployeePerformanceWorkbookParser.ImportRow;
-import lombok.RequiredArgsConstructor;
+import java.sql.PreparedStatement;
+import java.util.List;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
-import java.util.List;
+import com.otms.performance.importer.EmployeePerformanceWorkbookParser.ImportRow;
+
+import lombok.RequiredArgsConstructor;
 
 @Repository
 @RequiredArgsConstructor
@@ -81,4 +83,47 @@ public class EmployeePerformanceImportRepository {
             """, (rs, row) -> new Batch(rs.getLong(1), rs.getString(2),
                     rs.getString(3), rs.getInt(4)));
     }
+
+
+     public List<EmployeePerformanceChartDto> findEmployeePerformance(
+        long employeeId
+) {
+    return jdbc.query("""
+        SELECT
+            id,
+            fiscal_year,
+            period,
+            working_days,
+            production,
+            day_average,
+            efficiency,
+            grade,
+            grade_label,
+            cost_per_gram,
+            cash,
+            absenteeism,
+            absenteeism_grade
+        FROM employee_performance_import_rows
+        WHERE employee_id = ?
+        ORDER BY fiscal_year ASC, import_id ASC, source_row ASC
+        """,
+        (rs, rowNum) -> new EmployeePerformanceChartDto(
+            rs.getLong("id"),
+            rs.getInt("fiscal_year"),
+            rs.getString("period"),
+            rs.getBigDecimal("working_days"),
+            rs.getBigDecimal("production"),
+            rs.getBigDecimal("day_average"),
+            rs.getBigDecimal("efficiency"),
+            rs.getString("grade"),
+            rs.getString("grade_label"),
+            rs.getBigDecimal("cost_per_gram"),
+            rs.getBigDecimal("cash"),
+            rs.getBigDecimal("absenteeism"),
+            rs.getString("absenteeism_grade")
+        ),
+        employeeId
+    );
+}
+
 }

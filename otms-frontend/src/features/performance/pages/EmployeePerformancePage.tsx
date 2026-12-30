@@ -1,9 +1,12 @@
+
 import { useState } from "react";
 
 import {
+  Alert,
   Box,
   Button,
   Checkbox,
+  Chip,
   FormControl,
   InputLabel,
   ListItemText,
@@ -20,7 +23,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
-import { Chip, Tooltip } from "@mui/material";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 
@@ -28,12 +30,9 @@ import OutpassEmployeeAutocomplete from "../../outpass/components/OutpassEmploye
 
 import type { OutpassEmployee } from "../../outpass/flowApi";
 
-import { Alert } from "@mui/material";
 import { apiClient } from "../../../services/apiClient";
 
 import PerformanceChartsGrid from "../components/PerformanceChartsGrid";
-
-import { DEMO_PERFORMANCE_DATA, } from "../components/performanceChartDemo";
 
 import type {
   ApiResponse,
@@ -67,14 +66,21 @@ interface KarigerEmployee {
   active: boolean;
 }
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-const CURRENT_YEAR = new Date().getFullYear();
-
-const YEARS = Array.from(
-  { length: 10 },
-  (_, index) => CURRENT_YEAR - index,
-);
+interface EmployeePerformanceRecord {
+  id: number;
+  year: number;
+  period: string;
+  workingDays: number | null;
+  production: number | null;
+  dayAverage: number | null;
+  efficiency: number | null;
+  grade: string | null;
+  gradeLabel: string | null;
+  costPerGram: number | null;
+  cash: number | null;
+  absenteeism: number | null;
+  absenteeismGrade: string | null;
+}
 
 // ==========================================
 // Employee Performance Page
@@ -82,12 +88,16 @@ const YEARS = Array.from(
 
 export default function EmployeePerformancePage() {
 
-  // Employee selection
+  // ==========================================
+  // Employee Selection
+  // ==========================================
 
   const [selected, setSelected] =
     useState<OutpassEmployee | null>(null);
 
-  // Performance filters
+  // ==========================================
+  // Performance Filters
+  // ==========================================
 
   const [selectedDesignationId, setDesignationId] =
     useState<string | null>(null);
@@ -96,15 +106,16 @@ export default function EmployeePerformancePage() {
 
   const [karigerId, setKarigerId] = useState("");
 
-  const [selectedYears, setSelectedYears] =
-    useState<number[]>([
-      new Date().getFullYear(),
-    ]);
+  // Empty means All Years
 
-  const [selectedMonths, setSelectedMonths] =
-    useState<number[]>([
-      new Date().getMonth() + 1,
-    ]);
+  const [selectedYears, setSelectedYears] =
+    useState<number[]>([]);
+
+  // Empty means All Reporting Periods
+
+  const [selectedPeriods, setSelectedPeriods] =
+    useState<string[]>([]);
+
   // ==========================================
   // Fetch Employee Designations
   // ==========================================
@@ -169,7 +180,6 @@ export default function EmployeePerformancePage() {
             size: 100,
             sort: "name,asc",
           },
-
           signal,
         });
 
@@ -180,8 +190,6 @@ export default function EmployeePerformancePage() {
             "Department response is missing",
           );
         }
-
-        // Only active departments marked as Cells
 
         const cellDepartments = result.content.filter(
           (department) =>
@@ -212,8 +220,6 @@ export default function EmployeePerformancePage() {
   //
   // When a Cell is selected, fetch only
   // Karigers belonging to that department.
-  //
-  // No Main Kariger differentiation.
   // ==========================================
 
   const {
@@ -242,9 +248,6 @@ export default function EmployeePerformancePage() {
             active: true,
             sort: "fullName,asc",
 
-            // Apply department filter when
-            // a Cell is selected
-
             ...(cellId
               ? {
                 departmentId: Number(cellId),
@@ -262,9 +265,6 @@ export default function EmployeePerformancePage() {
             "Employee response is missing",
           );
         }
-
-        // Include all active employees
-        // whose designation is Kariger
 
         const employees = result.content.filter(
           (employee) =>
@@ -291,51 +291,252 @@ export default function EmployeePerformancePage() {
 
     staleTime: 5 * 60 * 1000,
   });
-  const performanceData = DEMO_PERFORMANCE_DATA.filter(
-    (record) =>
-      selectedYears.includes(record.year) &&
-      selectedMonths.includes(record.month),
-  );
+
+  // ==========================================
+  // Fetch Actual Imported Performance Records
+  //
+  // API:
+  // GET /employee-performance/employee/{id}
+  //
+  // Data comes from:
+  // employee_performance_import_rows
+  // ==========================================
+
+  const {
+    data: importedPerformance = [],
+    isLoading: performanceLoading,
+    isError: performanceError,
+  } = useQuery({
+    queryKey: [
+      "employee-performance",
+      selected?.id,
+    ],
+
+    queryFn: async ({ signal }) => {
+      if (!selected) {
+        return [];
+      }
+
+      const response = await apiClient.get<
+        ApiResponse<EmployeePerformanceRecord[]>
+      >(
+        `/performance/employee-import/employee/${selected.id}`,
+        { signal },
+      );
+
+      return response.data.data ?? [];
+    },
+
+    enabled: selected?.id != null,
+
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // ==========================================
+  // Available Years
+  // Derived from Imported Database Records
+  // ==========================================
+
+  const availableYears = [
+    ...new Set(
+      importedPerformance.map(
+        (record) => record.year,
+      ),
+    ),
+  ].sort((a, b) => b - a);
+
+  // ==========================================
+  // Available Reporting Periods
+  // Example:
+  // April - May
+  // June - July
+  // ==========================================
+
+  const availablePeriods = [
+    ...new Set(
+      importedPerformance.map(
+        (record) => record.period,
+      ),
+    ),
+  ];
+
+  // ==========================================
+  // Filter Actual Performance Records
+  // ==========================================
+
+  const performanceData = importedPerformance
+    .filter((record) => {
+      const yearMatches =
+        selectedYears.length === 0 ||
+        selectedYears.includes(record.year);
+
+      const periodMatches =
+        selectedPeriods.length === 0 ||
+        selectedPeriods.includes(record.period);
+
+      return yearMatches && periodMatches;
+    })
+    .map((record) => ({
+      id: record.id,
+      year: record.year,
+      period: `${record.period} (${record.year})`,
+      production: record.production,
+      dayAverage: record.dayAverage,
+      efficiency: record.efficiency,
+      costPerGram: record.costPerGram,
+      cash: record.cash,
+      absenteeism: record.absenteeism,
+    }));
+
   // ==========================================
   // Reset Filters
   // ==========================================
 
   function resetFilters() {
     setDesignationId(null);
+
     setCellId("");
+
     setKarigerId("");
 
-    setSelectedYears([new Date().getFullYear()]);
+    setSelectedYears([]);
 
-    setSelectedMonths([new Date().getMonth() + 1]);
+    setSelectedPeriods([]);
   }
+
+  // ==========================================
+  // Render
+  // ==========================================
 
   return (
     <Stack spacing={2} sx={{ width: "100%" }}>
-      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
-        <Button component={Link} to="/performance" size="small"
-          startIcon={<ArrowBackOutlinedIcon />} sx={{ textTransform: "none", px: 0 }}>
+
+      {/* Page Header */}
+
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 1,
+        }}
+      >
+        <Button
+          component={Link}
+          to="/performance"
+          size="small"
+          startIcon={<ArrowBackOutlinedIcon />}
+          sx={{
+            textTransform: "none",
+            px: 0,
+          }}
+        >
           Performance Reports
         </Button>
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+
+        <Typography
+          variant="h6"
+          sx={{ fontWeight: 700 }}
+        >
           Employee Performance
         </Typography>
       </Stack>
-      <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+
+      {/* ======================================
+          Filters
+      ====================================== */}
+
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          borderRadius: 2,
+        }}
+      >
         <Stack spacing={2}>
-          <Stack direction="row" sx={{ alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-            <Box sx={{ flex: "1 1 320px", minWidth: 0 }}>
-              <OutpassEmployeeAutocomplete value={selected} onChange={setSelected} disabled={false} />
+
+          {/* Employee Selection */}
+
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              gap: 2,
+              flexWrap: "wrap",
+            }}
+          >
+            <Box
+              sx={{
+                flex: "1 1 320px",
+                minWidth: 0,
+              }}
+            >
+              <OutpassEmployeeAutocomplete
+                value={selected}
+                onChange={(employee) => {
+                  setSelected(employee);
+
+                  setKarigerId(
+                    employee && karigers.some(
+                      (kariger) => kariger.id === employee.id
+                    )
+                      ? String(employee.id)
+                      : ""
+                  );
+                }}
+                disabled={false}
+              />
             </Box>
+
             {selected && (
-              <Stack direction="row" sx={{ flex: "1 1 240px", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
-                <Chip size="small" label={selected.employeeCode} />
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{selected.fullName}</Typography>
-                <Typography variant="body2" color="text.secondary">{selected.departmentName}</Typography>
+              <Stack
+                direction="row"
+                sx={{
+                  flex: "1 1 240px",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 1,
+                }}
+              >
+                <Chip
+                  size="small"
+                  label={selected.employeeCode}
+                />
+
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 600 }}
+                >
+                  {selected.fullName}
+                </Typography>
+
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {selected.departmentName}
+                </Typography>
               </Stack>
             )}
           </Stack>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))", lg: "repeat(5, minmax(0, 1fr)) auto" }, gap: 1.5, alignItems: "start" }}>
+
+          {/* Filter Grid */}
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                sm: "repeat(2, minmax(0, 1fr))",
+                md: "repeat(3, minmax(0, 1fr))",
+                lg: "repeat(5, minmax(0, 1fr)) auto",
+              },
+              gap: 1.5,
+              alignItems: "start",
+            }}
+          >
+
             {/* Employee Type */}
 
             <TextField
@@ -355,17 +556,18 @@ export default function EmployeePerformancePage() {
                   : undefined
               }
               onChange={(event) => {
-                setDesignationId(event.target.value);
+                setDesignationId(
+                  event.target.value,
+                );
+
                 setKarigerId("");
               }}
               slotProps={{
                 inputLabel: {
                   shrink: true,
                 },
-
                 select: {
                   displayEmpty: true,
-
                   MenuProps: {
                     slotProps: {
                       paper: {
@@ -414,18 +616,14 @@ export default function EmployeePerformancePage() {
               onChange={(event) => {
                 setCellId(event.target.value);
 
-                // Clear previous Kariger selection
-
                 setKarigerId("");
               }}
               slotProps={{
                 inputLabel: {
                   shrink: true,
                 },
-
                 select: {
                   displayEmpty: true,
-
                   MenuProps: {
                     slotProps: {
                       paper: {
@@ -480,16 +678,38 @@ export default function EmployeePerformancePage() {
                   : undefined
               }
               onChange={(event) => {
-                setKarigerId(event.target.value);
+                const value = event.target.value;
+
+                setKarigerId(value);
+
+                if (!value) {
+                  setSelected(null);
+                  return;
+                }
+
+                const employee = karigers.find(
+                  (kariger) => String(kariger.id) === value
+                );
+
+                if (employee) {
+                  const department = cells.find(
+                    (cell) => cell.id === employee.departmentId
+                  );
+
+                  setSelected({
+                    id: employee.id,
+                    employeeCode: employee.employeeCode,
+                    fullName: employee.fullName,
+                    departmentName: department?.name ?? "",
+                  });
+                }
               }}
               slotProps={{
                 inputLabel: {
                   shrink: true,
                 },
-
                 select: {
                   displayEmpty: true,
-
                   MenuProps: {
                     slotProps: {
                       paper: {
@@ -527,93 +747,282 @@ export default function EmployeePerformancePage() {
               ))}
             </TextField>
 
+            {/* Year - Multi Select */}
+
             <FormControl fullWidth size="small">
-              <InputLabel id="performance-year-label" shrink>Year</InputLabel>
+              <InputLabel
+                id="performance-year-label"
+                shrink
+              >
+                Year
+              </InputLabel>
+
               <Select<number[]>
                 labelId="performance-year-label"
                 multiple
                 displayEmpty
                 value={selectedYears}
-                input={<OutlinedInput label="Year" notched />}
+                input={
+                  <OutlinedInput
+                    label="Year"
+                    notched
+                  />
+                }
                 onChange={(event) => {
                   const value = event.target.value;
-                  setSelectedYears(typeof value === "string" ? value.split(",").filter(Boolean).map(Number) : value);
+
+                  setSelectedYears(
+                    typeof value === "string"
+                      ? value
+                        .split(",")
+                        .filter(Boolean)
+                        .map(Number)
+                      : value,
+                  );
                 }}
                 renderValue={(selected) => {
-                  if (!selected.length) return "Select years";
-                  if (selected.length > 2) return `${selected.length} years selected`;
-                  return [...selected].sort((a, b) => b - a).join(", ");
+                  if (!selected.length) {
+                    return "All Years";
+                  }
+
+                  if (selected.length > 2) {
+                    return `${selected.length} years selected`;
+                  }
+
+                  return [...selected]
+                    .sort((a, b) => b - a)
+                    .join(", ");
                 }}
-                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 400 } } } }}
+                MenuProps={{
+                  slotProps: {
+                    paper: {
+                      sx: {
+                        maxHeight: 400,
+                      },
+                    },
+                  },
+                }}
               >
-                {YEARS.map(item => ({ value: item, label: String(item) })).map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    <Checkbox checked={selectedYears.includes(item.value)} size="small" />
-                    <ListItemText primary={item.label} />
+                {availableYears.map((year) => (
+                  <MenuItem
+                    key={year}
+                    value={year}
+                  >
+                    <Checkbox
+                      checked={selectedYears.includes(
+                        year,
+                      )}
+                      size="small"
+                    />
+
+                    <ListItemText
+                      primary={String(year)}
+                    />
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
+
+            {/* Reporting Period - Multi Select */}
 
             <FormControl fullWidth size="small">
-              <InputLabel id="performance-month-label" shrink>Month</InputLabel>
-              <Select<number[]>
-                labelId="performance-month-label"
+              <InputLabel
+                id="performance-period-label"
+                shrink
+              >
+                Reporting Period
+              </InputLabel>
+
+              <Select<string[]>
+                labelId="performance-period-label"
                 multiple
                 displayEmpty
-                value={selectedMonths}
-                input={<OutlinedInput label="Month" notched />}
+                value={selectedPeriods}
+                input={
+                  <OutlinedInput
+                    label="Reporting Period"
+                    notched
+                  />
+                }
                 onChange={(event) => {
                   const value = event.target.value;
-                  setSelectedMonths(typeof value === "string" ? value.split(",").filter(Boolean).map(Number) : value);
+
+                  setSelectedPeriods(
+                    typeof value === "string"
+                      ? value.split(",")
+                      : value,
+                  );
                 }}
                 renderValue={(selected) => {
-                  if (!selected.length) return "Select months";
-                  if (selected.length > 2) return `${selected.length} months selected`;
-                  return [...selected].sort((a, b) => a - b).map(item => MONTHS[item - 1]).join(", ");
+                  if (!selected.length) {
+                    return "All Periods";
+                  }
+
+                  if (selected.length > 2) {
+                    return `${selected.length} periods selected`;
+                  }
+
+                  return selected.join(", ");
                 }}
-                MenuProps={{ slotProps: { paper: { sx: { maxHeight: 400 } } } }}
+                MenuProps={{
+                  slotProps: {
+                    paper: {
+                      sx: {
+                        maxHeight: 400,
+                      },
+                    },
+                  },
+                }}
               >
-                {MONTHS.map((name, index) => ({ value: index + 1, label: name })).map(item => (
-                  <MenuItem key={item.value} value={item.value}>
-                    <Checkbox checked={selectedMonths.includes(item.value)} size="small" />
-                    <ListItemText primary={item.label} />
+                {availablePeriods.map((period) => (
+                  <MenuItem
+                    key={period}
+                    value={period}
+                  >
+                    <Checkbox
+                      checked={selectedPeriods.includes(
+                        period,
+                      )}
+                      size="small"
+                    />
+
+                    <ListItemText
+                      primary={period}
+                    />
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
 
-            <Button variant="outlined" size="small" startIcon={<RestartAltOutlinedIcon />}
-              onClick={resetFilters} sx={{ minHeight: 40, textTransform: "none", whiteSpace: "nowrap" }}>
+            {/* Reset */}
+
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<RestartAltOutlinedIcon />}
+              onClick={resetFilters}
+              sx={{
+                minHeight: 40,
+                textTransform: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
               Reset
             </Button>
+
           </Box>
         </Stack>
       </Paper>
+
+      {/* ======================================
+          Performance Charts
+      ====================================== */}
+
       {!selected ? (
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 2,
+            borderRadius: 2,
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: "center" }}
+          >
             <PersonOutlineIcon color="action" />
-            <Typography variant="body2" color="text.secondary">
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
               Select an employee to view performance graphs.
             </Typography>
           </Stack>
         </Paper>
+
       ) : (
+
         <Stack spacing={1.5}>
-          <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Performance Overview</Typography>
-            <Tooltip title="Charts use demonstration data filtered by year and month, not the selected employee's actual records.">
-              <Chip size="small" color="warning" variant="outlined" label="Demo data — not employee records" />
-            </Tooltip>
+
+          {/* Chart Heading */}
+
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 1,
+            }}
+          >
+            <Typography
+              variant="subtitle1"
+              sx={{ fontWeight: 700 }}
+            >
+              Performance Overview
+            </Typography>
+
+            <Chip
+              size="small"
+              color="success"
+              variant="outlined"
+              label="Imported database records"
+            />
           </Stack>
-          {performanceData.length === 0 ? (
-            <Alert severity="info">No demo data for the selected reporting period.</Alert>
-          ) : (
-            <PerformanceChartsGrid data={performanceData} />
+
+          {/* Loading */}
+
+          {performanceLoading && (
+            <Paper
+              variant="outlined"
+              sx={{ p: 3 }}
+            >
+              <Typography
+                variant="body2"
+                color="text.secondary"
+              >
+                Loading employee performance...
+              </Typography>
+            </Paper>
           )}
+
+          {/* Error */}
+
+          {performanceError && (
+            <Alert severity="error">
+              Unable to retrieve employee performance
+              records. Please try again.
+            </Alert>
+          )}
+
+          {/* Empty State */}
+
+          {!performanceLoading &&
+            !performanceError &&
+            performanceData.length === 0 && (
+              <Alert severity="info">
+                No imported performance records found
+                for this employee and selected reporting
+                filters.
+              </Alert>
+            )}
+
+          {/* Actual Charts */}
+
+          {!performanceLoading &&
+            !performanceError &&
+            performanceData.length > 0 && (
+              <PerformanceChartsGrid
+                data={performanceData}
+              />
+            )}
+
         </Stack>
       )}
+
     </Stack>
   );
 }
