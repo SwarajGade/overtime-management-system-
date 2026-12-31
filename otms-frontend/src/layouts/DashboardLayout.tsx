@@ -16,15 +16,28 @@ const LAUNCHER_ROUTES = new Set(["/osticket"]);
 
 export default function DashboardLayout() {
   const { pathname } = useLocation();
-
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const normalizedPath = normalizePath(pathname);
   const theme = useTheme();
-
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const isExecutiveDashboard =
+    normalizedPath === "/daily-productivity/executive-dashboard";
+
+  const isApplicationsPage = normalizedPath === "/";
+  const isMasterPage = isMasterRoute(normalizedPath);
+  const isOsTicket = normalizedPath === "/osticket";
+  const isPerformance = matchesRoute(normalizedPath, "/performance");
+  const isDailyProductivity = matchesRoute(
+    normalizedPath,
+    "/daily-productivity",
+  );
+  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath);
+  const isOutpass = matchesRoute(normalizedPath, "/outpass");
+  const isVerification = matchesRoute(normalizedPath, "/verifications");
+
   const handleSidebarToggle = () => {
     if (isDesktop) {
       setSidebarOpen((previous) => !previous);
@@ -32,42 +45,7 @@ export default function DashboardLayout() {
       setMobileOpen(true);
     }
   };
-  // Application launcher
-  const isApplicationsPage = normalizedPath === "/";
 
-  // Master module
-  const isMasterPage = isMasterRoute(normalizedPath);
-
-  // External application pages
-  const isOsTicket = normalizedPath === "/osticket";
-
-  // Performance module
-  const isPerformance = matchesRoute(
-    normalizedPath,
-    "/performance",
-  );
-
-  // Daily Productivity module
-  const isDailyProductivity = matchesRoute(
-    normalizedPath,
-    "/daily-productivity",
-  );
-
-  const isLauncher = LAUNCHER_ROUTES.has(normalizedPath);
-
-  // Outpass module
-  const isOutpass = matchesRoute(
-    normalizedPath,
-    "/outpass",
-  );
-
-  // Verification module
-  const isVerification = matchesRoute(
-    normalizedPath,
-    "/verifications",
-  );
-
-  // Determine application header title
   const pageTitle = isApplicationsPage
     ? "SANGHI"
     : isOsTicket
@@ -88,12 +66,13 @@ export default function DashboardLayout() {
     <Box
       sx={{
         display: "flex",
-        minHeight: "100vh",
-        backgroundColor: "#F1F5F9",
+        minHeight: isExecutiveDashboard ? "100dvh" : "100vh",
+        height: isExecutiveDashboard ? "100dvh" : "auto",
+        overflow: isExecutiveDashboard ? "hidden" : "visible",
+        backgroundColor: isExecutiveDashboard ? "#020b20" : "#F1F5F9",
       }}
     >
-      {/* Application Sidebar */}
-      {!isLauncher && (
+      {!isLauncher && !isExecutiveDashboard && (
         <Sidebar
           mobileOpen={mobileOpen}
           onClose={() => setMobileOpen(false)}
@@ -101,42 +80,46 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Main Layout */}
       <Box
         sx={{
           flexGrow: 1,
           minWidth: 0,
+          minHeight: 0,
           display: "flex",
           flexDirection: "column",
+          overflow: isExecutiveDashboard ? "hidden" : "visible",
         }}
       >
-        {/* Application Header */}
-        <Header
-          title={pageTitle}
-          showCompanyBrand={isApplicationsPage}
-          onMenuClick={
-            isLauncher ? undefined : handleSidebarToggle
-          }
-        />
+        {!isExecutiveDashboard && (
+          <Header
+            title={pageTitle}
+            showCompanyBrand={isApplicationsPage}
+            onMenuClick={
+              isLauncher ? undefined : handleSidebarToggle
+            }
+          />
+        )}
 
-        {/* Page Content */}
         <Box
           component="main"
           sx={{
             flexGrow: 1,
             minWidth: 0,
+            minHeight: 0,
             boxSizing: "border-box",
-            backgroundColor: "#F1F5F9",
-            p: {
-              xs: 2,
-              md: 3,
-            },
+            backgroundColor: isExecutiveDashboard
+              ? "#020b20"
+              : "#F1F5F9",
+            p: isExecutiveDashboard
+              ? 0
+              : { xs: 2, md: 3 },
+            overflow: isExecutiveDashboard ? "hidden" : "auto",
             ...(isLauncher
               ? {
-                maxWidth: 1400,
-                mx: "auto",
-                width: "100%",
-              }
+                  maxWidth: 1400,
+                  mx: "auto",
+                  width: "100%",
+                }
               : {}),
           }}
         >

@@ -85,6 +85,10 @@ const CompanyProductivityDashboardPage = lazy(
       "../features/daily-productivity/production/pages/CompanyProductivityDashboardPage"
     )
 );
+
+const ExecutiveProductivityDashboardPage = lazy(
+  () => import("../features/daily-productivity/executive-dashboard/pages/ExecutiveProductivityDashboardPage")
+);
 function OvertimeCalculationRoute() {
 
   const access = useAccess();
@@ -186,6 +190,12 @@ export const router = createBrowserRouter([
                   <PermissionRoute permission="EMPLOYEE_VIEW" />
                 ),
                 children: [
+                  // New standalone executive dashboard (frontend preview)
+                  {
+                    path: "daily-productivity/executive-dashboard",
+                    element: <ExecutiveProductivityDashboardPage />,
+                  },
+
                   // Existing Daily Productivity
                   {
                     path: "daily-productivity",

@@ -311,7 +311,23 @@ export default function Sidebar({
               .filter((item) => item.path === "/")
               .map((item) => renderItem(item))}
 
-            {/* Daily Productivity */}
+            {/* Executive Productivity Dashboard */}
+            {canSeeItem({ permission: "DEPARTMENT_VIEW" }) &&
+              canSeeItem({ permission: "EMPLOYEE_VIEW" }) && (
+                <ListItemButton
+                  component={NavLink}
+                  to="/daily-productivity/executive-dashboard"
+                  onClick={onClose}
+                  sx={{ ...itemStyles, pl: 2 }}
+                >
+                  <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
+                    <TrendingUpOutlinedIcon />
+                  </ListItemIcon>
+                  <ListItemText primary="Dashboard Preview" />
+                </ListItemButton>
+              )}
+
+            {/* Existing Daily Productivity workforce page */}
             {canSeeItem({ permission: "DEPARTMENT_VIEW" }) &&
               canSeeItem({ permission: "EMPLOYEE_VIEW" }) && (
                 <ListItemButton
@@ -319,21 +335,12 @@ export default function Sidebar({
                   to="/daily-productivity"
                   end
                   onClick={onClose}
-                  sx={{
-                    ...itemStyles,
-                    pl: 2,
-                  }}
+                  sx={{ ...itemStyles, pl: 2 }}
                 >
-                  <ListItemIcon
-                    sx={{
-                      color: "inherit",
-                      minWidth: 40,
-                    }}
-                  >
-                    <TrendingUpOutlinedIcon />
+                  <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>
+                    <BusinessOutlinedIcon />
                   </ListItemIcon>
-
-                  <ListItemText primary="Daily Productivity" />
+                  <ListItemText primary="Workforce Details" />
                 </ListItemButton>
               )}
 
