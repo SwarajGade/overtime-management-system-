@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -25,6 +24,8 @@ import { Link } from "react-router-dom";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
+import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
+import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
 
 import OutpassEmployeeAutocomplete from "../../outpass/components/OutpassEmployeeAutocomplete";
 
@@ -33,11 +34,9 @@ import type { OutpassEmployee } from "../../outpass/flowApi";
 import { apiClient } from "../../../services/apiClient";
 
 import PerformanceChartsGrid from "../components/PerformanceChartsGrid";
+import EmployeePerformanceSummary from "../components/employee/EmployeePerformanceSummary";
 
-import type {
-  ApiResponse,
-  PageResponse,
-} from "../../../types/api.types";
+import type { ApiResponse, PageResponse } from "../../../types/api.types";
 
 // ==========================================
 // Types
@@ -87,20 +86,22 @@ interface EmployeePerformanceRecord {
 // ==========================================
 
 export default function EmployeePerformancePage() {
+  // Switch between graph and period-wise table without changing filters.
+  const [showSummary, setShowSummary] = useState(false);
 
   // ==========================================
   // Employee Selection
   // ==========================================
 
-  const [selected, setSelected] =
-    useState<OutpassEmployee | null>(null);
+  const [selected, setSelected] = useState<OutpassEmployee | null>(null);
 
   // ==========================================
   // Performance Filters
   // ==========================================
 
-  const [selectedDesignationId, setDesignationId] =
-    useState<string | null>(null);
+  const [selectedDesignationId, setDesignationId] = useState<string | null>(
+    null
+  );
 
   const [cellId, setCellId] = useState("");
 
@@ -108,13 +109,11 @@ export default function EmployeePerformancePage() {
 
   // Empty means All Years
 
-  const [selectedYears, setSelectedYears] =
-    useState<number[]>([]);
+  const [selectedYears, setSelectedYears] = useState<number[]>([]);
 
   // Empty means All Reporting Periods
 
-  const [selectedPeriods, setSelectedPeriods] =
-    useState<string[]>([]);
+  const [selectedPeriods, setSelectedPeriods] = useState<string[]>([]);
 
   // ==========================================
   // Fetch Employee Designations
@@ -128,11 +127,12 @@ export default function EmployeePerformancePage() {
     queryKey: ["employee-designations"],
 
     queryFn: async ({ signal }) => {
-      const response = await apiClient.get<
-        ApiResponse<EmployeeDesignation[]>
-      >("/employee-designations", {
-        signal,
-      });
+      const response = await apiClient.get<ApiResponse<EmployeeDesignation[]>>(
+        "/employee-designations",
+        {
+          signal,
+        }
+      );
 
       return response.data.data ?? [];
     },
@@ -144,16 +144,13 @@ export default function EmployeePerformancePage() {
 
   const defaultDesignationId = designations.find(
     (designation) =>
-      designation.name.trim().toLowerCase() ===
-      "all employees" &&
-      designation.active,
+      designation.name.trim().toLowerCase() === "all employees" &&
+      designation.active
   )?.id;
 
   const designationId =
     selectedDesignationId ??
-    (defaultDesignationId != null
-      ? String(defaultDesignationId)
-      : "");
+    (defaultDesignationId != null ? String(defaultDesignationId) : "");
 
   // ==========================================
   // Fetch Cell Departments
@@ -186,25 +183,18 @@ export default function EmployeePerformancePage() {
         const result = response.data.data;
 
         if (!result) {
-          throw new Error(
-            "Department response is missing",
-          );
+          throw new Error("Department response is missing");
         }
 
         const cellDepartments = result.content.filter(
-          (department) =>
-            department.cell === true &&
-            department.active === true,
+          (department) => department.cell === true && department.active === true
         );
 
         allCells.push(...cellDepartments);
 
         page++;
 
-        if (
-          page >= result.totalPages ||
-          result.content.length === 0
-        ) {
+        if (page >= result.totalPages || result.content.length === 0) {
           break;
         }
       }
@@ -224,11 +214,7 @@ export default function EmployeePerformancePage() {
     isLoading: karigersLoading,
     isError: karigersError,
   } = useQuery({
-    queryKey: [
-      "performance",
-      "karigers",
-      cellId,
-    ],
+    queryKey: ["performance", "karigers", cellId],
 
     queryFn: async ({ signal }) => {
       const allKarigers: KarigerEmployee[] = [];
@@ -247,8 +233,8 @@ export default function EmployeePerformancePage() {
 
             ...(cellId
               ? {
-                departmentId: Number(cellId),
-              }
+                  departmentId: Number(cellId),
+                }
               : {}),
           },
 
@@ -258,27 +244,20 @@ export default function EmployeePerformancePage() {
         const result = response.data.data;
 
         if (!result) {
-          throw new Error(
-            "Employee response is missing",
-          );
+          throw new Error("Employee response is missing");
         }
 
         const employees = result.content.filter(
           (employee) =>
             employee.active === true &&
-            employee.designation
-              ?.trim()
-              .toLowerCase() === "kariger",
+            employee.designation?.trim().toLowerCase() === "kariger"
         );
 
         allKarigers.push(...employees);
 
         page++;
 
-        if (
-          page >= result.totalPages ||
-          result.content.length === 0
-        ) {
+        if (page >= result.totalPages || result.content.length === 0) {
           break;
         }
       }
@@ -298,10 +277,7 @@ export default function EmployeePerformancePage() {
     isLoading: performanceLoading,
     isError: performanceError,
   } = useQuery({
-    queryKey: [
-      "employee-performance",
-      selected?.id,
-    ],
+    queryKey: ["employee-performance", selected?.id],
 
     queryFn: async ({ signal }) => {
       if (!selected) {
@@ -310,10 +286,7 @@ export default function EmployeePerformancePage() {
 
       const response = await apiClient.get<
         ApiResponse<EmployeePerformanceRecord[]>
-      >(
-        `/performance/employee-import/employee/${selected.id}`,
-        { signal },
-      );
+      >(`/performance/employee-import/employee/${selected.id}`, { signal });
 
       return response.data.data ?? [];
     },
@@ -328,11 +301,7 @@ export default function EmployeePerformancePage() {
   // ==========================================
 
   const availableYears = [
-    ...new Set(
-      importedPerformance.map(
-        (record) => record.year,
-      ),
-    ),
+    ...new Set(importedPerformance.map((record) => record.year)),
   ].sort((a, b) => b - a);
 
   // ==========================================
@@ -346,9 +315,9 @@ export default function EmployeePerformancePage() {
         .filter((record) =>
           selectedYears.length === 0
             ? true
-            : selectedYears.includes(record.year),
+            : selectedYears.includes(record.year)
         )
-        .map((record) => record.period),
+        .map((record) => record.period)
     ),
   ];
 
@@ -358,13 +327,9 @@ export default function EmployeePerformancePage() {
 
   const allPeriodsSelected =
     availablePeriods.length > 0 &&
-    availablePeriods.every((period) =>
-      selectedPeriods.includes(period),
-    );
+    availablePeriods.every((period) => selectedPeriods.includes(period));
 
-  const somePeriodsSelected =
-    selectedPeriods.length > 0 &&
-    !allPeriodsSelected;
+  const somePeriodsSelected = selectedPeriods.length > 0 && !allPeriodsSelected;
 
   // ==========================================
   // Filter Actual Performance Records
@@ -373,12 +338,10 @@ export default function EmployeePerformancePage() {
   const performanceData = importedPerformance
     .filter((record) => {
       const yearMatches =
-        selectedYears.length === 0 ||
-        selectedYears.includes(record.year);
+        selectedYears.length === 0 || selectedYears.includes(record.year);
 
       const periodMatches =
-        selectedPeriods.length === 0 ||
-        selectedPeriods.includes(record.period);
+        selectedPeriods.length === 0 || selectedPeriods.includes(record.period);
 
       return yearMatches && periodMatches;
     })
@@ -414,7 +377,6 @@ export default function EmployeePerformancePage() {
 
   return (
     <Stack spacing={2} sx={{ width: "100%" }}>
-
       {/* Page Header */}
 
       <Stack
@@ -439,10 +401,7 @@ export default function EmployeePerformancePage() {
           Performance Reports
         </Button>
 
-        <Typography
-          variant="h6"
-          sx={{ fontWeight: 700 }}
-        >
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Employee Performance
         </Typography>
       </Stack>
@@ -459,7 +418,6 @@ export default function EmployeePerformancePage() {
         }}
       >
         <Stack spacing={2}>
-
           {/* Employee Selection */}
 
           <Stack
@@ -483,12 +441,9 @@ export default function EmployeePerformancePage() {
 
                   setKarigerId(
                     employee &&
-                      karigers.some(
-                        (kariger) =>
-                          kariger.id === employee.id,
-                      )
+                      karigers.some((kariger) => kariger.id === employee.id)
                       ? String(employee.id)
-                      : "",
+                      : ""
                   );
                 }}
                 disabled={false}
@@ -505,22 +460,13 @@ export default function EmployeePerformancePage() {
                   gap: 1,
                 }}
               >
-                <Chip
-                  size="small"
-                  label={selected.employeeCode}
-                />
+                <Chip size="small" label={selected.employeeCode} />
 
-                <Typography
-                  variant="body2"
-                  sx={{ fontWeight: 600 }}
-                >
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
                   {selected.fullName}
                 </Typography>
 
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                >
+                <Typography variant="body2" color="text.secondary">
                   {selected.departmentName}
                 </Typography>
               </Stack>
@@ -542,7 +488,6 @@ export default function EmployeePerformancePage() {
               alignItems: "start",
             }}
           >
-
             {/* Employee Type */}
 
             <TextField
@@ -551,15 +496,10 @@ export default function EmployeePerformancePage() {
               size="small"
               label="Employee Type"
               value={designationId}
-              disabled={
-                designationsLoading ||
-                designationsError
-              }
+              disabled={designationsLoading || designationsError}
               error={designationsError}
               helperText={
-                designationsError
-                  ? "Unable to load designations"
-                  : undefined
+                designationsError ? "Unable to load designations" : undefined
               }
               onChange={(event) => {
                 setDesignationId(event.target.value);
@@ -590,10 +530,7 @@ export default function EmployeePerformancePage() {
               </MenuItem>
 
               {designations.map((designation) => (
-                <MenuItem
-                  key={designation.id}
-                  value={String(designation.id)}
-                >
+                <MenuItem key={designation.id} value={String(designation.id)}>
                   {designation.name}
                 </MenuItem>
               ))}
@@ -607,15 +544,9 @@ export default function EmployeePerformancePage() {
               size="small"
               label="Cell"
               value={cellId}
-              disabled={
-                cellsLoading || cellsError
-              }
+              disabled={cellsLoading || cellsError}
               error={cellsError}
-              helperText={
-                cellsError
-                  ? "Unable to load cells"
-                  : undefined
-              }
+              helperText={cellsError ? "Unable to load cells" : undefined}
               onChange={(event) => {
                 setCellId(event.target.value);
                 setKarigerId("");
@@ -639,24 +570,15 @@ export default function EmployeePerformancePage() {
               }}
             >
               <MenuItem value="">
-                {cellsLoading
-                  ? "Loading cells..."
-                  : "All Cells"}
+                {cellsLoading ? "Loading cells..." : "All Cells"}
               </MenuItem>
 
-              {!cellsLoading &&
-                !cellsError &&
-                cells.length === 0 && (
-                  <MenuItem disabled>
-                    No cells found
-                  </MenuItem>
-                )}
+              {!cellsLoading && !cellsError && cells.length === 0 && (
+                <MenuItem disabled>No cells found</MenuItem>
+              )}
 
               {cells.map((cell) => (
-                <MenuItem
-                  key={cell.id}
-                  value={String(cell.id)}
-                >
+                <MenuItem key={cell.id} value={String(cell.id)}>
                   {cell.name}
                 </MenuItem>
               ))}
@@ -670,15 +592,9 @@ export default function EmployeePerformancePage() {
               size="small"
               label="Kariger"
               value={karigerId}
-              disabled={
-                karigersLoading || karigersError
-              }
+              disabled={karigersLoading || karigersError}
               error={karigersError}
-              helperText={
-                karigersError
-                  ? "Unable to load Karigers"
-                  : undefined
-              }
+              helperText={karigersError ? "Unable to load Karigers" : undefined}
               onChange={(event) => {
                 const value = event.target.value;
 
@@ -690,22 +606,19 @@ export default function EmployeePerformancePage() {
                 }
 
                 const employee = karigers.find(
-                  (kariger) =>
-                    String(kariger.id) === value,
+                  (kariger) => String(kariger.id) === value
                 );
 
                 if (employee) {
                   const department = cells.find(
-                    (cell) =>
-                      cell.id === employee.departmentId,
+                    (cell) => cell.id === employee.departmentId
                   );
 
                   setSelected({
                     id: employee.id,
                     employeeCode: employee.employeeCode,
                     fullName: employee.fullName,
-                    departmentName:
-                      department?.name ?? "",
+                    departmentName: department?.name ?? "",
                   });
                 }
               }}
@@ -728,26 +641,16 @@ export default function EmployeePerformancePage() {
               }}
             >
               <MenuItem value="">
-                {karigersLoading
-                  ? "Loading Karigers..."
-                  : "All Karigers"}
+                {karigersLoading ? "Loading Karigers..." : "All Karigers"}
               </MenuItem>
 
-              {!karigersLoading &&
-                !karigersError &&
-                karigers.length === 0 && (
-                  <MenuItem disabled>
-                    No Karigers found
-                  </MenuItem>
-                )}
+              {!karigersLoading && !karigersError && karigers.length === 0 && (
+                <MenuItem disabled>No Karigers found</MenuItem>
+              )}
 
               {karigers.map((kariger) => (
-                <MenuItem
-                  key={kariger.id}
-                  value={String(kariger.id)}
-                >
-                  {kariger.employeeCode} -{" "}
-                  {kariger.fullName}
+                <MenuItem key={kariger.id} value={String(kariger.id)}>
+                  {kariger.employeeCode} - {kariger.fullName}
                 </MenuItem>
               ))}
             </TextField>
@@ -755,10 +658,7 @@ export default function EmployeePerformancePage() {
             {/* Year - Multi Select */}
 
             <FormControl fullWidth size="small">
-              <InputLabel
-                id="performance-year-label"
-                shrink
-              >
+              <InputLabel id="performance-year-label" shrink>
                 Year
               </InputLabel>
 
@@ -767,21 +667,13 @@ export default function EmployeePerformancePage() {
                 multiple
                 displayEmpty
                 value={selectedYears}
-                input={
-                  <OutlinedInput
-                    label="Year"
-                    notched
-                  />
-                }
+                input={<OutlinedInput label="Year" notched />}
                 onChange={(event) => {
                   const value = event.target.value;
 
                   const years =
                     typeof value === "string"
-                      ? value
-                        .split(",")
-                        .filter(Boolean)
-                        .map(Number)
+                      ? value.split(",").filter(Boolean).map(Number)
                       : value;
 
                   setSelectedYears(years);
@@ -798,9 +690,7 @@ export default function EmployeePerformancePage() {
                     return `${selected.length} years selected`;
                   }
 
-                  return [...selected]
-                    .sort((a, b) => b - a)
-                    .join(", ");
+                  return [...selected].sort((a, b) => b - a).join(", ");
                 }}
                 MenuProps={{
                   slotProps: {
@@ -813,18 +703,13 @@ export default function EmployeePerformancePage() {
                 }}
               >
                 {availableYears.map((year) => (
-                  <MenuItem
-                    key={year}
-                    value={year}
-                  >
+                  <MenuItem key={year} value={year}>
                     <Checkbox
                       checked={selectedYears.includes(year)}
                       size="small"
                     />
 
-                    <ListItemText
-                      primary={String(year)}
-                    />
+                    <ListItemText primary={String(year)} />
                   </MenuItem>
                 ))}
               </Select>
@@ -833,10 +718,7 @@ export default function EmployeePerformancePage() {
             {/* Reporting Period - Multi Select with Select All */}
 
             <FormControl fullWidth size="small">
-              <InputLabel
-                id="performance-period-label"
-                shrink
-              >
+              <InputLabel id="performance-period-label" shrink>
                 Reporting Period
               </InputLabel>
 
@@ -845,29 +727,16 @@ export default function EmployeePerformancePage() {
                 multiple
                 displayEmpty
                 value={selectedPeriods}
-                input={
-                  <OutlinedInput
-                    label="Reporting Period"
-                    notched
-                  />
-                }
+                input={<OutlinedInput label="Reporting Period" notched />}
                 onChange={(event) => {
                   const values = event.target.value;
 
                   const selectedValues =
-                    typeof values === "string"
-                      ? values.split(",")
-                      : values;
+                    typeof values === "string" ? values.split(",") : values;
 
-                  if (
-                    selectedValues.includes(
-                      "__SELECT_ALL__",
-                    )
-                  ) {
+                  if (selectedValues.includes("__SELECT_ALL__")) {
                     setSelectedPeriods(
-                      allPeriodsSelected
-                        ? []
-                        : [...availablePeriods],
+                      allPeriodsSelected ? [] : [...availablePeriods]
                     );
 
                     return;
@@ -878,11 +747,8 @@ export default function EmployeePerformancePage() {
                 renderValue={(selected) => {
                   if (
                     selected.length === 0 ||
-                    (
-                      selected.length ===
-                      availablePeriods.length &&
-                      availablePeriods.length > 0
-                    )
+                    (selected.length === availablePeriods.length &&
+                      availablePeriods.length > 0)
                   ) {
                     return "All Periods";
                   }
@@ -925,10 +791,7 @@ export default function EmployeePerformancePage() {
                 {/* Individual Reporting Periods */}
 
                 {availablePeriods.map((period) => (
-                  <MenuItem
-                    key={period}
-                    value={period}
-                  >
+                  <MenuItem key={period} value={period}>
                     <Checkbox
                       checked={selectedPeriods.includes(period)}
                       size="small"
@@ -955,7 +818,6 @@ export default function EmployeePerformancePage() {
             >
               Reset
             </Button>
-
           </Box>
         </Stack>
       </Paper>
@@ -965,7 +827,6 @@ export default function EmployeePerformancePage() {
       ====================================== */}
 
       {!selected ? (
-
         <Paper
           variant="outlined"
           sx={{
@@ -973,28 +834,17 @@ export default function EmployeePerformancePage() {
             borderRadius: 2,
           }}
         >
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ alignItems: "center" }}
-          >
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
             <PersonOutlineIcon color="action" />
 
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
+            <Typography variant="body2" color="text.secondary">
               Select an employee to view performance graphs.
             </Typography>
           </Stack>
         </Paper>
-
       ) : (
-
         <Stack spacing={1.5}>
-
-          {/* Chart Heading */}
-
+          {/* Performance heading and presentation switch */}
           <Stack
             direction="row"
             sx={{
@@ -1004,32 +854,45 @@ export default function EmployeePerformancePage() {
               gap: 1,
             }}
           >
-            <Typography
-              variant="subtitle1"
-              sx={{ fontWeight: 700 }}
-            >
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Performance Overview
             </Typography>
 
-            <Chip
-              size="small"
-              color="success"
-              variant="outlined"
-              label="Imported database records"
-            />
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: "center", flexWrap: "wrap" }}
+            >
+              <Chip
+                size="small"
+                color="success"
+                variant="outlined"
+                label="Imported database records"
+              />
+
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={
+                  showSummary ? (
+                    <BarChartOutlinedIcon />
+                  ) : (
+                    <TableChartOutlinedIcon />
+                  )
+                }
+                onClick={() => setShowSummary((current) => !current)}
+                sx={{ textTransform: "none", whiteSpace: "nowrap" }}
+              >
+                {showSummary ? "Show Graphs" : "Performance Summary"}
+              </Button>
+            </Stack>
           </Stack>
 
           {/* Loading */}
 
           {performanceLoading && (
-            <Paper
-              variant="outlined"
-              sx={{ p: 3 }}
-            >
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
+            <Paper variant="outlined" sx={{ p: 3 }}>
+              <Typography variant="body2" color="text.secondary">
                 Loading employee performance...
               </Typography>
             </Paper>
@@ -1039,8 +902,7 @@ export default function EmployeePerformancePage() {
 
           {performanceError && (
             <Alert severity="error">
-              Unable to retrieve employee performance
-              records. Please try again.
+              Unable to retrieve employee performance records. Please try again.
             </Alert>
           )}
 
@@ -1050,25 +912,22 @@ export default function EmployeePerformancePage() {
             !performanceError &&
             performanceData.length === 0 && (
               <Alert severity="info">
-                No imported performance records found
-                for this employee and selected reporting
-                filters.
+                No imported performance records found for this employee and
+                selected reporting filters.
               </Alert>
             )}
 
-          {/* Actual Charts */}
-
+          {/* Both views use the same filtered period-wise dataset. */}
           {!performanceLoading &&
             !performanceError &&
-            performanceData.length > 0 && (
-              <PerformanceChartsGrid
-                data={performanceData}
-              />
-            )}
-
+            performanceData.length > 0 &&
+            (showSummary ? (
+              <EmployeePerformanceSummary data={performanceData} />
+            ) : (
+              <PerformanceChartsGrid data={performanceData} />
+            ))}
         </Stack>
       )}
-
     </Stack>
   );
 }
