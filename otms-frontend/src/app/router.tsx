@@ -79,10 +79,10 @@ const ProductionImportPage = lazy(
     )
 );
 
-const ProductivityRankingsPage = lazy(
+const CompanyProductivityDashboardPage = lazy(
   () =>
     import(
-      "../features/daily-productivity/ranking/pages/ProductivityRankingsPage"
+      "../features/daily-productivity/production/pages/CompanyProductivityDashboardPage"
     )
 );
 function OvertimeCalculationRoute() {
@@ -210,7 +210,7 @@ export const router = createBrowserRouter([
                       },
                       {
                         path: "daily-productivity/rankings",
-                        element: <ProductivityRankingsPage />,
+                        element: <CompanyProductivityDashboardPage />,
                       },
                     ],
                   },

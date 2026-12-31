@@ -192,4 +192,10 @@ public class ProductivityImportService {
             throw new BusinessException("Unable to create Excel template.");
         }
     }
+    private void requireDepartmentAccess(List<Worker> workers) {
+    workers.stream()
+            .map(Worker::departmentId)
+            .distinct()
+            .forEach(access::requireDepartmentAccess);
+}
 }

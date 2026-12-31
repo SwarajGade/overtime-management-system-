@@ -3,7 +3,8 @@ export interface ProductionRankRow {
   mainKarigerId: number;
   employeeCode: string;
   fullName: string;
-  quantity: number;
+  totalProduction: number;
+  productivityPercentage: number;
 }
 export interface ProductivityRanking {
   departmentId: number;

@@ -703,6 +703,29 @@ public class SecurityConfig {
                                                                 HttpMethod.POST,
                                                                 "/api/v1/excel-import/preview")
                                                 .authenticated()
+                                                // Daily Productivity - Import
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/import/template")
+                                                .hasAuthority("DAILY_PRODUCTIVITY_IMPORT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/import/history")
+                                                .hasAuthority("DAILY_PRODUCTIVITY_HISTORY_VIEW")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/daily-productivity/import/preview",
+                                                                "/api/v1/daily-productivity/import/confirm")
+                                                .hasAuthority("DAILY_PRODUCTIVITY_IMPORT")
+
+                                                // Daily Productivity - Rankings
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/daily-productivity/rankings",
+                                                                "/api/v1/daily-productivity/production")
+                                                .hasAuthority("DAILY_PRODUCTIVITY_RANKING_VIEW")
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/v1/daily-productivity/workforce")

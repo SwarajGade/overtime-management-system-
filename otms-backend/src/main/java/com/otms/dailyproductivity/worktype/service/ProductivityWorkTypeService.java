@@ -2,13 +2,15 @@ package com.otms.dailyproductivity.worktype.service;
 
 import com.otms.common.exception.ConflictException;
 import com.otms.common.exception.ResourceNotFoundException;
-
-import com.otms.dailyproductivity.worktype.dto.*;
+import com.otms.dailyproductivity.worktype.dto.CreateProductivityWorkTypeRequest;
+import com.otms.dailyproductivity.worktype.dto.ProductivityWorkTypeResponse;
+import com.otms.dailyproductivity.worktype.dto.UpdateProductivityWorkTypeRequest;
 import com.otms.dailyproductivity.worktype.entity.ProductivityWorkType;
 import com.otms.dailyproductivity.worktype.repository.ProductivityWorkTypeRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +30,7 @@ public class ProductivityWorkTypeService {
         List<ProductivityWorkType> workTypes =
                 active == null
                         ? repository.findAllByOrderByNameAsc()
-                        : repository.findAllByActiveOrderByNameAsc(
-                                active
-                        );
+                        : repository.findAllByActiveOrderByNameAsc(active);
 
         return workTypes.stream()
                 .map(this::toResponse)
@@ -41,7 +41,7 @@ public class ProductivityWorkTypeService {
     public ProductivityWorkTypeResponse createWorkType(
             CreateProductivityWorkTypeRequest request) {
 
-        String name = request.name().trim();
+        String name = normalizeName(request.name());
 
         if (repository.existsByNameIgnoreCase(name)) {
             throw new ConflictException(
@@ -56,10 +56,13 @@ public class ProductivityWorkTypeService {
         workType.setTarget(request.target());
         workType.setActive(request.active());
 
-        ProductivityWorkType saved =
-                repository.saveAndFlush(workType);
-
-        return toResponse(saved);
+        try {
+            return toResponse(repository.saveAndFlush(workType));
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException(
+                    "Work type already exists: " + name
+            );
+        }
     }
 
     @Transactional
@@ -85,12 +88,9 @@ public class ProductivityWorkTypeService {
             );
         }
 
-        String name = request.name().trim();
+        String name = normalizeName(request.name());
 
-        if (repository.existsByNameIgnoreCaseAndIdNot(
-                name,
-                id)) {
-
+        if (repository.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw new ConflictException(
                     "Work type already exists: " + name
             );
@@ -100,10 +100,27 @@ public class ProductivityWorkTypeService {
         workType.setTarget(request.target());
         workType.setActive(request.active());
 
-        ProductivityWorkType saved =
-                repository.saveAndFlush(workType);
+        try {
+            return toResponse(repository.saveAndFlush(workType));
+        } catch (DataIntegrityViolationException ex) {
+            throw new ConflictException(
+                    "Work type already exists: " + name
+            );
+        }
+    }
 
-        return toResponse(saved);
+    private String normalizeName(String name) {
+
+        String normalized = name.trim()
+                .replaceAll("\\s+", " ");
+
+        if (normalized.isEmpty()) {
+            throw new ConflictException(
+                    "Work type name cannot be empty."
+            );
+        }
+
+        return normalized;
     }
 
     private ProductivityWorkTypeResponse toResponse(

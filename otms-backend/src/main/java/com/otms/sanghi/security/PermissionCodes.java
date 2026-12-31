@@ -120,12 +120,16 @@ public final class PermissionCodes {
     public static final String WASTAGE_VERIFICATION_VIEW = "WASTAGE_VERIFICATION_VIEW";
     public static final String WASTAGE_VERIFICATION_UPDATE = "WASTAGE_VERIFICATION_UPDATE";
 
-
-    // overtime calculation 
+    // overtime calculation
     public static final String OT_CALCULATION_VIEW = "OT_CALCULATION_VIEW";
     public static final String OT_CALCULATION_SCOPE_ALL = "OT_CALCULATION_SCOPE_ALL";
     public static final String OT_CALCULATION_JOB_VIEW = "OT_CALCULATION_JOB_VIEW";
     public static final String OT_CALCULATION_BACKFILL = "OT_CALCULATION_BACKFILL";
     public static final String OT_CALCULATION_RECALCULATE = "OT_CALCULATION_RECALCULATE";
     public static final String OT_CALCULATION_JOB_RETRY = "OT_CALCULATION_JOB_RETRY";
+
+    // Daily Productivity - Work Type Management
+    public static final String WORK_TYPE_VIEW = "WORK_TYPE_VIEW";
+    public static final String WORK_TYPE_CREATE = "WORK_TYPE_CREATE";
+    public static final String WORK_TYPE_UPDATE = "WORK_TYPE_UPDATE";
 }

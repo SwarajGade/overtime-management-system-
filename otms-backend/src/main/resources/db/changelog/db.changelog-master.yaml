@@ -254,3 +254,12 @@ databaseChangeLog:
   - include:
       file: changes/084-employee-evaluation-imports.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/085-daily-productivity-work-type-permissions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/086-daily-productivitypermissions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/087-daily-productivity-import-permissions.sql
+      relativeToChangelogFile: true

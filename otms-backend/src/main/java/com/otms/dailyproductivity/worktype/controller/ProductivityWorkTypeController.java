@@ -1,12 +1,13 @@
+
 package com.otms.dailyproductivity.worktype.controller;
 
 import com.otms.common.dto.ApiResponse;
-
-import com.otms.dailyproductivity.worktype.dto.*;
+import com.otms.dailyproductivity.worktype.dto.CreateProductivityWorkTypeRequest;
+import com.otms.dailyproductivity.worktype.dto.ProductivityWorkTypeResponse;
+import com.otms.dailyproductivity.worktype.dto.UpdateProductivityWorkTypeRequest;
 import com.otms.dailyproductivity.worktype.service.ProductivityWorkTypeService;
 
 import jakarta.validation.Valid;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -19,51 +20,40 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/daily-productivity/work-types")
 @RequiredArgsConstructor
-@PreAuthorize("isAuthenticated()")
 public class ProductivityWorkTypeController {
 
-    private final ProductivityWorkTypeService service;
+        private final ProductivityWorkTypeService service;
 
-    @GetMapping
-    public ApiResponse<List<ProductivityWorkTypeResponse>>
-            getWorkTypes(
+        @GetMapping
+        @PreAuthorize("hasAuthority('WORK_TYPE_VIEW')")
+        public ApiResponse<List<ProductivityWorkTypeResponse>> getWorkTypes(
+                        @RequestParam(required = false) Boolean active) {
 
-                    @RequestParam(required = false)
-                    Boolean active) {
+                return ApiResponse.success(
+                                "Work types retrieved successfully",
+                                service.getWorkTypes(active));
+        }
 
-        return ApiResponse.success(
-                "Work types retrieved successfully",
-                service.getWorkTypes(active)
-        );
-    }
+        @PostMapping
+        @PreAuthorize("hasAuthority('WORK_TYPE_CREATE')")
+        public ResponseEntity<ApiResponse<ProductivityWorkTypeResponse>> createWorkType(
+                        @Valid @RequestBody CreateProductivityWorkTypeRequest request) {
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<ProductivityWorkTypeResponse>>
-            createWorkType(
+                return ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(ApiResponse.success(
+                                                "Work type created successfully",
+                                                service.createWorkType(request)));
+        }
 
-                    @Valid @RequestBody
-                    CreateProductivityWorkTypeRequest request) {
+        @PutMapping("/{id}")
+        @PreAuthorize("hasAuthority('WORK_TYPE_UPDATE')")
+        public ApiResponse<ProductivityWorkTypeResponse> updateWorkType(
+                        @PathVariable Long id,
+                        @Valid @RequestBody UpdateProductivityWorkTypeRequest request) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success(
-                        "Work type created successfully",
-                        service.createWorkType(request)
-                ));
-    }
-
-    @PutMapping("/{id}")
-    public ApiResponse<ProductivityWorkTypeResponse>
-            updateWorkType(
-
-                    @PathVariable Long id,
-
-                    @Valid @RequestBody
-                    UpdateProductivityWorkTypeRequest request) {
-
-        return ApiResponse.success(
-                "Work type updated successfully",
-                service.updateWorkType(id, request)
-        );
-    }
+                return ApiResponse.success(
+                                "Work type updated successfully",
+                                service.updateWorkType(id, request));
+        }
 }
