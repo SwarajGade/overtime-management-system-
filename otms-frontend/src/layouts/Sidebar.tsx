@@ -145,17 +145,31 @@ export default function Sidebar({
   }, [normalizedPath, isApplicationPage]);
 
   const itemStyles = {
-    borderRadius: 2,
+    borderRadius: isDailyProductivity ? "12px 20px 20px 12px" : 2,
     mb: 0.75,
     minHeight: 44,
-    color: "#CBD5E1",
-    transition: "background-color 0.2s ease",
+    color: isDailyProductivity ? "#D3DDF0" : "#CBD5E1",
+    border: isDailyProductivity ? "1px solid transparent" : undefined,
+    transition: "background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, border-color 180ms ease",
     "& .MuiListItemText-primary": { fontSize: "0.875rem", fontWeight: 500, },
     "& .MuiSvgIcon-root": { fontSize: 21, },
-    "&.active": { backgroundColor: "rgba(212, 183, 122, 0.12)", color: "#D4B77A", boxShadow: "inset 3px 0 0 #D4B77A", },
+    "&.active": isDailyProductivity
+      ? {
+          clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)",
+          background: "linear-gradient(105deg, rgba(255, 211, 78, 0.28), rgba(255, 211, 78, 0.09) 78%)",
+          borderColor: "#F5CC52",
+          color: "#FFD34E",
+          boxShadow: "inset 3px 0 0 #FFD34E, 0 0 15px rgba(245, 204, 82, 0.2)",
+          filter: "drop-shadow(0 0 5px rgba(245, 204, 82, 0.24))",
+        }
+      : { backgroundColor: "rgba(212, 183, 122, 0.12)", color: "#D4B77A", boxShadow: "inset 3px 0 0 #D4B77A" },
     "&.active .MuiListItemText-primary": { fontWeight: 600, },
-    "&:hover": { backgroundColor: "#1E293B", },
-    "&.active:hover": { backgroundColor: "rgba(212, 183, 122, 0.18)", },
+    "&:hover": isDailyProductivity
+      ? { backgroundColor: "rgba(8, 123, 255, 0.16)", borderColor: "rgba(8, 123, 255, 0.42)" }
+      : { backgroundColor: "#1E293B" },
+    "&.active:hover": isDailyProductivity
+      ? { background: "linear-gradient(105deg, rgba(255, 211, 78, 0.34), rgba(255, 211, 78, 0.12) 78%)" }
+      : { backgroundColor: "rgba(212, 183, 122, 0.18)" },
   };
 
   function renderItem(item: (typeof navigationItems)[number], nested = false) {
@@ -268,7 +282,7 @@ export default function Sidebar({
   }
 
   const drawerContent = (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden", }}>
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden", position: "relative" }}>
       <Toolbar
         disableGutters
         sx={{ px: 2.5, py: 2.5, flexShrink: 0, flexDirection: "column", alignItems: "flex-start", gap: 1.5, }} >
@@ -491,18 +505,35 @@ export default function Sidebar({
       <Divider sx={{ borderColor: "#334155" }} />
 
       {/* Logout */}
-      <List sx={{ p: 1.5, flexShrink: 0 }}>
+      <List sx={{ px: 1.75, pt: 1, pb: 1.75, flexShrink: 0 }}>
         <ListItemButton
           onClick={logout}
           sx={{
             borderRadius: 2,
-            color: "#CBD5E1",
-            minHeight: 44,
-
-            "&:hover": {
+            width: isDailyProductivity ? "68%" : "100%",
+            minWidth: isDailyProductivity ? 150 : undefined,
+            maxWidth: isDailyProductivity ? 220 : undefined,
+            color: isDailyProductivity ? "#FFFFFF" : "#CBD5E1",
+            minHeight: isDailyProductivity ? 46 : 44,
+            ...(isDailyProductivity ? {
+              borderRadius: 999,
+              border: "1px solid rgba(8, 123, 255, 0.76)",
+              backgroundColor: "rgba(6, 20, 56, 0.82)",
+              boxShadow: "0 0 10px rgba(8, 123, 255, 0.18)",
+              transition: "background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
+              "&:hover": {
+                backgroundColor: "rgba(8, 123, 255, 0.2)",
+                borderColor: "#FFD34E",
+                boxShadow: "0 0 13px rgba(8, 123, 255, 0.3), 0 0 7px rgba(245, 204, 82, 0.14)",
+              },
+              "&.Mui-focusVisible": { outline: "2px solid #FFD34E", outlineOffset: 2 },
+              "&:active": { backgroundColor: "rgba(8, 123, 255, 0.3)" },
+            } : {
+              "&:hover": {
               backgroundColor: "rgba(239, 68, 68, 0.12)",
               color: "#FCA5A5",
-            },
+              },
+            }),
           }}
         >
           <ListItemIcon sx={{ color: "inherit" }}>
@@ -521,11 +552,11 @@ export default function Sidebar({
   const paperStyles = {
     width: DRAWER_WIDTH,
     boxSizing: "border-box",
-    backgroundColor: isDailyProductivity ? "#071B55" : "#0F172A",
+    backgroundColor: isDailyProductivity ? "#061438" : "#0F172A",
     ...(isDailyProductivity ? {
-      backgroundImage: "linear-gradient(90deg, rgba(7, 20, 43, 0.42), rgba(7, 20, 43, 0.08)), url('/images/sanghi_productivity_sidebar.png')",
-      backgroundSize: "auto 100%",
-      backgroundPosition: "left center",
+      backgroundImage: "url('/images/Productivity Today, Progress Tomorrow.png')",
+      backgroundSize: "100% auto",
+      backgroundPosition: "left bottom",
       backgroundRepeat: "no-repeat",
     } : {}),
     color: "#FFFFFF",
