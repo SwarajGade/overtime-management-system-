@@ -521,7 +521,13 @@ export default function Sidebar({
   const paperStyles = {
     width: DRAWER_WIDTH,
     boxSizing: "border-box",
-    backgroundColor: "#0F172A",
+    backgroundColor: isDailyProductivity ? "#071B55" : "#0F172A",
+    ...(isDailyProductivity ? {
+      backgroundImage: "linear-gradient(90deg, rgba(7, 20, 43, 0.42), rgba(7, 20, 43, 0.08)), url('/images/sanghi_productivity_sidebar.png')",
+      backgroundSize: "auto 100%",
+      backgroundPosition: "left center",
+      backgroundRepeat: "no-repeat",
+    } : {}),
     color: "#FFFFFF",
     borderRight: "1px solid #1E293B",
   };

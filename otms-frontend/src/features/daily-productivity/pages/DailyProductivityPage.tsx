@@ -75,7 +75,7 @@ export default function DailyProductivityPage() {
     const rows = productivityQuery.data ?? [];
 
     return (
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
             <PageHeader title="Daily Productivity" />
 
             {/* Filters */}
@@ -83,7 +83,9 @@ export default function DailyProductivityPage() {
                 variant="outlined"
                 sx={{
                     p: 3,
-                    borderRadius: 2,
+                    borderRadius: 3,
+                    borderColor: "#E2E8F0",
+                    boxShadow: "0 8px 24px rgba(7, 27, 85, 0.05)",
                 }}
             >
                 <Stack spacing={2}>

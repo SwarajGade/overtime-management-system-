@@ -89,7 +89,7 @@ export default function DashboardLayout() {
       sx={{
         display: "flex",
         minHeight: "100vh",
-        backgroundColor: "#F1F5F9",
+        backgroundColor: isDailyProductivity ? "#F1F4F9" : "#F1F5F9",
       }}
     >
       {/* Application Sidebar */}
@@ -114,6 +114,7 @@ export default function DashboardLayout() {
         <Header
           title={pageTitle}
           showCompanyBrand={isApplicationsPage}
+          productivityMode={isDailyProductivity}
           onMenuClick={
             isLauncher ? undefined : handleSidebarToggle
           }
@@ -126,7 +127,7 @@ export default function DashboardLayout() {
             flexGrow: 1,
             minWidth: 0,
             boxSizing: "border-box",
-            backgroundColor: "#F1F5F9",
+            backgroundColor: isDailyProductivity ? "#F1F4F9" : "#F1F5F9",
             p: {
               xs: 2,
               md: 3,

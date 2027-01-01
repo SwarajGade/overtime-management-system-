@@ -30,12 +30,14 @@ interface HeaderProps {
   onMenuClick?: () => void;
   title?: string;
   showCompanyBrand?: boolean;
+  productivityMode?: boolean;
 }
 
 export default function Header({
   onMenuClick,
   title = "Overtime Management System",
   showCompanyBrand = false,
+  productivityMode = false,
 }: HeaderProps) {
   const navigate = useNavigate();
 
@@ -65,7 +67,7 @@ export default function Header({
 
         color: showCompanyBrand
           ? "#FFFFFF"
-          : "#0F172A",
+          : productivityMode ? "#071B55" : "#0F172A",
 
         borderBottom: "1px solid",
 
