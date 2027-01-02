@@ -1,20 +1,6 @@
 
-import { useId } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  LabelList,
-  ReferenceDot,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
+import ShowChartRoundedIcon from "@mui/icons-material/ShowChartRounded";
+import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
 import {
   Box,
   CircularProgress,
@@ -22,10 +8,20 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-
+import { useId } from "react";
 import type { ReactNode } from "react";
-
-import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import type {
   ProductivityTrendPoint,
@@ -39,12 +35,13 @@ import type {
 const panelSx = {
   position: "relative",
   overflow: "hidden",
+  boxSizing: "border-box",
   background:
     "linear-gradient(145deg, #071A42 0%, #061332 55%, #04112D 100%)",
   border: "1px solid rgba(48,150,255,.78)",
   boxShadow: `
-    0 0 8px rgba(0,132,255,.16),
-    0 0 18px rgba(0,132,255,.10),
+    0 0 8px rgba(0,132,255,.20),
+    0 0 18px rgba(0,132,255,.12),
     inset 0 0 18px rgba(20,100,210,.08)
   `,
   color: "#F4F8FF",
@@ -70,9 +67,10 @@ export function ProductivityTrendChart({
   loading = false,
   emptyMessage = "No historical ranking data is available for this period.",
 }: ProductivityTrendChartProps) {
-  const gradientId = `productivityFill-${useId().replace(/:/g, "")}`;
-
-  const latestPoint = data.length ? data[data.length - 1] : null;
+  const uniqueId = useId().replace(/:/g, "");
+  const gradientId = `productivityFill-${uniqueId}`;
+  const latestValueGradientId = `latestValueGradient-${uniqueId}`;
+  const latestIndex = data.length - 1;
 
   return (
     <Paper
@@ -80,34 +78,40 @@ export function ProductivityTrendChart({
       sx={{
         ...panelSx,
         p: { xs: 1.25, md: 1.5 },
-        height: "265px",
-        minHeight: "265px",
-        boxSizing: "border-box",
+        height: "255px",
+        minHeight: "255px",
         minWidth: 0,
       }}
     >
-      {/* HEADER */}
       {(showTitle || actions) && (
         <Stack
           direction="row"
           spacing={1}
           sx={{
-            mb: 0.75,
+            mb: 0.5,
             alignItems: "center",
             justifyContent: "space-between",
-            flexWrap: "wrap",
+            flexWrap: "nowrap",
+            minHeight: 25,
           }}
         >
           {showTitle && (
-            <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-              <Typography
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{
+                alignItems: "center",
+                minWidth: 0,
+              }}
+            >
+              <ShowChartRoundedIcon
                 sx={{
-                  fontSize: 19,
-                  lineHeight: 1,
+                  color: "#FFDF55",
+                  fontSize: 23,
+                  filter:
+                    "drop-shadow(0 0 5px rgba(255,190,40,.5))",
                 }}
-              >
-                📈
-              </Typography>
+              />
 
               <Typography
                 sx={{
@@ -115,6 +119,7 @@ export function ProductivityTrendChart({
                   fontSize: 17,
                   color: "#FFFFFF",
                   letterSpacing: "-0.2px",
+                  whiteSpace: "nowrap",
                 }}
               >
                 Productivity Trend
@@ -126,11 +131,10 @@ export function ProductivityTrendChart({
         </Stack>
       )}
 
-      {/* LOADING */}
       {loading ? (
         <Box
           sx={{
-            minHeight: 180,
+            height: 205,
             display: "grid",
             placeItems: "center",
           }}
@@ -143,7 +147,7 @@ export function ProductivityTrendChart({
       ) : data.length ? (
         <Box
           sx={{
-            height: { xs: 180, md: 180 },
+            height: 205,
             width: "100%",
             minWidth: 0,
           }}
@@ -152,14 +156,13 @@ export function ProductivityTrendChart({
             <AreaChart
               data={data}
               margin={{
-                top: 23,
+                top: 35,
                 right: 12,
-                left: -12,
-                bottom: 0,
+                left: -8,
+                bottom: 2,
               }}
             >
               <defs>
-                {/* BLUE AREA GRADIENT */}
                 <linearGradient
                   id={gradientId}
                   x1="0"
@@ -169,81 +172,102 @@ export function ProductivityTrendChart({
                 >
                   <stop
                     offset="0%"
-                    stopColor="#13BAFF"
-                    stopOpacity={0.52}
+                    stopColor="#18C5FF"
+                    stopOpacity={0.48}
                   />
-
                   <stop
-                    offset="45%"
-                    stopColor="#0798ED"
+                    offset="55%"
+                    stopColor="#078DE0"
                     stopOpacity={0.25}
                   />
-
                   <stop
                     offset="100%"
                     stopColor="#0875C9"
-                    stopOpacity={0.025}
+                    stopOpacity={0.04}
+                  />
+                </linearGradient>
+
+                <linearGradient
+                  id={latestValueGradientId}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor="#FFF5A8"
+                  />
+                  <stop
+                    offset="55%"
+                    stopColor="#FFD84D"
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="#EBAA19"
                   />
                 </linearGradient>
               </defs>
 
-              {/* GRID */}
               <CartesianGrid
-                stroke="rgba(125,180,255,.23)"
+                stroke="rgba(91,165,255,.28)"
                 vertical
                 horizontal
+                strokeWidth={1}
                 strokeDasharray="0"
               />
 
-              {/* X AXIS */}
               <XAxis
                 dataKey="date"
                 interval="preserveStartEnd"
                 tick={{
-                  fill: "#D9E9FF",
+                  fill: "#E1EDFF",
                   fontSize: 11,
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
                 axisLine={{
-                  stroke: "#4778AD",
+                  stroke: "rgba(87,151,220,.65)",
                   strokeWidth: 1,
                 }}
                 tickLine={false}
-                tickMargin={7}
+                tickMargin={8}
+                minTickGap={8}
               />
 
-              {/* Y AXIS */}
               <YAxis
                 domain={[0, 100]}
                 ticks={[0, 25, 50, 75, 100]}
                 tickFormatter={(value) => `${value}%`}
                 tick={{
-                  fill: "#D9E9FF",
+                  fill: "#EAF4FF",
                   fontSize: 11,
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
                 axisLine={false}
                 tickLine={false}
-                width={43}
+                width={48}
+                tickMargin={5}
               />
 
-              {/* TOOLTIP */}
               <Tooltip
                 cursor={{
-                  stroke: "rgba(120,190,255,.35)",
+                  stroke: "rgba(120,190,255,.4)",
                   strokeWidth: 1,
+                  strokeDasharray: "4 4",
                 }}
                 contentStyle={{
-                  background: "#071A42",
+                  background:
+                    "linear-gradient(145deg,#0B2450,#06132F)",
                   border: "1px solid #299CFF",
-                  borderRadius: 9,
+                  borderRadius: 10,
                   color: "#FFFFFF",
-                  boxShadow: "0 0 12px rgba(0,132,255,.2)",
+                  boxShadow: "0 0 15px rgba(0,132,255,.3)",
+                  padding: "9px 12px",
                 }}
                 labelStyle={{
                   color: "#B9D8FF",
-                  fontWeight: 700,
-                  marginBottom: 4,
+                  fontWeight: 800,
+                  marginBottom: 5,
                 }}
                 itemStyle={{
                   color: "#FFFFFF",
@@ -255,59 +279,127 @@ export function ProductivityTrendChart({
                 ]}
               />
 
-              {/* PRODUCTIVITY AREA */}
               <Area
                 type="monotone"
                 dataKey="productivity"
-                stroke="#35CAFF"
-                strokeWidth={3}
+                stroke="#25C8FF"
+                strokeWidth={3.2}
                 fill={`url(#${gradientId})`}
+                dot={(props: any) => {
+                  const { cx, cy, index, payload } = props;
+
+                  if (
+                    typeof cx !== "number" ||
+                    typeof cy !== "number"
+                  ) {
+                    return null;
+                  }
+
+                  const pointValue = Number(
+                    payload?.productivity,
+                  );
+
+                  if (!Number.isFinite(pointValue)) {
+                    return null;
+                  }
+
+                  const isLatest = index === latestIndex;
+                  const formattedValue =
+                    `${pointValue.toFixed(1)}%`;
+
+                  if (isLatest) {
+                    const badgeWidth = 68;
+                    const badgeHeight = 25;
+                    const badgeX = cx - badgeWidth - 5;
+                    const badgeY = cy - 35;
+
+                    return (
+                      <g key={`latest-point-${index}`}>
+                        <rect
+                          x={badgeX}
+                          y={badgeY}
+                          width={badgeWidth}
+                          height={badgeHeight}
+                          rx={9}
+                          fill={`url(#${latestValueGradientId})`}
+                          stroke="#FFF2A5"
+                          strokeWidth={1.3}
+                          style={{
+                            filter:
+                              "drop-shadow(0 0 7px rgba(255,205,55,.85))",
+                          }}
+                        />
+
+                        <text
+                          x={badgeX + badgeWidth / 2}
+                          y={badgeY + 17}
+                          textAnchor="middle"
+                          fill="#17213A"
+                          fontSize={12}
+                          fontWeight={900}
+                        >
+                          {formattedValue}
+                        </text>
+
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={11}
+                          fill="rgba(255,216,77,.20)"
+                        />
+
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={5.5}
+                          fill="#FFD84D"
+                          stroke="#FFFFFF"
+                          strokeWidth={2}
+                        />
+                      </g>
+                    );
+                  }
+
+                  return (
+                    <g key={`trend-point-${index}`}>
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={4.5}
+                        fill="#25C8FF"
+                        stroke="#FFFFFF"
+                        strokeWidth={1.5}
+                      />
+
+                      <text
+                        x={cx + (index === 0 ? 12 : 0)}
+                        y={cy - 12}
+                        textAnchor="middle"
+                        fill="#F0F8FF"
+                        fontSize={11}
+                        fontWeight={800}
+                      >
+                        {formattedValue}
+                      </text>
+                    </g>
+                  );
+                }}
                 activeDot={{
                   r: 7,
                   fill: "#FFE16B",
                   stroke: "#FFFFFF",
                   strokeWidth: 2,
                 }}
-                dot={{
-                  r: 4.5,
-                  fill: "#25C7FF",
-                  stroke: "#FFFFFF",
-                  strokeWidth: 1.5,
-                }}
                 isAnimationActive
                 animationDuration={900}
-              >
-                <LabelList
-                  dataKey="productivity"
-                  position="top"
-                  offset={9}
-                  formatter={(value) =>
-                    `${Number(value).toFixed(1)}%`
-                  }
-                  fill="#F0F8FF"
-                  fontSize={11}
-                  fontWeight={800}
-                />
-              </Area>
-
-              {/* GOLD HIGHLIGHT FOR LATEST VALUE */}
-              {latestPoint && (
-                <ReferenceDot
-                  x={latestPoint.date}
-                  y={latestPoint.productivity}
-                  r={6}
-                  fill="#FFE16B"
-                  stroke="#FFFFFF"
-                  strokeWidth={2}
-                />
-              )}
+              />
             </AreaChart>
           </ResponsiveContainer>
         </Box>
       ) : (
         <Box
           sx={{
-            minHeight: 180,
+            height: 205,
             display: "grid",
             placeItems: "center",
             px: 2,
@@ -347,7 +439,8 @@ export function WorkTypeDistributionChart({
   data,
 }: WorkTypeDistributionChartProps) {
   const total = data.reduce(
-    (sum, item) => sum + Math.max(0, Number(item.actual) || 0),
+    (sum, item) =>
+      sum + Math.max(0, Number(item.actual) || 0),
     0,
   );
 
@@ -356,12 +449,12 @@ export function WorkTypeDistributionChart({
       elevation={0}
       sx={{
         ...panelSx,
-        p: { xs: 1.25, md: 1.5 },
+        p: 1.5,
         height: "100%",
+        minHeight: 265,
         minWidth: 0,
       }}
     >
-      {/* HEADER */}
       <Stack
         direction="row"
         spacing={0.75}
@@ -416,7 +509,6 @@ export function WorkTypeDistributionChart({
             height: { xs: "auto", sm: 165 },
           }}
         >
-          {/* DONUT CHART */}
           <Box
             sx={{
               width: { xs: "100%", sm: "55%" },
@@ -442,7 +534,9 @@ export function WorkTypeDistributionChart({
                   {data.map((item, index) => (
                     <Cell
                       key={item.name}
-                      fill={pieColors[index % pieColors.length]}
+                      fill={
+                        pieColors[index % pieColors.length]
+                      }
                     />
                   ))}
                 </Pie>
@@ -464,7 +558,6 @@ export function WorkTypeDistributionChart({
               </PieChart>
             </ResponsiveContainer>
 
-            {/* CENTRE LABEL */}
             <Box
               sx={{
                 position: "absolute",
@@ -500,7 +593,6 @@ export function WorkTypeDistributionChart({
             </Box>
           </Box>
 
-          {/* LEGEND */}
           <Stack
             spacing={1.4}
             sx={{
@@ -511,6 +603,8 @@ export function WorkTypeDistributionChart({
           >
             {data.map((item, index) => {
               const share = (item.actual / total) * 100;
+              const color =
+                pieColors[index % pieColors.length];
 
               return (
                 <Stack
@@ -527,10 +621,9 @@ export function WorkTypeDistributionChart({
                       width: 10,
                       height: 10,
                       borderRadius: "50%",
-                      bgcolor:
-                        pieColors[index % pieColors.length],
+                      bgcolor: color,
                       flexShrink: 0,
-                      boxShadow: `0 0 7px ${pieColors[index % pieColors.length]}88`,
+                      boxShadow: `0 0 7px ${color}88`,
                     }}
                   />
 
@@ -539,7 +632,7 @@ export function WorkTypeDistributionChart({
                     sx={{
                       flex: 1,
                       fontSize: 12.5,
-                      fontWeight: 500,
+                      fontWeight: 600,
                       color: "#E5F0FF",
                     }}
                   >
