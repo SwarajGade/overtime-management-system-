@@ -34,7 +34,7 @@ import { useAuth } from "../features/auth/hooks/useAuth";
 import { outpassNavigationItems } from "../features/outpass/config/outpassNavigation";
 import { performanceOptions } from "../features/performance/config/performanceConfig";
 import { verificationOptions } from "../features/verifications/config/verificationConfig";
-export const DRAWER_WIDTH = 250;
+export const DRAWER_WIDTH = 215;
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -556,7 +556,7 @@ export default function Sidebar({
     ...(isDailyProductivity ? {
       backgroundImage: "url('/images/Productivity Today, Progress Tomorrow.png')",
       backgroundSize: "100% auto",
-      backgroundPosition: "left bottom",
+      backgroundPosition: "left bottom 18px",
       backgroundRepeat: "no-repeat",
     } : {}),
     color: "#FFFFFF",

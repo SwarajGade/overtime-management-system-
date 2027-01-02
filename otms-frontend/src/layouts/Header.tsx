@@ -3,29 +3,29 @@ import { useState, type ReactNode } from "react";
 
 import {
   AppBar,
-  Toolbar,
-  Typography,
-  Box,
   Avatar,
+  Box,
+  Divider,
   IconButton,
+  ListItemIcon,
   Menu,
   MenuItem,
-  Divider,
-  ListItemIcon,
   Stack,
+  Toolbar,
+  Typography,
 } from "@mui/material";
 
+import InsertChartOutlinedIcon from "@mui/icons-material/InsertChartOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
-import LogoutIcon from "@mui/icons-material/Logout";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import InsertChartOutlinedIcon from "@mui/icons-material/InsertChartOutlined";
 
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { useAuth } from "../features/auth/hooks/useAuth";
 import { ROLE_LABELS } from "../config/constants";
 import CompanyBrand from "../features/applications/components/CompanyBrand";
+import { useAuth } from "../features/auth/hooks/useAuth";
 
 
 interface HeaderProps {
@@ -75,8 +75,8 @@ export default function Header({
         backgroundColor: dashboardHeader
           ? "#061638"
           : showCompanyBrand
-          ? "#0F172A"
-          : "#FFFFFF",
+            ? "#0F172A"
+            : "#FFFFFF",
 
         color: dashboardHeader || showCompanyBrand
           ? "#FFFFFF"
@@ -89,38 +89,39 @@ export default function Header({
         borderColor: dashboardHeader ? "rgba(40, 120, 184, 0.72)" : showCompanyBrand ? "#334155" : "#E2E8F0",
         ...(dashboardHeader
           ? {
-              "&::before": {
-                content: '""',
-                position: "absolute",
-                inset: 0,
-                zIndex: 0,
-                pointerEvents: "none",
-                backgroundImage: [
-                  "radial-gradient(ellipse 48% 250% at -4% 150%, transparent 65%, rgba(0, 174, 255, 0.82) 65.5%, rgba(0, 174, 255, 0.12) 66.2%, transparent 67%)",
-                  "radial-gradient(ellipse 20% 235% at 63% 158%, transparent 68%, rgba(255, 204, 76, 0.92) 68.5%, rgba(255, 204, 76, 0.22) 69.2%, transparent 70%)",
-                  "radial-gradient(ellipse at 10% 44%, rgba(0, 117, 255, 0.1), transparent 34%)",
-                ].join(", "),
-              },
-              "&::after": {
-                content: '""',
-                position: "absolute",
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 2,
-                zIndex: 2,
-                pointerEvents: "none",
-                background: "linear-gradient(90deg, #F5C84C 0%, #FFD45C 38%, #E7B940 68%, #087BFF 100%)",
-                boxShadow: "0 0 8px rgba(245, 200, 76, 0.48), 0 0 12px rgba(8, 123, 255, 0.24)",
-              },
-            }
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              inset: 0,
+              zIndex: 0,
+              pointerEvents: "none",
+              backgroundImage: [
+                "radial-gradient(ellipse 48% 250% at -4% 150%, transparent 65%, rgba(0, 174, 255, 0.82) 65.5%, rgba(0, 174, 255, 0.12) 66.2%, transparent 67%)",
+                "radial-gradient(ellipse 20% 235% at 63% 158%, transparent 68%, rgba(255, 204, 76, 0.92) 68.5%, rgba(255, 204, 76, 0.22) 69.2%, transparent 70%)",
+                "radial-gradient(ellipse at 10% 44%, rgba(0, 117, 255, 0.1), transparent 34%)",
+              ].join(", "),
+            },
+            "&::after": {
+              content: '""',
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 2,
+              zIndex: 2,
+              pointerEvents: "none",
+              background: "linear-gradient(90deg, #F5C84C 0%, #FFD45C 38%, #E7B940 68%, #087BFF 100%)",
+              boxShadow: "0 0 8px rgba(245, 200, 76, 0.48), 0 0 12px rgba(8, 123, 255, 0.24)",
+            },
+          }
           : {}),
       }}
     >
       <Toolbar
         sx={{
           gap: { xs: 1, sm: 2 },
-          flexWrap: dashboardHeader ? "wrap" : "nowrap",
+          // flexWrap: dashboardHeader ? "wrap" : "nowrap",
+          flexWrap: dashboardHeader ? { xs: "wrap", lg: "nowrap" } : "nowrap",
           px: dashboardHeader ? { xs: 1.5, sm: 2, lg: 2.5 } : undefined,
           py: dashboardHeader ? { xs: 1, sm: 1.1, lg: 0 } : undefined,
           minHeight: {
@@ -207,12 +208,11 @@ export default function Header({
         {dashboardHeader && children && (
           <Box
             sx={{
-              order: { xs: 3, xl: 1 },
-              flex: { xs: "1 0 100%", xl: "1 1 auto" },
-              minWidth: 0,
+              order: { xs: 3, lg: 1 },
+              flex: { xs: "1 0 100%", lg: "1 1 auto" },
               display: "flex",
               alignItems: "center",
-              justifyContent: { xs: "stretch", xl: "flex-end" },
+              justifyContent: { xs: "stretch", lg: "flex-end" }, minWidth: 0,
             }}
           >
             {children}
@@ -226,7 +226,7 @@ export default function Header({
             aria-expanded={Boolean(anchorEl)}
             onClick={(event) => setAnchorEl(event.currentTarget)}
             sx={{
-              order: { xs: 2, xl: 2 },
+              order: { xs: 2, lg: 2 },
               gap: { xs: 0.5, sm: 0.9 },
               px: 0.5,
               color: "#FFFFFF",
