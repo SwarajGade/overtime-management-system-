@@ -18,12 +18,7 @@ import { getErrorMessage } from "../../../utils/errorUtils";
 
 import { useCells } from "../hooks/useCells";
 
-import {
-    useDailyProductivity,
-} from "../hooks/useDailyProductivity";
-
-import CellMainKarigersTable from
-    "../components/CellMainKarigersTable";
+import DailyProductivityDashboardContent from "../components/DailyProductivityDashboardContent";
 
 function getToday(): string {
     return new Intl.DateTimeFormat("en-CA", {
@@ -54,17 +49,6 @@ export default function DailyProductivityPage() {
         null;
 
     const isValidDate = Boolean(selectedDate) && selectedDate <= today;
-
-    // NEW: Retrieve productivity workforce summary.
-    const productivityQuery = useDailyProductivity(
-        isValidDate
-            ? selectedCell?.id ?? null
-            : null,
-        selectedDate,
-        selectedDate,
-    );
-
-    const rows = productivityQuery.data ?? [];
 
     const filterControlSx = {
         "& .MuiInputLabel-root": {
@@ -239,39 +223,11 @@ export default function DailyProductivityPage() {
                 </Alert>
             )}
 
-            {/* Workforce Summary */}
-            {selectedCell && isValidDate && (
-                <>
-                    {productivityQuery.isError ? (
-                        <Alert
-                            severity="error"
-                            action={
-                                <Button
-                                    color="inherit"
-                                    size="small"
-                                    onClick={() =>
-                                        void productivityQuery.refetch()
-                                    }
-                                >
-                                    Retry
-                                </Button>
-                            }
-                        >
-                            {getErrorMessage(
-                                productivityQuery.error,
-                            )}
-                        </Alert>
-                    ) : (
-                        <CellMainKarigersTable
-                            rows={rows}
-                            loading={
-                                productivityQuery.isFetching
-                            }
-                            cellName={selectedCell.name}
-                        />
-                    )}
-                </>
-            )}
+            <DailyProductivityDashboardContent
+                cellId={selectedCell?.id ?? null}
+                selectedDate={selectedDate}
+                today={today}
+            />
         </Stack>
     );
 }

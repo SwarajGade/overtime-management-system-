@@ -20,6 +20,7 @@ const QUERY_KEY = [
 
 export function useProductivityWorkTypes(
     active?: boolean,
+    enabled = true,
 ) {
     return useQuery({
         queryKey: [
@@ -33,6 +34,7 @@ export function useProductivityWorkTypes(
                 signal,
             ),
 
+        enabled,
         staleTime: 60 * 1000,
     });
 }
