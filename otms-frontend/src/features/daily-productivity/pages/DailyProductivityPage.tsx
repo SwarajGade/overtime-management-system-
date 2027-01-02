@@ -1,19 +1,19 @@
-import { useContext, useState } from "react";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import { useContext, useState } from "react";
 
 import {
     Alert,
     Autocomplete,
-    Button,
     Box,
+    Button,
     CircularProgress,
     Stack,
     TextField,
     Typography,
 } from "@mui/material";
 
-import Header from "../../../layouts/Header";
 import { DashboardLayoutContext } from "../../../layouts/DashboardLayout";
+import Header from "../../../layouts/Header";
 import { getErrorMessage } from "../../../utils/errorUtils";
 
 import { useCells } from "../hooks/useCells";
@@ -116,7 +116,7 @@ export default function DailyProductivityPage() {
                         noOptionsText="No active cells found"
                         sx={{
                             ...cellControlSx,
-                            width: { xs: "100%", sm: 164, xl: 180 },
+                            width: { xs: "100%", sm: 160, xl: 140 },
                         }}
                         renderInput={(params) => (
                             <TextField
