@@ -22,6 +22,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
 import { getErrorMessage } from "../../../utils/errorUtils";
+import TopPerformerPodium from "../../daily-productivity/components/top-performers/TopPerformerPodium";
 import { useProductivityWorkTypes } from "../hooks/useProductivityWorkTypes";
 import {
   DASHBOARD_MOCK_DATA,
@@ -87,57 +88,6 @@ function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
 }
 
-function TopPerformerPodium({ rows, loading }: { rows: DashboardEmployee[]; loading: boolean }) {
-  const slots = [
-    { row: rows[1], rank: 2, height: 105, color: "linear-gradient(180deg,#c6d8ec,#38577c)" },
-    { row: rows[0], rank: 1, height: 135, color: "linear-gradient(180deg,#ffe66d,#c77b08)" },
-    { row: rows[2], rank: 3, height: 95, color: "linear-gradient(180deg,#d99a54,#68401c)" },
-  ];
-
-  return (
-    <Paper
-      sx={{
-        ...panelSx,
-        p: 1.5,
-        minHeight: 250,
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-        position: "relative",
-        backgroundImage: "radial-gradient(circle at 50% 18%, rgba(255,196,55,.2), transparent 43%), linear-gradient(145deg,#061a43,#03102a)",
-      }}
-    >
-      <Stack direction="row" spacing={0.75} sx={{ mb: 0.5, alignItems: "center" }}>
-        <EmojiEventsRoundedIcon sx={{ color: "#ffdf55", fontSize: 21 }} />
-        <Typography sx={{ fontWeight: 900, fontSize: 17 }}>Top Performers</Typography>
-      </Stack>
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: { xs: 0.5, sm: 1.25 }, position: "relative" }}>
-        {loading && !rows.length ? (
-          <CircularProgress size={28} sx={{ color: "#35caff", alignSelf: "center" }} />
-        ) : !rows.length ? (
-          <Typography sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", px: 3, textAlign: "center", color: "#b9cce8", fontSize: 13 }}>
-            Select a cell to load the top performers.
-          </Typography>
-        ) : null}
-        {slots.map(({ row, rank, height, color }) => (
-          <Box key={rank} sx={{ width: "31%", minWidth: 0, textAlign: "center", zIndex: 1, visibility: row ? "visible" : "hidden" }}>
-            <Typography sx={{ height: 27, color: rank === 1 ? "#ffe16b" : "#c5d8f5", fontSize: rank === 1 ? 23 : 18, lineHeight: 1.3 }}>{rank === 1 ? "👑" : rank === 2 ? "🥈" : "🥉"}</Typography>
-            <Avatar src={row?.avatarUrl ?? undefined} sx={{ width: rank === 1 ? 58 : 50, height: rank === 1 ? 58 : 50, mx: "auto", mb: 0.5, border: "3px solid #9bdcff", bgcolor: rank === 1 ? "#8b6b22" : rank === 2 ? "#537496" : "#82572e", fontWeight: 800 }}>
-              {row ? initials(row.fullName) : ""}
-            </Avatar>
-            <Box sx={{ height, borderRadius: "9px 9px 0 0", px: 0.5, pt: 0.75, background: color, color: "#10182a", border: "1px solid rgba(255,226,117,.8)", boxShadow: "0 0 14px rgba(255,190,30,.28)" }}>
-              <Typography sx={{ fontSize: 23, fontWeight: 900, lineHeight: 1.1 }}>{rank}</Typography>
-              <Typography noWrap title={row?.fullName} sx={{ fontSize: 11, fontWeight: 900 }}>{row?.fullName}</Typography>
-              <Typography sx={{ fontSize: 12, fontWeight: 900 }}>{row ? `${numberText(row.productivityPercentage)}%` : ""}</Typography>
-              {rank === 1 && row && <Typography sx={{ mt: 0.6, px: 0.3, py: 0.2, borderRadius: 1, bgcolor: "#fff2a8", fontSize: 9, fontWeight: 900 }}>Top Performer</Typography>}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-    </Paper>
-  );
-}
-
 function LiveRankings({ rows, loading, cellSelected }: { rows: DashboardEmployee[]; loading: boolean; cellSelected: boolean }) {
   const rankColors = ["#ffd34e", "#c6d8ec", "#d99a54", "#42b9ef", "#44d568", "#ae58df"];
 
@@ -151,8 +101,31 @@ function LiveRankings({ rows, loading, cellSelected }: { rows: DashboardEmployee
         <Box sx={{ py: 4, display: "grid", placeItems: "center" }}><CircularProgress size={26} sx={{ color: "#35caff" }} /></Box>
       ) : rows.length ? (
         <Box sx={{ overflowX: "auto" }}>
-          <Table size="small" sx={{ minWidth: 440, "& th": { color: "#cfe4ff", borderColor: "rgba(90,151,220,.3)", fontSize: 10.5, fontWeight: 800, px: 0.75 }, "& td": { color: "#fff", borderColor: "rgba(90,151,220,.22)", py: 0.65, px: 0.75 } }}>
-            <TableHead><TableRow><TableCell>#</TableCell><TableCell>Employee</TableCell><TableCell>Productivity</TableCell><TableCell align="right">Productivity %</TableCell></TableRow></TableHead>
+          <Table size="small" sx={{ minWidth: 440, "& th": { color: "#cfe4ff", borderColor: "rgba(90,151,220,.3)", fontSize: 10, fontWeight: 800,py: 0.55, px: 0.65 }, "& td": { color: "#fff", borderColor: "rgba(90,151,220,.22)", py: 0.35, px: 0.65 } }}>
+            <TableHead
+              sx={{
+                "& .MuiTableCell-root": {
+                  background:
+                    "linear-gradient(180deg, #15366c 0%, #0b2450 100%) !important",
+                  color: "#eaf4ff !important",
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  letterSpacing: "0.2px",
+                  borderBottom: "1px solid rgba(65,160,255,.55)",
+                  borderTop: "1px solid rgba(65,160,255,.25)",
+                  py: 0.50,
+                  px: 0.85,
+                  whiteSpace: "nowrap",
+                },
+              }}
+            >
+              <TableRow>
+                <TableCell sx={{ width: 30 }}>#</TableCell>
+                <TableCell>Employee</TableCell>
+                <TableCell>Productivity</TableCell>
+                <TableCell align="right">Productivity %</TableCell>
+              </TableRow>
+            </TableHead>
             <TableBody>
               {rows.slice(0, 6).map((person, index) => (
                 <TableRow key={person.mainKarigerId} sx={{ bgcolor: index === 0 ? "rgba(255,190,35,.17)" : "transparent" }}>
@@ -188,7 +161,7 @@ function LiveRankings({ rows, loading, cellSelected }: { rows: DashboardEmployee
 function QuickInsights({ rows, average, totalProduction, cellSelected, targetAchievement }: { rows: DashboardEmployee[]; average: number | null; totalProduction: number; cellSelected: boolean; targetAchievement?: number | null }) {
   const topPerson = rows[0];
   return (
-    <Paper sx={{ ...panelSx, p: 1.5, minWidth: 0, height: "100%" }}>
+    <Paper sx={{ ...panelSx, p: 1.25, minWidth: 0,height: { xs: "auto", lg: 265 }, maxHeight: { lg: 265 }, overflow: "hidden",boxSizing: "border-box", }}>
       <Stack direction="row" spacing={0.75} sx={{ mb: 1.25, alignItems: "center" }}>
         <LightbulbRoundedIcon sx={{ color: "#ffdf55" }} />
         <Typography sx={{ fontWeight: 900, fontSize: 17 }}>Quick Insights</Typography>
@@ -350,7 +323,7 @@ export default function DailyProductivityDashboardContent({
   );
 
   return (
-    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", px: { xs: 0.5, md: 0.75 },pt: "4px", pb: { xs: 1, md: 1.5 }, color: "#f5f8ff" }}>
+    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", px: { xs: 0.5, md: 0.75 }, pt: "4px", pb: { xs: 1, md: 1.5 }, color: "#f5f8ff" }}>
       {rankingQuery.isError && (
         <Alert severity="error" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => void rankingQuery.refetch()}>Retry</Button>}>
           {getErrorMessage(rankingQuery.error)}
@@ -362,7 +335,7 @@ export default function DailyProductivityDashboardContent({
         </Alert>
       )}
 
-      
+
       <Stack spacing={0.5}>
         <DashboardKpiCards
           idleValue={
@@ -423,9 +396,9 @@ export default function DailyProductivityDashboardContent({
           }
         />
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, .95fr) minmax(0, 1.05fr)" }, gap: 1.5, alignItems: "stretch" }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, .95fr) minmax(0, 1.05fr)" }, gap: 1.5, alignItems: "stretch", minHeight: { lg: 265 }, }}>
           <TopPerformerPodium rows={rows.slice(0, 3)} loading={!useMockData && rankingQuery.isPending && cellId !== null} />
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, height: { lg: 265 } }}>
             <ProductivityTrendChart
               data={trend}
               actions={periodActions}

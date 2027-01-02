@@ -80,7 +80,9 @@ export function ProductivityTrendChart({
       sx={{
         ...panelSx,
         p: { xs: 1.25, md: 1.5 },
-        height: "100%",
+        height: "265px",
+        minHeight: "265px",
+        boxSizing: "border-box",
         minWidth: 0,
       }}
     >
@@ -90,7 +92,7 @@ export function ProductivityTrendChart({
           direction="row"
           spacing={1}
           sx={{
-            mb: 1.25,
+            mb: 0.75,
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
@@ -128,7 +130,7 @@ export function ProductivityTrendChart({
       {loading ? (
         <Box
           sx={{
-            minHeight: 210,
+            minHeight: 180,
             display: "grid",
             placeItems: "center",
           }}
@@ -141,7 +143,7 @@ export function ProductivityTrendChart({
       ) : data.length ? (
         <Box
           sx={{
-            height: { xs: 185, md: 190 },
+            height: { xs: 180, md: 180 },
             width: "100%",
             minWidth: 0,
           }}
@@ -305,7 +307,7 @@ export function ProductivityTrendChart({
       ) : (
         <Box
           sx={{
-            minHeight: 215,
+            minHeight: 180,
             display: "grid",
             placeItems: "center",
             px: 2,

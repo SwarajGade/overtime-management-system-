@@ -1,5 +1,9 @@
+
+import type {
+  ProductivityTrendPoint,
+  WorkTypePerformance,
+} from "../production/types/companyProductivity.types";
 import type { ProductionRankRow } from "../ranking/types/productivityRanking.types";
-import type { ProductivityTrendPoint, WorkTypePerformance } from "../production/types/companyProductivity.types";
 
 export type DashboardMockEmployee = ProductionRankRow & {
   avatarUrl: string | null;
@@ -8,7 +12,11 @@ export type DashboardMockEmployee = ProductionRankRow & {
 };
 
 export type DashboardMockKpi = {
-  id: "idle-time" | "top-productivity" | "average-productivity" | "target-achievement";
+  id:
+    | "idle-time"
+    | "top-productivity"
+    | "average-productivity"
+    | "target-achievement";
   displayValue: string;
   label: string;
   icon: "hourglass" | "trend" | "analytics" | "target";
@@ -31,23 +39,65 @@ const employeeNames = [
   ["Kiran Rao", 50.0],
 ] as const;
 
-export const DASHBOARD_MOCK_EMPLOYEES: DashboardMockEmployee[] = employeeNames.map(([fullName, productivityPercentage], index) => ({
-  rank: index + 1,
-  mainKarigerId: index + 1,
-  employeeCode: `DEMO-${String(index + 1).padStart(3, "0")}`,
-  fullName,
-  totalProduction: productivityPercentage * 10,
-  productivityPercentage,
-  avatarUrl: null,
-  department: "Productivity Demo Cell",
-  cellCode: "212",
-}));
+// Employee portrait paths relative to the public directory.
+const employeeAvatars: Record<string, string> = {
+  "Ashok Chary": "/images/productivity/ashok-chary.webp",
+  "Santu Maity": "/images/productivity/santu-maity.webp",
+  "Abdul Jabbar Ansary":
+    "/images/productivity/abdul-jabbar-ansary.webp",
+};
+
+export const DASHBOARD_MOCK_EMPLOYEES: DashboardMockEmployee[] =
+  employeeNames.map(([fullName, productivityPercentage], index) => ({
+    rank: index + 1,
+    mainKarigerId: index + 1,
+    employeeCode: `DEMO-${String(index + 1).padStart(3, "0")}`,
+    fullName,
+    totalProduction: productivityPercentage * 10,
+    productivityPercentage,
+    avatarUrl: employeeAvatars[fullName] ?? null,
+    department: "Productivity Demo Cell",
+    cellCode: "212",
+  }));
 
 export const DASHBOARD_MOCK_KPIS: DashboardMockKpi[] = [
-  { id: "idle-time", displayValue: "14h 20m", label: "Idle Overall Time", icon: "hourglass", trendValue: "-2.4%", trendDirection: "down", theme: "blue", explanation: "Demo attendance and idle-time summary" },
-  { id: "top-productivity", displayValue: "98.5%", label: "Top Productivity", icon: "trend", trendValue: "+2.1%", trendDirection: "up", theme: "green" },
-  { id: "average-productivity", displayValue: "72.3%", label: "Avg Productivity", icon: "analytics", trendValue: "+1.7%", trendDirection: "up", theme: "purple" },
-  { id: "target-achievement", displayValue: "95%", label: "Target Achievement", icon: "target", trendValue: "+3%", trendDirection: "up", theme: "orange" },
+  {
+    id: "idle-time",
+    displayValue: "14h 20m",
+    label: "Idle Overall Time",
+    icon: "hourglass",
+    trendValue: "-2.4%",
+    trendDirection: "down",
+    theme: "blue",
+    explanation: "Demo attendance and idle-time summary",
+  },
+  {
+    id: "top-productivity",
+    displayValue: "98.5%",
+    label: "Top Productivity",
+    icon: "trend",
+    trendValue: "+2.1%",
+    trendDirection: "up",
+    theme: "green",
+  },
+  {
+    id: "average-productivity",
+    displayValue: "72.3%",
+    label: "Avg Productivity",
+    icon: "analytics",
+    trendValue: "+1.7%",
+    trendDirection: "up",
+    theme: "purple",
+  },
+  {
+    id: "target-achievement",
+    displayValue: "95%",
+    label: "Target Achievement",
+    icon: "target",
+    trendValue: "+3%",
+    trendDirection: "up",
+    theme: "orange",
+  },
 ];
 
 export const DASHBOARD_MOCK_TREND: ProductivityTrendPoint[] = [
@@ -76,21 +126,42 @@ export const DASHBOARD_MOCK_DATA = {
 
 export function validateDashboardMockData() {
   const employees = DASHBOARD_MOCK_DATA.employees;
-  const average = employees.reduce((sum, employee) => sum + employee.productivityPercentage, 0) / employees.length;
-  const workTypeTotal = DASHBOARD_MOCK_DATA.workTypes.reduce((sum, item) => sum + item.productivity, 0);
-  const rankedCorrectly = employees.every((employee, index) =>
-    employee.rank === index + 1 && (index === 0 || employee.productivityPercentage <= employees[index - 1].productivityPercentage));
 
-  return employees.length === 10
-    && employees[0].productivityPercentage === 98.5
-    && Number(average.toFixed(1)) === 72.3
-    && rankedCorrectly
-    && DASHBOARD_MOCK_DATA.trend.at(-1)?.productivity === 98.5
-    && Number(workTypeTotal.toFixed(1)) === 100
-    && [...employees.map((employee) => employee.productivityPercentage), ...DASHBOARD_MOCK_DATA.workTypes.map((item) => item.productivity)]
-      .every((value) => value >= 0 && value <= 100);
+  const average =
+    employees.reduce(
+      (sum, employee) => sum + employee.productivityPercentage,
+      0,
+    ) / employees.length;
+
+  const workTypeTotal = DASHBOARD_MOCK_DATA.workTypes.reduce(
+    (sum, item) => sum + item.productivity,
+    0,
+  );
+
+  const rankedCorrectly = employees.every(
+    (employee, index) =>
+      employee.rank === index + 1 &&
+      (index === 0 ||
+        employee.productivityPercentage <=
+          employees[index - 1].productivityPercentage),
+  );
+
+  return (
+    employees.length === 10 &&
+    employees[0].productivityPercentage === 98.5 &&
+    Number(average.toFixed(1)) === 72.3 &&
+    rankedCorrectly &&
+    DASHBOARD_MOCK_DATA.trend.at(-1)?.productivity === 98.5 &&
+    Number(workTypeTotal.toFixed(1)) === 100 &&
+    [
+      ...employees.map((employee) => employee.productivityPercentage),
+      ...DASHBOARD_MOCK_DATA.workTypes.map((item) => item.productivity),
+    ].every((value) => value >= 0 && value <= 100)
+  );
 }
 
 if (!validateDashboardMockData()) {
-  throw new Error("Daily Productivity dashboard demo data failed validation.");
+  throw new Error(
+    "Daily Productivity dashboard demo data failed validation.",
+  );
 }
