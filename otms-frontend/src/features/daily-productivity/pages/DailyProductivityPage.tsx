@@ -92,7 +92,7 @@ export default function DailyProductivityPage() {
     };
 
     return (
-        <Stack spacing={2} sx={{ width: "100%", minHeight: "100%", color: "#FFFFFF" }}>
+        <Stack spacing={0.5} sx={{ width: "100%", minHeight: "100%", color: "#FFFFFF" }}>
             <Header
                 title="Daily Productivity Dashboard"
                 dashboardHeader

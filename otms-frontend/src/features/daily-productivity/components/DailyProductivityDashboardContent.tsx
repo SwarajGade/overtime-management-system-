@@ -1,4 +1,7 @@
-import { useMemo, useState } from "react";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
+import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
+import LightbulbRoundedIcon from "@mui/icons-material/LightbulbRounded";
 import {
   Alert,
   Avatar,
@@ -15,16 +18,15 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import LightbulbRoundedIcon from "@mui/icons-material/LightbulbRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 
 import { getErrorMessage } from "../../../utils/errorUtils";
 import { useProductivityWorkTypes } from "../hooks/useProductivityWorkTypes";
-import { getProductivityRanking } from "../ranking/api/productivityRankingApi";
-import type { ProductionRankRow } from "../ranking/types/productivityRanking.types";
+import {
+  DASHBOARD_MOCK_DATA,
+  type DashboardMockEmployee,
+} from "../mocks/dashboardMockData";
 import {
   ProductivityTrendChart,
   WorkTypeDistributionChart,
@@ -33,16 +35,12 @@ import type {
   ProductivityTrendPoint,
   WorkTypePerformance,
 } from "../production/types/companyProductivity.types";
-import {
-  DASHBOARD_MOCK_DATA,
-  type DashboardMockEmployee,
-} from "../mocks/dashboardMockData";
+import { getProductivityRanking } from "../ranking/api/productivityRankingApi";
+import type { ProductionRankRow } from "../ranking/types/productivityRanking.types";
 import DashboardKpiCards from "./kpi/DashboardKpiCards";
 
 type TrendPeriod = "7 Days" | "30 Days" | "Custom";
 type DashboardEmployee = ProductionRankRow & { avatarUrl?: string | null };
-
-const mockModeAvailable = import.meta.env.DEV && import.meta.env.VITE_DASHBOARD_MOCK_MODE === "true";
 
 const panelSx = {
   background: "linear-gradient(145deg, #071b45 0%, #04112d 100%)",
@@ -91,9 +89,9 @@ function initials(name: string) {
 
 function TopPerformerPodium({ rows, loading }: { rows: DashboardEmployee[]; loading: boolean }) {
   const slots = [
-    { row: rows[1], rank: 2, height: 122, color: "linear-gradient(180deg,#c6d8ec,#38577c)" },
-    { row: rows[0], rank: 1, height: 154, color: "linear-gradient(180deg,#ffe66d,#c77b08)" },
-    { row: rows[2], rank: 3, height: 110, color: "linear-gradient(180deg,#d99a54,#68401c)" },
+    { row: rows[1], rank: 2, height: 105, color: "linear-gradient(180deg,#c6d8ec,#38577c)" },
+    { row: rows[0], rank: 1, height: 135, color: "linear-gradient(180deg,#ffe66d,#c77b08)" },
+    { row: rows[2], rank: 3, height: 95, color: "linear-gradient(180deg,#d99a54,#68401c)" },
   ];
 
   return (
@@ -101,7 +99,7 @@ function TopPerformerPodium({ rows, loading }: { rows: DashboardEmployee[]; load
       sx={{
         ...panelSx,
         p: 1.5,
-        minHeight: 286,
+        minHeight: 250,
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -228,7 +226,7 @@ export default function DailyProductivityDashboardContent({
   selectedDate: string;
   today: string;
 }) {
-  const [useMockData, setUseMockData] = useState(mockModeAvailable);
+  const useMockData = true;
   const [period, setPeriod] = useState<TrendPeriod>("7 Days");
   const [customFromDate, setCustomFromDate] = useState(() => shiftDate(today, -6));
   const [customToDate, setCustomToDate] = useState(today);
@@ -352,7 +350,7 @@ export default function DailyProductivityDashboardContent({
   );
 
   return (
-    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", p: { xs: 1, md: 1.5 }, color: "#f5f8ff" }}>
+    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", px: { xs: 0.5, md: 0.75 },pt: "4px", pb: { xs: 1, md: 1.5 }, color: "#f5f8ff" }}>
       {rankingQuery.isError && (
         <Alert severity="error" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => void rankingQuery.refetch()}>Retry</Button>}>
           {getErrorMessage(rankingQuery.error)}
@@ -364,18 +362,8 @@ export default function DailyProductivityDashboardContent({
         </Alert>
       )}
 
-      {mockModeAvailable && (
-        <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: "center", justifyContent: "flex-end" }}>
-          <Typography sx={{ color: useMockData ? "#ffdf55" : "#86c4ff", fontSize: 11, fontWeight: 800, letterSpacing: 0.4 }}>
-            {useMockData ? "DEMO DATA · NOT LIVE" : "LIVE API DATA"}
-          </Typography>
-          <Button size="small" variant="outlined" onClick={() => setUseMockData((enabled) => !enabled)} sx={{ minWidth: 0, px: 1.2, py: 0.25, color: "#e9f4ff", borderColor: "#4d83bd", fontSize: 10.5, fontWeight: 800 }}>
-            Switch to {useMockData ? "live" : "demo"}
-          </Button>
-        </Stack>
-      )}
-
-      <Stack spacing={1.5}>
+      
+      <Stack spacing={0.5}>
         <DashboardKpiCards
           idleValue={
             useMockData
@@ -458,7 +446,7 @@ export default function DailyProductivityDashboardContent({
         </Box>
 
         {workTypeError && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => workTypeQueries.filter((item) => item.isError).forEach((item) => void item.refetch())}>Retry</Button>}>{getErrorMessage(workTypeError)}</Alert>}
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.35fr) minmax(250px, .95fr) minmax(240px, .8fr)" }, gap: 1.5, alignItems: "stretch" }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.35fr) minmax(250px, .95fr) minmax(240px, .8fr)" }, gap: 1, alignItems: "stretch" }}>
           <LiveRankings rows={rows} loading={!useMockData && rankingQuery.isFetching} cellSelected={!useMockData && cellId !== null} />
           {workTypeLoading && !distribution.length ? (
             <Paper sx={{ ...panelSx, p: 1.5, minHeight: 230, display: "grid", placeItems: "center" }}><CircularProgress size={26} sx={{ color: "#35caff" }} /></Paper>
