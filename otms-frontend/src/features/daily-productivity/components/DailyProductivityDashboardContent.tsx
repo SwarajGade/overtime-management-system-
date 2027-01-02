@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import {
   Alert,
   Avatar,
@@ -9,7 +8,6 @@ import {
   LinearProgress,
   Paper,
   Stack,
-  SvgIcon,
   Table,
   TableBody,
   TableCell,
@@ -39,6 +37,7 @@ import {
   DASHBOARD_MOCK_DATA,
   type DashboardMockEmployee,
 } from "../mocks/dashboardMockData";
+import DashboardKpiCards from "./kpi/DashboardKpiCards";
 
 type TrendPeriod = "7 Days" | "30 Days" | "Custom";
 type DashboardEmployee = ProductionRankRow & { avatarUrl?: string | null };
@@ -88,94 +87,6 @@ function numberText(value: number | null | undefined) {
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
-}
-
-const kpiThemes = {
-  blue: { stops: ["#023CBD", "#012D95", "#012475", "#013A9E", "#054EC4"], border: "#1F8AEC", icon: "#5CB4FA", outerGlow: "rgba(31,138,236,.35)", innerGlow: "rgba(92,180,250,.15)" },
-  green: { stops: ["#02B92C", "#01902A", "#016023", "#017027", "#038B27"], border: "#3FD968", icon: "#64FE91", outerGlow: "rgba(63,217,104,.35)", innerGlow: "rgba(100,254,145,.15)" },
-  purple: { stops: ["#6B02C1", "#4D00A1", "#310077", "#4C0494", "#5E0BB1"], border: "#A04CEC", icon: "#C86CFE", outerGlow: "rgba(160,76,236,.35)", innerGlow: "rgba(200,108,254,.15)" },
-  orange: { stops: ["#E58A0A", "#C46E06", "#7A3C03", "#9A4C03", "#B65F03"], border: "#FFB52E", icon: "#FFD04A", outerGlow: "rgba(255,181,46,.35)", innerGlow: "rgba(255,208,74,.15)" },
-} as const;
-
-function KpiArtwork({ kind }: { kind: "hourglass" | "growth" | "bars" | "target" }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-
-  if (kind === "hourglass") {
-    return <SvgIcon viewBox="0 0 64 64"><path {...common} d="M13 8h38M13 56h38M18 10v9c0 8 14 12 14 13s-14 5-14 13v9M46 10v9c0 8-14 12-14 13s14 5 14 13v9" /></SvgIcon>;
-  }
-  if (kind === "growth") {
-    return <SvgIcon viewBox="0 0 64 64"><path d="M7 45h8v11H7zM19 38h8v18h-8zM31 30h8v26h-8zM43 21h8v35h-8z" fill="currentColor" /><path {...common} d="M7 36 22 23l9 7L53 9M42 9h11v11" /></SvgIcon>;
-  }
-  if (kind === "bars") {
-    return <SvgIcon viewBox="0 0 64 64"><path d="M8 43h12v13H8zM26 30h12v26H26zM44 15h12v41H44z" fill="currentColor" /></SvgIcon>;
-  }
-  return <SvgIcon viewBox="0 0 64 64"><circle {...common} cx="29" cy="35" r="23" /><circle {...common} cx="29" cy="35" r="14" /><circle {...common} cx="29" cy="35" r="5" /><path {...common} d="m29 35 24-24m-12 0h12v12" /></SvgIcon>;
-}
-
-function KpiCard({
-  title,
-  value,
-  icon,
-  theme,
-  trend,
-}: {
-  title: string;
-  value: string;
-  icon: ReactNode;
-  theme: (typeof kpiThemes)[keyof typeof kpiThemes];
-  trend?: { text: string; positive: boolean } | null;
-}) {
-  return (
-    <Paper
-      sx={{
-        position: "relative",
-        isolation: "isolate",
-        overflow: "hidden",
-        boxSizing: "border-box",
-        p: { xs: 1.5, md: 2 },
-        height: { xs: 112, sm: 120 },
-        minWidth: 0,
-        borderRadius: "22px",
-        color: "#fff",
-        background: `radial-gradient(ellipse at 52% 46%, ${theme.stops[0]}55 0%, ${theme.stops[0]}22 38%, transparent 74%), radial-gradient(ellipse at 12% 52%, ${theme.icon}80 0%, ${theme.icon}38 18%, transparent 38%), linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.065) 26%, transparent 52%), linear-gradient(110deg, ${theme.stops[0]} 0%, ${theme.stops[1]} 18%, ${theme.stops[2]} 50%, ${theme.stops[3]} 82%, ${theme.stops[4]} 100%)`,
-        border: `2px solid ${theme.border}`,
-        boxShadow: `0 0 22px ${theme.outerGlow.replace(".35", ".42")}, 0 0 38px ${theme.outerGlow.replace(".35", ".22")}, inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 18px ${theme.innerGlow}`,
-        transition: "box-shadow 180ms ease, transform 180ms ease",
-        "&:hover": { transform: "translateY(-1px)", boxShadow: `0 0 26px ${theme.outerGlow.replace(".35", ".46")}, 0 0 42px ${theme.outerGlow.replace(".35", ".24")}, inset 0 1px 0 rgba(255,255,255,.44), inset 0 0 20px ${theme.innerGlow}` },
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          top: 1,
-          left: 18,
-          right: 18,
-          height: 2,
-          borderRadius: "99px",
-          background: `linear-gradient(90deg, transparent, ${theme.icon}, rgba(255,255,255,.88), ${theme.icon}, transparent)`,
-          boxShadow: `0 0 9px ${theme.icon}`,
-          zIndex: 2,
-          pointerEvents: "none",
-        },
-        "&::after": {
-          content: '""',
-          position: "absolute",
-          inset: 0,
-          zIndex: -1,
-          borderRadius: "inherit",
-          background: `radial-gradient(ellipse at 100% 0%, ${theme.icon}28 0%, transparent 43%)`,
-          pointerEvents: "none",
-        },
-      }}
-    >
-      <Stack direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ position: "relative", zIndex: 3, alignItems: "center", height: "100%", minWidth: 0 }}>
-        <Box sx={{ color: theme.icon, display: "flex", flexShrink: 0, filter: `drop-shadow(0 0 5px ${theme.icon}cc) drop-shadow(0 0 11px ${theme.icon}88)`, "& svg": { fontSize: { xs: 48, md: 54 } } }}>{icon}</Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: { xs: 29, sm: 35, lg: 37 }, fontWeight: 800, lineHeight: 1, letterSpacing: "-.035em", fontVariantNumeric: "tabular-nums", textShadow: "0 1px 8px rgba(0,0,0,.22)" }}>{value}</Typography>
-          <Typography noWrap sx={{ mt: 0.55, fontWeight: 700, fontSize: { xs: 14.5, md: 16 }, lineHeight: 1.15 }}>{title}</Typography>
-          {trend && <Typography sx={{ mt: 0.45, color: trend.positive ? "#26f783" : "#ff5b61", fontSize: 12.5, lineHeight: 1.1, fontWeight: 700, textShadow: "0 0 7px rgba(0,0,0,.32)" }}>{trend.positive ? "▲" : "▼"} {trend.text}</Typography>}
-        </Box>
-      </Stack>
-    </Paper>
-  );
 }
 
 function TopPerformerPodium({ rows, loading }: { rows: DashboardEmployee[]; loading: boolean }) {
@@ -257,7 +168,7 @@ function LiveRankings({ rows, loading, cellSelected }: { rows: DashboardEmployee
                   <TableCell sx={{ minWidth: 105 }}>
                     <LinearProgress
                       variant="determinate"
-      value={Math.max(0, Math.min(100, Number(person.productivityPercentage) || 0))}
+                      value={Math.max(0, Math.min(100, Number(person.productivityPercentage) || 0))}
                       sx={{ height: 9, borderRadius: 10, bgcolor: "#122b51", border: "1px solid #315783", "& .MuiLinearProgress-bar": { borderRadius: 10, background: rankColors[index] } }}
                     />
                   </TableCell>
@@ -465,12 +376,64 @@ export default function DailyProductivityDashboardContent({
       )}
 
       <Stack spacing={1.5}>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 1.5 }}>
-          <KpiCard title="Idle Overall Time" value={useMockData ? DASHBOARD_MOCK_DATA.kpis[0].displayValue : "—"} icon={<KpiArtwork kind="hourglass" />} theme={kpiThemes.blue} trend={useMockData ? { text: DASHBOARD_MOCK_DATA.kpis[0].trendValue, positive: false } : null} />
-          <KpiCard title="Top Productivity" value={useMockData ? DASHBOARD_MOCK_DATA.kpis[1].displayValue : topProductivity === null ? "—" : `${topProductivity.toFixed(1)}%`} icon={<KpiArtwork kind="growth" />} theme={kpiThemes.green} trend={useMockData ? { text: DASHBOARD_MOCK_DATA.kpis[1].trendValue, positive: true } : topProductivityTrend} />
-          <KpiCard title="Avg Productivity" value={useMockData ? DASHBOARD_MOCK_DATA.kpis[2].displayValue : average === null ? "—" : `${average.toFixed(1)}%`} icon={<KpiArtwork kind="bars" />} theme={kpiThemes.purple} trend={useMockData ? { text: DASHBOARD_MOCK_DATA.kpis[2].trendValue, positive: true } : averageProductivityTrend} />
-          <KpiCard title="Target Achievement" value={useMockData ? DASHBOARD_MOCK_DATA.kpis[3].displayValue : "—"} icon={<KpiArtwork kind="target" />} theme={kpiThemes.orange} trend={useMockData ? { text: DASHBOARD_MOCK_DATA.kpis[3].trendValue, positive: true } : null} />
-        </Box>
+        <DashboardKpiCards
+          idleValue={
+            useMockData
+              ? DASHBOARD_MOCK_DATA.kpis[0].displayValue
+              : "—"
+          }
+          topProductivityValue={
+            useMockData
+              ? DASHBOARD_MOCK_DATA.kpis[1].displayValue
+              : topProductivity === null
+                ? "—"
+                : `${topProductivity.toFixed(1)}%`
+          }
+          averageProductivityValue={
+            useMockData
+              ? DASHBOARD_MOCK_DATA.kpis[2].displayValue
+              : average === null
+                ? "—"
+                : `${average.toFixed(1)}%`
+          }
+          targetAchievementValue={
+            useMockData
+              ? DASHBOARD_MOCK_DATA.kpis[3].displayValue
+              : "—"
+          }
+          idleTrend={
+            useMockData
+              ? {
+                text: DASHBOARD_MOCK_DATA.kpis[0].trendValue,
+                positive: false,
+              }
+              : null
+          }
+          topProductivityTrend={
+            useMockData
+              ? {
+                text: DASHBOARD_MOCK_DATA.kpis[1].trendValue,
+                positive: true,
+              }
+              : topProductivityTrend
+          }
+          averageProductivityTrend={
+            useMockData
+              ? {
+                text: DASHBOARD_MOCK_DATA.kpis[2].trendValue,
+                positive: true,
+              }
+              : averageProductivityTrend
+          }
+          targetAchievementTrend={
+            useMockData
+              ? {
+                text: DASHBOARD_MOCK_DATA.kpis[3].trendValue,
+                positive: true,
+              }
+              : null
+          }
+        />
 
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, .95fr) minmax(0, 1.05fr)" }, gap: 1.5, alignItems: "stretch" }}>
           <TopPerformerPodium rows={rows.slice(0, 3)} loading={!useMockData && rankingQuery.isPending && cellId !== null} />
