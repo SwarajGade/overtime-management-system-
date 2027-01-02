@@ -153,6 +153,7 @@ function initials(name: string) {
 // LIVE RANKINGS
 // ======================================================
 
+
 function LiveRankings({
   rows,
   loading,
@@ -163,12 +164,12 @@ function LiveRankings({
   cellSelected: boolean;
 }) {
   const rankColors = [
-    "#FFD34E",
-    "#C6D8EC",
-    "#D99A54",
-    "#42B9EF",
-    "#44D568",
-    "#AE58DF",
+    "#FFD84D",
+    "#C9DDF5",
+    "#E7A45C",
+    "#38C8FF",
+    "#4CE879",
+    "#B65CFF",
   ];
 
   return (
@@ -176,20 +177,33 @@ function LiveRankings({
       elevation={0}
       sx={{
         ...panelSx,
-        p: 1.5,
+        p: 1.25,
         minWidth: 0,
-        height: "100%",
-        minHeight: 265,
+        height: 230,
+        minHeight: 230,
+        maxHeight: 230,
+        boxSizing: "border-box",
+
+        background:
+          "linear-gradient(145deg, #09275B 0%, #061A40 55%, #03102B 100%)",
+
+        border: "1px solid rgba(55, 174, 255, 0.95)",
+
+        boxShadow: `
+          0 0 9px rgba(0, 150, 255, 0.35),
+          0 0 18px rgba(0, 120, 255, 0.16),
+          inset 0 0 18px rgba(30, 135, 255, 0.10)
+        `,
       }}
     >
+      {/* HEADER */}
       <Stack
         direction="row"
         sx={{
-          mb: 1,
+          mb: 0.75,
           alignItems: "center",
           justifyContent: "space-between",
           gap: 1,
-          flexWrap: "wrap",
         }}
       >
         <Stack
@@ -201,9 +215,10 @@ function LiveRankings({
         >
           <EmojiEventsRoundedIcon
             sx={{
-              color: "#FFDF55",
-              fontSize: 22,
-              filter: "drop-shadow(0 0 5px rgba(255,190,40,.5))",
+              color: "#FFD84D",
+              fontSize: 21,
+              filter:
+                "drop-shadow(0 0 6px rgba(255,190,40,.7))",
             }}
           />
 
@@ -221,21 +236,22 @@ function LiveRankings({
         {cellSelected && (
           <Typography
             sx={{
-              fontSize: 10.5,
-              color: loading ? "#8EC8FF" : "#62EF78",
+              fontSize: 10,
+              color: loading ? "#8EC8FF" : "#55F080",
+              fontWeight: 800,
               whiteSpace: "nowrap",
-              fontWeight: 700,
             }}
           >
-            ● {loading ? "Updating" : "Live Updated"}
+            ● {loading ? "Updating" : "Live"}
           </Typography>
         )}
       </Stack>
 
+      {/* TABLE */}
       {loading && !rows.length ? (
         <Box
           sx={{
-            py: 4,
+            height: 170,
             display: "grid",
             placeItems: "center",
           }}
@@ -248,190 +264,194 @@ function LiveRankings({
       ) : rows.length ? (
         <Box
           sx={{
-            overflowX: "auto",
             width: "100%",
-            "&::-webkit-scrollbar": {
-              height: 5,
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: "rgba(75,155,235,.5)",
-              borderRadius: 5,
-            },
+            minWidth: 0,
+            overflow: "hidden",
           }}
         >
           <Table
             size="small"
             sx={{
-              minWidth: 440,
+              width: "100%",
+              tableLayout: "fixed",
               borderCollapse: "separate",
-              borderSpacing: "0 3px",
+              borderSpacing: "0 2px",
 
               "& th": {
                 color: "#EAF4FF",
-                borderColor: "rgba(90,151,220,.3)",
-                fontSize: 11,
-                fontWeight: 800,
-                py: 0.65,
-                px: 0.85,
+                background:
+                  "linear-gradient(180deg, #17427D 0%, #0B2857 100%)",
+                borderTop:
+                  "1px solid rgba(65,170,255,.45)",
+                borderBottom:
+                  "1px solid rgba(65,170,255,.65)",
+                fontSize: 10.5,
+                fontWeight: 900,
+                py: 0.55,
+                px: 0.7,
                 whiteSpace: "nowrap",
               },
 
               "& td": {
                 color: "#FFFFFF",
-                borderBottom: "1px solid rgba(90,151,220,.18)",
-                py: 0.55,
-                px: 0.85,
-                background: "transparent",
+                borderBottom:
+                  "1px solid rgba(90,151,220,.15)",
+                py: 0.25,
+                px: 0.7,
+                height: 25,
               },
             }}
           >
             <TableHead>
-              <TableRow
-                sx={{
-                  "& .MuiTableCell-root": {
-                    background:
-                      "linear-gradient(180deg, #15366C 0%, #0B2450 100%)",
-                    color: "#EAF4FF",
-                    fontSize: 11,
-                    fontWeight: 800,
-                    letterSpacing: "0.2px",
-                    borderTop: "1px solid rgba(65,160,255,.3)",
-                    borderBottom: "1px solid rgba(65,160,255,.55)",
-                  },
-                }}
-              >
-                <TableCell sx={{ width: 34 }}>#</TableCell>
-                <TableCell>Employee</TableCell>
-                <TableCell>Productivity</TableCell>
-                <TableCell align="right">
+              <TableRow>
+                <TableCell sx={{ width: 30 }}>#</TableCell>
+                <TableCell sx={{ width: "37%" }}>
+                  Employee
+                </TableCell>
+                <TableCell>
+                  Productivity
+                </TableCell>
+                <TableCell
+                  align="right"
+                  sx={{ width: 75 }}
+                >
                   Productivity %
                 </TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {rows.slice(0, 6).map((person, index) => (
-                <TableRow
-                  key={person.mainKarigerId}
-                  sx={{
-                    background:
-                      index === 0
-                        ? "linear-gradient(90deg, rgba(255,196,48,.25), rgba(255,196,48,.10))"
-                        : "rgba(9,35,76,.42)",
+              {rows.slice(0, 6).map((person, index) => {
+                const percentage = Math.max(
+                  0,
+                  Math.min(
+                    100,
+                    Number(person.productivityPercentage) || 0,
+                  ),
+                );
 
-                    "& td": {
-                      background: "transparent",
-                    },
-
-                    "&:hover": {
-                      background: "rgba(38,117,197,.22)",
-                    },
-
-                    "&:first-of-type td:first-of-type": {
-                      borderTopLeftRadius: 7,
-                      borderBottomLeftRadius: 7,
-                    },
-
-                    "&:last-child td:last-child": {
-                      borderTopRightRadius: 7,
-                      borderBottomRightRadius: 7,
-                    },
-                  }}
-                >
-                  <TableCell sx={{ width: 34 }}>
-                    <Typography
-                      sx={{
-                        color: rankColors[index],
-                        fontWeight: 900,
-                        fontSize: 13,
-                      }}
-                    >
-                      {index === 0
-                        ? "♛"
-                        : person.rank ?? index + 1}
-                    </Typography>
-                  </TableCell>
-
-                  <TableCell sx={{ minWidth: 135 }}>
-                    <Stack
-                      direction="row"
-                      spacing={0.75}
-                      sx={{
-                        alignItems: "center",
-                        minWidth: 0,
-                      }}
-                    >
-                      <Avatar
-                        src={person.avatarUrl ?? undefined}
-                        alt={person.fullName}
-                        sx={{
-                          width: 27,
-                          height: 27,
-                          fontSize: 10,
-                          fontWeight: 800,
-                          bgcolor: "#236B9C",
-                          border: "1px solid rgba(180,225,255,.55)",
-                          boxShadow:
-                            "0 0 6px rgba(53,197,255,.25)",
-                        }}
-                      >
-                        {initials(person.fullName)}
-                      </Avatar>
-
-                      <Typography
-                        noWrap
-                        title={person.fullName}
-                        sx={{
-                          color: "#F4F8FF",
-                          fontSize: 11,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {person.fullName}
-                      </Typography>
-                    </Stack>
-                  </TableCell>
-
-                  <TableCell sx={{ minWidth: 105 }}>
-                    <LinearProgress
-                      variant="determinate"
-                      value={Math.max(
-                        0,
-                        Math.min(
-                          100,
-                          Number(person.productivityPercentage) || 0,
-                        ),
-                      )}
-                      sx={{
-                        height: 10,
-                        borderRadius: 10,
-                        bgcolor: "#102A50",
-                        border: "1px solid #315783",
-                        overflow: "hidden",
-
-                        "& .MuiLinearProgress-bar": {
-                          borderRadius: 10,
-                          background: rankColors[index],
-                          boxShadow: `0 0 7px ${rankColors[index]}88`,
-                        },
-                      }}
-                    />
-                  </TableCell>
-
-                  <TableCell
-                    align="right"
+                return (
+                  <TableRow
+                    key={person.mainKarigerId}
                     sx={{
-                      fontSize: 11,
-                      fontWeight: 800,
-                      color: "#FFFFFF",
-                      fontVariantNumeric: "tabular-nums",
-                      whiteSpace: "nowrap",
+                      background:
+                        index === 0
+                          ? "linear-gradient(90deg, rgba(255,196,48,.27), rgba(255,196,48,.09))"
+                          : "rgba(12,42,84,.55)",
+
+                      "&:hover": {
+                        background:
+                          "rgba(35,130,220,.24)",
+                      },
+
+                      "& td:first-of-type": {
+                        borderTopLeftRadius: 6,
+                        borderBottomLeftRadius: 6,
+                      },
+
+                      "& td:last-of-type": {
+                        borderTopRightRadius: 6,
+                        borderBottomRightRadius: 6,
+                      },
                     }}
                   >
-                    {numberText(person.productivityPercentage)}%
-                  </TableCell>
-                </TableRow>
-              ))}
+                    {/* RANK */}
+                    <TableCell>
+                      <Typography
+                        sx={{
+                          color: rankColors[index],
+                          fontWeight: 900,
+                          fontSize: 12,
+                        }}
+                      >
+                        {index === 0
+                          ? "♛"
+                          : person.rank ?? index + 1}
+                      </Typography>
+                    </TableCell>
+
+                    {/* EMPLOYEE */}
+                    <TableCell>
+                      <Stack
+                        direction="row"
+                        sx={{
+                          alignItems: "center",
+                          gap: 0.65,
+                          minWidth: 0,
+                        }}
+                      >
+                        <Avatar
+                          src={person.avatarUrl ?? undefined}
+                          alt={person.fullName}
+                          sx={{
+                            width: 23,
+                            height: 23,
+                            fontSize: 9,
+                            fontWeight: 800,
+                            flexShrink: 0,
+                            bgcolor: "#236B9C",
+                            border:
+                              "1px solid rgba(180,225,255,.7)",
+                            boxShadow:
+                              "0 0 6px rgba(53,197,255,.35)",
+                          }}
+                        >
+                          {initials(person.fullName)}
+                        </Avatar>
+
+                        <Typography
+                          noWrap
+                          title={person.fullName}
+                          sx={{
+                            minWidth: 0,
+                            color: "#F4F8FF",
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {person.fullName}
+                        </Typography>
+                      </Stack>
+                    </TableCell>
+
+                    {/* PRODUCTIVITY BAR */}
+                    <TableCell>
+                      <LinearProgress
+                        variant="determinate"
+                        value={percentage}
+                        sx={{
+                          height: 8,
+                          borderRadius: 10,
+                          bgcolor: "#102A50",
+                          border: "1px solid #3B6593",
+                          overflow: "hidden",
+
+                          "& .MuiLinearProgress-bar": {
+                            borderRadius: 10,
+                            background: rankColors[index],
+                            boxShadow:
+                              `0 0 7px ${rankColors[index]}99`,
+                          },
+                        }}
+                      />
+                    </TableCell>
+
+                    {/* PRODUCTIVITY VALUE */}
+                    <TableCell
+                      align="right"
+                      sx={{
+                        color: "#FFFFFF",
+                        fontSize: 10.5,
+                        fontWeight: 900,
+                        fontVariantNumeric: "tabular-nums",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {numberText(person.productivityPercentage)}%
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </Box>
@@ -441,7 +461,7 @@ function LiveRankings({
             py: 4,
             color: "#B9CCE8",
             textAlign: "center",
-            fontSize: 13,
+            fontSize: 12,
           }}
         >
           {cellSelected
@@ -452,6 +472,7 @@ function LiveRankings({
     </Paper>
   );
 }
+
 
 // ======================================================
 // QUICK INSIGHTS
@@ -477,40 +498,55 @@ function QuickInsights({
       elevation={0}
       sx={{
         ...panelSx,
-        p: 1.5,
+        p: 1.25,
         minWidth: 0,
-        height: "100%",
-        minHeight: 265,
+        height: 230,
+        minHeight: 230,
+        maxHeight: 230,
+        boxSizing: "border-box",
+        overflow: "hidden",
+
+        background:
+          "linear-gradient(145deg, #09275B 0%, #061B42 55%, #03102B 100%)",
+
+        border: "1px solid rgba(48, 174, 255, 0.95)",
+
+        boxShadow: `
+          0 0 8px rgba(0, 145, 255, 0.35),
+          0 0 18px rgba(0, 120, 255, 0.18),
+          inset 0 0 18px rgba(30, 135, 255, 0.12)
+        `,
       }}
     >
       <Stack
         direction="row"
         spacing={0.75}
         sx={{
-          mb: 1.5,
+          mb: 1,
           alignItems: "center",
         }}
       >
         <LightbulbRoundedIcon
           sx={{
-            color: "#FFDF55",
-            fontSize: 22,
-            filter: "drop-shadow(0 0 5px rgba(255,205,55,.4))",
+            color: "#FFD84D",
+            fontSize: 23,
+            filter: "drop-shadow(0 0 6px rgba(255, 216, 77, 0.8))",
           }}
         />
 
         <Typography
           sx={{
-            color: "#FFFFFF",
             fontWeight: 900,
-            fontSize: 17,
+            fontSize: 16,
+            color: "#FFFFFF",
+            letterSpacing: "-0.2px",
           }}
         >
           Quick Insights
         </Typography>
       </Stack>
 
-      <Stack spacing={1}>
+      <Stack spacing={0.75}>
         {topPerson ? (
           <Insight
             text={`${topPerson.fullName} is leading with ${numberText(
@@ -518,12 +554,7 @@ function QuickInsights({
             )}% productivity.`}
           />
         ) : (
-          <Typography
-            sx={{
-              color: "#B9CCE8",
-              fontSize: 12.5,
-            }}
-          >
+          <Typography sx={{ color: "#C4D9F5", fontSize: 12 }}>
             {cellSelected
               ? "No leading performer is available for this date."
               : "Select a cell to load productivity insights."}
@@ -532,25 +563,18 @@ function QuickInsights({
 
         {average !== null && (
           <Insight
-            text={`Overall productivity is ${average.toFixed(
-              1,
-            )}% across ${rows.length} ranked employees.`}
+            text={`Overall productivity is ${average.toFixed(1)}% across ${rows.length} ranked employees.`}
           />
         )}
 
-        {targetAchievement !== undefined &&
-          targetAchievement !== null ? (
+        {targetAchievement !== undefined && targetAchievement !== null ? (
           <Insight
-            text={`Target achieved at ${numberText(
-              targetAchievement,
-            )}%.`}
+            text={`Target achieved at ${numberText(targetAchievement)}%.`}
           />
         ) : (
           rows.length > 0 && (
             <Insight
-              text={`Recorded production totals ${numberText(
-                totalProduction,
-              )} for this cell and date.`}
+              text={`Recorded production totals ${numberText(totalProduction)} for this cell and date.`}
             />
           )
         )}
@@ -558,39 +582,41 @@ function QuickInsights({
     </Paper>
   );
 }
-
 function Insight({ text }: { text: string }) {
   return (
     <Stack
       direction="row"
-      spacing={0.9}
+      spacing={0.75}
       sx={{
         alignItems: "flex-start",
-        p: 0.9,
-        borderRadius: 1.5,
-        border: "1px solid rgba(76,157,235,.25)",
+        p: 0.8,
+        minHeight: 40,
+        borderRadius: "10px",
+
         background:
-          "linear-gradient(110deg, rgba(14,49,94,.72), rgba(7,28,62,.65))",
-        boxShadow:
-          "inset 0 1px 0 rgba(255,255,255,.035)",
+          "linear-gradient(110deg, rgba(13, 55, 105, 0.95), rgba(5, 30, 67, 0.95))",
+
+        border: "1px solid rgba(57, 153, 235, 0.45)",
+
+        boxShadow: "inset 0 0 8px rgba(48, 145, 255, 0.08)",
       }}
     >
       <CheckCircleRoundedIcon
         sx={{
-          color: "#4EE878",
+          color: "#4EFF83",
           fontSize: 19,
           mt: 0.1,
           flexShrink: 0,
-          filter: "drop-shadow(0 0 4px rgba(78,232,120,.4))",
+          filter: "drop-shadow(0 0 5px rgba(78, 255, 131, 0.65))",
         }}
       />
 
       <Typography
         sx={{
-          color: "#EAF3FF",
-          fontSize: 12.5,
-          lineHeight: 1.4,
-          fontWeight: 500,
+          fontSize: 12,
+          lineHeight: 1.35,
+          fontWeight: 600,
+          color: "#F2F7FF",
         }}
       >
         {text}
@@ -598,7 +624,6 @@ function Insight({ text }: { text: string }) {
     </Stack>
   );
 }
-
 // ======================================================
 // MAIN DASHBOARD CONTENT
 // ======================================================
@@ -1259,7 +1284,7 @@ export default function DailyProductivityDashboardContent({
             display: "grid",
             gridTemplateColumns: {
               xs: "1fr",
-              lg: "minmax(0, 1.35fr) minmax(250px, .95fr) minmax(240px, .8fr)",
+               lg: "minmax(0, 1.4fr) minmax(0, 0.95fr) minmax(0, 0.8fr)",
             },
             gap: 1,
             alignItems: "stretch",

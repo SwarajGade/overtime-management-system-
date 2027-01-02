@@ -449,33 +449,48 @@ export function WorkTypeDistributionChart({
       elevation={0}
       sx={{
         ...panelSx,
-        p: 1.5,
-        height: "100%",
-        minHeight: 265,
+        p: 1.25,
+        height: 230,
+        minHeight: 230,
+        maxHeight: 230,
         minWidth: 0,
+        boxSizing: "border-box",
+
+        background:
+          "linear-gradient(145deg, #09275B 0%, #061B42 55%, #03102B 100%)",
+
+        border: "1px solid rgba(48, 174, 255, 0.95)",
+
+        boxShadow: `
+      0 0 8px rgba(0, 145, 255, 0.35),
+      0 0 18px rgba(0, 120, 255, 0.18),
+      inset 0 0 18px rgba(30, 135, 255, 0.12)
+    `,
       }}
     >
       <Stack
         direction="row"
         spacing={0.75}
         sx={{
-          mb: 1.25,
+          mb: 0.75,
           alignItems: "center",
         }}
       >
         <DonutLargeRoundedIcon
           sx={{
-            color: "#FFDF55",
-            fontSize: 22,
+            color: "#FFD84D",
+            fontSize: 23,
+            filter: "drop-shadow(0 0 6px rgba(255, 216, 77, 0.8))",
           }}
         />
 
         <Typography
           sx={{
-            fontWeight: 800,
-            fontSize: 17,
+            fontWeight: 900,
+            fontSize: 16,
             color: "#FFFFFF",
             letterSpacing: "-0.2px",
+            textShadow: "0 0 5px rgba(80, 170, 255, 0.25)",
           }}
         >
           Work Type Distribution
